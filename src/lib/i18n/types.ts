@@ -1,0 +1,347 @@
+export type Locale = "vi" | "en";
+
+export const DEFAULT_LOCALE: Locale = "vi";
+
+export type VerdictKey = "compatible" | "caution" | "avoid" | "unknown";
+
+export interface Dictionary {
+  common: {
+    appName: string;
+    tagline: string;
+    loading: string;
+    saving: string;
+    saved: string;
+    cancel: string;
+    confirm: string;
+    close: string;
+    back: string;
+    next: string;
+    finish: string;
+    retry: string;
+    reset: string;
+    search: string;
+    filter: string;
+    all: string;
+    clear: string;
+    edit: string;
+    delete: string;
+    save: string;
+    viewDetail: string;
+    demoModeBadge: string;
+    phaseALocalBadge: string;
+    leaveOn: string;
+    rinseOff: string;
+    required: string;
+    optional: string;
+    noData: string;
+  };
+  nav: {
+    home: string;
+    discover: string;
+    scan: string;
+    routine: string;
+    profile: string;
+    ingredients: string;
+    onboarding: string;
+    adminCuration: string;
+    mainNavLabel: string;
+    mobileNavLabel: string;
+    skipToContent: string;
+    themeToggleLight: string;
+    themeToggleDark: string;
+    themeLightLabel: string;
+    themeDarkLabel: string;
+    languageLabel: string;
+    switchToEn: string;
+    switchToVi: string;
+  };
+  disclaimer: {
+    title: string;
+    bannerShort: string;
+    medicalFull: string;
+    formulaCheckNote: string;
+    patchTestNote: string;
+  };
+  onboarding: {
+    title: string;
+    subtitle: string;
+    stepCounter: string;
+    steps: {
+      skinTypeTitle: string;
+      concernsTitle: string;
+      allergiesTitle: string;
+      consentTitle: string;
+    };
+    skinTypes: {
+      oily: string;
+      dry: string;
+      combination: string;
+      normal: string;
+    };
+    sensitivityLevels: {
+      low: string;
+      medium: string;
+      high: string;
+    };
+    experienceLevels: {
+      beginner: string;
+      intermediate: string;
+      enthusiast: string;
+    };
+    concerns: {
+      acne: string;
+      hyperpigmentation: string;
+      aging: string;
+      dehydration: string;
+      redness: string;
+      pores: string;
+      dullness: string;
+      barrier_damage: string;
+    };
+    personaQuickTitle: string;
+    personaQuickHint: string;
+    personaConfirmOverwrite: string;
+    allergyInputLabel: string;
+    allergyPlaceholder: string;
+    allergyCertaintyConfirmed: string;
+    allergyCertaintySelf: string;
+    addAllergy: string;
+    consentCheckboxLabel: string;
+    consentRequiredError: string;
+    submitComplete: string;
+    validation: {
+      skinTypeRequired: string;
+      consentRequired: string;
+    };
+  };
+  dashboard: {
+    greeting: string;
+    profileSummaryTitle: string;
+    noProfileTitle: string;
+    noProfileCta: string;
+    primaryScanCta: string;
+    routineTodayTitle: string;
+    routineProgressLabel: string;
+    recentScansTitle: string;
+    emptyScans: string;
+    staleAlertTitle: string;
+    staleAlertDesc: string;
+    reanalyzeCta: string;
+  };
+  scanner: {
+    title: string;
+    subtitle: string;
+    tabs: {
+      photo: string;
+      search: string;
+      paste: string;
+    };
+    photoInstructions: string;
+    photoCaptureCta: string;
+    iosFallbackNote: string;
+    exifStrippedNote: string;
+    qualityGateChecking: string;
+    searchPlaceholder: string;
+    barcodeLabel: string;
+    pasteLabel: string;
+    pastePlaceholder: string;
+    extractCta: string;
+    confirmationGateTitle: string;
+    confirmationGateDesc: string;
+    applicationTypeLabel: string;
+    leaveOnDesc: string;
+    rinseOffDesc: string;
+    inciEditLabel: string;
+    analyzeNowCta: string;
+  };
+  analysis: {
+    title: string;
+    verdicts: {
+      compatible: string;
+      caution: string;
+      avoid: string;
+      unknown: string;
+    };
+    verdictSummaries: {
+      compatible: string;
+      caution: string;
+      avoid: string;
+      unknown: string;
+    };
+    confidenceLabel: string;
+    confidenceDisclaimer: string;
+    coverageLabel: string;
+    explanationTitle: string;
+    modeGemini: string;
+    modeFallback: string;
+    findingsTitle: string;
+    noFindingsNote: string;
+    missingDataTitle: string;
+    missingDataDesc: string;
+    staleWarningTitle: string;
+    staleWarningDesc: string;
+    actions: {
+      saveProduct: string;
+      savedProduct: string;
+      addToRoutine: string;
+      reportIssue: string;
+      reanalyze: string;
+    };
+    positionBands: {
+      top_5: string;
+      mid: string;
+      below_1_percent: string;
+    };
+    attenuatedRinseOffTag: string;
+  };
+  ingredients: {
+    title: string;
+    subtitle: string;
+    searchPlaceholder: string;
+    allGroups: string;
+    watchlistAdd: string;
+    watchlistAdded: string;
+    irritationLabel: string;
+    comedogenicLabel: string;
+    benefitsTitle: string;
+    risksTitle: string;
+    evidenceTitle: string;
+    sourcesTitle: string;
+    personalContextTitle: string;
+    notFoundTitle: string;
+  };
+  routine: {
+    title: string;
+    subtitle: string;
+    periodMorning: string;
+    periodEvening: string;
+    addStepCta: string;
+    emptyPeriod: string;
+    catalogOption: string;
+    customOption: string;
+    customNameLabel: string;
+    customInciLabel: string;
+    frequencyLabel: string;
+    frequencies: {
+      daily: string;
+      alternate_days: string;
+      weekly_2_3: string;
+      custom: string;
+    };
+    markDone: string;
+    markedDone: string;
+    conflictPanelTitle: string;
+    conflictNone: string;
+    smartSplitTitle: string;
+    severityHigh: string;
+    severityModerate: string;
+    severityInfo: string;
+    categories: {
+      cleanser: string;
+      toner: string;
+      serum: string;
+      treatment: string;
+      moisturizer: string;
+      sunscreen: string;
+    };
+  };
+  discover: {
+    title: string;
+    subtitle: string;
+    catalogBadge: string;
+    searchPlaceholder: string;
+    allCategories: string;
+    previewCompatible: string;
+    previewCaution: string;
+    previewAvoid: string;
+    previewUnknown: string;
+    previewNoProfile: string;
+    ingredientCountTag: string;
+    bookmark: string;
+    bookmarked: string;
+    emptyTitle: string;
+    resetFilters: string;
+    formulaUpdatedLabel: string;
+  };
+  profile: {
+    title: string;
+    subtitle: string;
+    editProfileCta: string;
+    allergiesTitle: string;
+    watchlistTitle: string;
+    scanHistoryTitle: string;
+    savedProductsTitle: string;
+    preferencesTitle: string;
+    themeLabel: string;
+    languageLabel: string;
+    personaTitle: string;
+    emptyHistory: string;
+    emptySaved: string;
+  };
+  admin: {
+    title: string;
+    subtitle: string;
+    feedbackTab: string;
+    unknownTab: string;
+    statusAll: string;
+    statusPending: string;
+    statusApproved: string;
+    statusRejected: string;
+    approveCta: string;
+    rejectCta: string;
+    emptyQueue: string;
+    unknownNameCol: string;
+    unknownCountCol: string;
+    unknownLastSeenCol: string;
+  };
+  errors: {
+    genericTitle: string;
+    genericDesc: string;
+    notFoundTitle: string;
+    notFoundDesc: string;
+    offlineTitle: string;
+    offlineDesc: string;
+    goHome: string;
+    tryAgain: string;
+    rateLimited: string;
+    invalidInci: string;
+    imageTooSmall: string;
+    imageTooLarge: string;
+    imageInvalidMime: string;
+    imageBlurry: string;
+    validationSummaryTitle: string;
+    storageUnavailable: string;
+  };
+  privacy: {
+    sectionTitle: string;
+    decreeTitle: string;
+    decreeSummary: string;
+    rightsList: {
+      accessAndExport: string;
+      withdrawAndDelete: string;
+      localFirstNotice: string;
+    };
+    exportJsonCta: string;
+    exportJsonDesc: string;
+    hardDeleteCta: string;
+    hardDeleteDesc: string;
+    hardDeleteConfirmTitle: string;
+    hardDeleteConfirmBody: string;
+    hardDeleteConfirmButton: string;
+    hardDeleteSuccess: string;
+  };
+}
+
+type Prev = [never, 0, 1, 2, 3, 4];
+
+export type DotNestedKeys<T, D extends number = 4> = [D] extends [never]
+  ? never
+  : T extends string
+    ? ""
+    : {
+        [K in Extract<keyof T, string>]: T[K] extends string
+          ? K
+          : `${K}.${DotNestedKeys<T[K], Prev[D]>}`;
+      }[Extract<keyof T, string>];
+
+export type TranslationKey = DotNestedKeys<Dictionary>;

@@ -1,0 +1,40 @@
+{
+  "name": "SafeLytic — Trợ lý phân tích mỹ phẩm cá nhân hóa",
+  "short_name": "SafeLytic",
+  "description": "Phân tích bảng thành phần INCI theo hồ sơ da cá nhân và kiểm tra xung đột routine.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "vi",
+  "dir": "ltr",
+  "background_color": "#FAF8F4",
+  "theme_color": "#263D34",
+  "categories": ["health", "lifestyle", "utilities"],
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

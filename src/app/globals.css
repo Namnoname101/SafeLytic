@@ -1,0 +1,256 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* Typography (mapped from next/font/google variables on <html>) */
+  --font-sans: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: var(--font-be-vietnam-pro), var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Core Semantic Colors */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-card-soft: var(--card-soft);
+  --color-card-elevated: var(--card-elevated);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-pink: var(--accent-pink);
+  --color-accent-pink-foreground: var(--accent-pink-foreground);
+  --color-accent-lavender: var(--accent-lavender);
+  --color-accent-lavender-foreground: var(--accent-lavender-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* 4-State Verdict Triplets */
+  --color-verdict-compatible-bg: var(--verdict-compatible-bg);
+  --color-verdict-compatible-fg: var(--verdict-compatible-fg);
+  --color-verdict-compatible-border: var(--verdict-compatible-border);
+  --color-verdict-caution-bg: var(--verdict-caution-bg);
+  --color-verdict-caution-fg: var(--verdict-caution-fg);
+  --color-verdict-caution-border: var(--verdict-caution-border);
+  --color-verdict-avoid-bg: var(--verdict-avoid-bg);
+  --color-verdict-avoid-fg: var(--verdict-avoid-fg);
+  --color-verdict-avoid-border: var(--verdict-avoid-border);
+  --color-verdict-unknown-bg: var(--verdict-unknown-bg);
+  --color-verdict-unknown-fg: var(--verdict-unknown-fg);
+  --color-verdict-unknown-border: var(--verdict-unknown-border);
+
+  /* Soft UI Evolution Radii */
+  --radius-sm: calc(var(--radius) - 4px);   /* 12px */
+  --radius-md: var(--radius);                /* 16px - inputs & buttons */
+  --radius-lg: calc(var(--radius) + 4px);    /* 20px - inner cards */
+  --radius-xl: calc(var(--radius) + 8px);    /* 24px - primary cards */
+  --radius-2xl: calc(var(--radius) + 12px);  /* 28px - hero / verdict cards */
+  --radius-pill: 9999px;
+
+  /* Soft Shadows */
+  --shadow-soft: var(--surface-shadow);
+
+  /* Clinical-Tech Telemetry HUD Tokens */
+  --color-hud-fg: var(--hud-fg);
+  --color-hud-muted: var(--hud-muted);
+  --color-hud-accent: var(--hud-accent);
+  --color-hud-border: var(--hud-border);
+}
+
+:root {
+  --radius: 1rem; /* 16px base for inputs/buttons */
+
+  /* Light Mode — Soft UI Evolution (Cream #FAF8F4 / Forest #263D34 / Mint #CDE8D5) */
+  --background: oklch(0.9796 0.0057 84.57);             /* #FAF8F4 */
+  --foreground: oklch(0.2789 0.0272 168.05);            /* #1B2D26 */
+  --card: oklch(1.0000 0.0000 0.00);                    /* #FFFFFF */
+  --card-foreground: oklch(0.2789 0.0272 168.05);       /* #1B2D26 */
+  --card-soft: oklch(0.9560 0.0115 84.58);              /* #F4F0E8 */
+  --card-elevated: oklch(1.0000 0.0000 0.00);           /* #FFFFFF */
+  --popover: oklch(1.0000 0.0000 0.00);                 /* #FFFFFF */
+  --popover-foreground: oklch(0.2789 0.0272 168.05);    /* #1B2D26 */
+  --primary: oklch(0.3378 0.0331 167.89);               /* #263D34 */
+  --primary-foreground: oklch(0.9796 0.0057 84.57);     /* #FAF8F4 */
+  --secondary: oklch(0.9060 0.0383 154.89);             /* #CDE8D5 */
+  --secondary-foreground: oklch(0.2789 0.0272 168.05);  /* #1B2D26 */
+  --muted: oklch(0.9432 0.0111 89.72);                  /* #EFECE4 */
+  --muted-foreground: oklch(0.4642 0.0256 166.49);      /* #4C5E56 */
+  --accent: oklch(0.9432 0.0111 89.72);                 /* #EFECE4 */
+  --accent-foreground: oklch(0.2789 0.0272 168.05);     /* #1B2D26 */
+  --accent-pink: oklch(0.9261 0.0404 0.61);             /* #FFDCE5 */
+  --accent-pink-foreground: oklch(0.3277 0.0978 10.12); /* #5C1929 */
+  --accent-lavender: oklch(0.9197 0.0439 296.97);       /* #E7DFFF */
+  --accent-lavender-foreground: oklch(0.2936 0.0842 291.91); /* #2E2252 */
+  --destructive: oklch(0.5143 0.1978 16.93);            /* #BE123C */
+  --destructive-foreground: oklch(0.9848 0.0076 7.28);  /* #FFF8F9 */
+  --border: oklch(0.8804 0.0188 86.15);                 /* #DDD7CA (decorative only) */
+  --input: oklch(0.6157 0.0209 83.05);                  /* #8B8477 (>=3.50:1 UI border) */
+  --ring: oklch(0.3378 0.0331 167.89);                  /* #263D34 */
+
+  /* Verdict Triplets (Light) */
+  --verdict-compatible-bg: oklch(0.9512 0.0240 155.15);     /* #E3F4E8 */
+  --verdict-compatible-fg: oklch(0.3925 0.0896 152.54);     /* #14532D */
+  --verdict-compatible-border: oklch(0.5274 0.0862 157.28); /* #3B7A57 */
+  --verdict-caution-bg: oklch(0.9619 0.0580 95.62);         /* #FEF3C7 */
+  --verdict-caution-fg: oklch(0.4137 0.1054 45.90);         /* #78350F */
+  --verdict-caution-border: oklch(0.5553 0.1455 49.00);     /* #B45309 */
+  --verdict-avoid-bg: oklch(0.9425 0.0306 2.58);            /* #FFE4EA */
+  --verdict-avoid-fg: oklch(0.4103 0.1502 10.27);           /* #881337 */
+  --verdict-avoid-border: oklch(0.5143 0.1978 16.93);       /* #BE123C */
+  --verdict-unknown-bg: oklch(0.9331 0.0232 296.72);        /* #EAE6F7 */
+  --verdict-unknown-fg: oklch(0.3459 0.0883 291.73);        /* #3B2F63 */
+  --verdict-unknown-border: oklch(0.5259 0.1173 292.17);    /* #6D5CA8 */
+
+  --shadow-soft: 0 4px 20px -2px oklch(0.3378 0.0331 167.89 / 0.06), 0 1px 3px oklch(0.3378 0.0331 167.89 / 0.04);
+  --shadow-soft-dark: 0 8px 24px -4px oklch(0 0 0 / 0.35);
+  --surface-shadow: var(--shadow-soft);
+
+  --hud-fg: oklch(0.9796 0.0057 84.57);     /* Cream #FAF8F4 on dark HUD */
+  --hud-muted: oklch(0.84 0.025 156);       /* Soft readable sage-mint */
+  --hud-accent: oklch(0.9060 0.0383 154.89);/* Mint #CDE8D5 */
+  --hud-border: oklch(0.9060 0.0383 154.89 / 0.22);
+}
+
+.dark {
+  /* Dark Mode — Deep Forest (#111A16 / #18241F / #203029 / Mint #CDE8D5) */
+  --background: oklch(0.2073 0.0154 165.85);            /* #111A16 */
+  --foreground: oklch(0.9585 0.0098 87.47);             /* #F4F1EA */
+  --card: oklch(0.2472 0.0193 167.23);                  /* #18241F */
+  --card-foreground: oklch(0.9585 0.0098 87.47);        /* #F4F1EA */
+  --card-soft: oklch(0.2782 0.0220 166.54);             /* #1E2C26 */
+  --card-elevated: oklch(0.2924 0.0249 165.85);         /* #203029 */
+  --popover: oklch(0.2924 0.0249 165.85);               /* #203029 */
+  --popover-foreground: oklch(0.9585 0.0098 87.47);     /* #F4F1EA */
+  --primary: oklch(0.9060 0.0383 154.89);               /* #CDE8D5 */
+  --primary-foreground: oklch(0.2073 0.0154 165.85);    /* #111A16 */
+  --secondary: oklch(0.3197 0.0314 165.84);             /* #23382F */
+  --secondary-foreground: oklch(0.9462 0.0223 155.92);  /* #E2F2E7 */
+  --muted: oklch(0.2782 0.0220 166.54);                 /* #1E2C26 */
+  --muted-foreground: oklch(0.7802 0.0261 164.24);      /* #A9BDB3 */
+  --accent: oklch(0.3197 0.0314 165.84);                /* #23382F */
+  --accent-foreground: oklch(0.9462 0.0223 155.92);     /* #E2F2E7 */
+  --accent-pink: oklch(0.3179 0.0575 1.87);             /* #4A2530 */
+  --accent-pink-foreground: oklch(0.9261 0.0404 0.61);  /* #FFDCE5 */
+  --accent-lavender: oklch(0.2966 0.0573 292.61);       /* #2E2747 */
+  --accent-lavender-foreground: oklch(0.9197 0.0439 296.97); /* #E7DFFF */
+  --destructive: oklch(0.7192 0.1690 13.43);            /* #FB7185 */
+  --destructive-foreground: oklch(0.2073 0.0154 165.85);/* #111A16 */
+  --border: oklch(0.3590 0.0298 165.26);                /* #2E4239 */
+  --input: oklch(0.5321 0.0340 166.44);                 /* #5A7368 (>=3.12:1 on bg/card) */
+  --ring: oklch(0.9060 0.0383 154.89);                  /* #CDE8D5 */
+
+  /* Verdict Triplets (Dark) */
+  --verdict-compatible-bg: oklch(0.2841 0.0394 162.47);     /* #163024 */
+  --verdict-compatible-fg: oklch(0.9024 0.0976 157.76);     /* #A7F3C6 */
+  --verdict-compatible-border: oklch(0.8003 0.1821 151.71); /* #4ADE80 */
+  --verdict-caution-bg: oklch(0.2785 0.0378 76.96);         /* #332612 */
+  --verdict-caution-fg: oklch(0.9243 0.1151 95.75);         /* #FDE68A */
+  --verdict-caution-border: oklch(0.7686 0.1647 70.08);     /* #F59E0B */
+  --verdict-avoid-bg: oklch(0.2643 0.0565 3.64);            /* #3B1822 */
+  --verdict-avoid-fg: oklch(0.8924 0.0559 10.00);           /* #FECDD3 */
+  --verdict-avoid-border: oklch(0.7192 0.1690 13.43);       /* #FB7185 */
+  --verdict-unknown-bg: oklch(0.2642 0.0499 292.88);        /* #26203B */
+  --verdict-unknown-fg: oklch(0.8943 0.0549 293.28);        /* #DDD6FE */
+  --verdict-unknown-border: oklch(0.7090 0.1592 293.54);    /* #A78BFA */
+
+  --surface-shadow: var(--shadow-soft-dark);
+
+  --hud-fg: oklch(0.9585 0.0098 87.47);
+  --hud-muted: oklch(0.7802 0.0261 164.24);
+  --hud-accent: oklch(0.9060 0.0383 154.89);
+  --hud-border: oklch(0.9060 0.0383 154.89 / 0.20);
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 4.5rem;
+    scroll-padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+    text-size-adjust: 100%;
+  }
+
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* SafeLytic Clinical-Tech Lab Surfaces & Subtle Telemetry Accents */
+.bg-lab-grid {
+  background-image:
+    radial-gradient(circle at 12% 0%, oklch(0.9060 0.0383 154.89 / 0.32) 0%, transparent 42%),
+    radial-gradient(circle at 88% 8%, oklch(0.9197 0.0439 296.97 / 0.28) 0%, transparent 38%),
+    radial-gradient(oklch(0.3378 0.0331 167.89 / 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+}
+
+.dark .bg-lab-grid {
+  background-image:
+    radial-gradient(circle at 12% 0%, oklch(0.9060 0.0383 154.89 / 0.09) 0%, transparent 42%),
+    radial-gradient(circle at 88% 8%, oklch(0.7090 0.1592 293.54 / 0.10) 0%, transparent 38%),
+    radial-gradient(oklch(0.9060 0.0383 154.89 / 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+}
+
+.glass-hud {
+  background: linear-gradient(
+    145deg,
+    oklch(0.31 0.035 168 / 0.96),
+    oklch(0.24 0.028 168 / 0.98)
+  );
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.dark .glass-hud {
+  background: linear-gradient(
+    145deg,
+    oklch(0.27 0.032 166 / 0.92),
+    oklch(0.19 0.020 166 / 0.96)
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
