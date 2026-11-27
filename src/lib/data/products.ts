@@ -1,3 +1,4 @@
+import { RAW_OBF_PRODUCT_TUPLES } from "@/lib/data/obf-real-products";
 import {
   computeFormulaHash,
   parseAndResolveInciList,
@@ -369,15 +370,101 @@ const PRODUCT_IMAGE_MAP: Record<string, string> = {
   "prod-skin1004-hyalu-cica-water-fit-sun-serum": "/images/products/prod-skin1004-hyalu-cica-water-fit-sun-serum.png",
 };
 
-export const PRODUCTS_CATALOG: Product[] = RAW_SEED_PRODUCTS.map((item) => {
+const KNOWN_COMMUNITY_PACKSHOTS_BY_BARCODE: Record<string, string> = {
+  "3337875863353": "/images/products/prod-lrp-effaclar-duo-m.jpg",
+  "3401399373176": "/images/products/prod-bioderma-atoderm-baume.jpg",
+  "8938530112233": "/images/products/prod-zakka-hydro-calm-toner.jpg",
+};
+
+const KNOWN_COMMUNITY_PACKSHOTS_BY_NAME: Array<{
+  keywords: string[];
+  imageUrl: string;
+}> = [
+  {
+    keywords: ["effaclar duo+m", "effaclar duo m"],
+    imageUrl: "/images/products/prod-lrp-effaclar-duo-m.jpg",
+  },
+  {
+    keywords: ["atoderm intensive baume", "atoderm intensive balm"],
+    imageUrl: "/images/products/prod-bioderma-atoderm-baume.jpg",
+  },
+  {
+    keywords: ["hydro-calm cica toner", "hydro calm cica toner"],
+    imageUrl: "/images/products/prod-zakka-hydro-calm-toner.jpg",
+  },
+  {
+    keywords: ["mandelic exfoliant"],
+    imageUrl: "/images/products/prod-zakka-mandelic-exfoliant.jpg",
+  },
+];
+
+export function resolveProductImageUrl(
+  product: Pick<Product, "id" | "barcode" | "brand" | "name" | "imageUrl">,
+): string | undefined {
+  if (product.imageUrl) {
+    return product.imageUrl;
+  }
+  if (PRODUCT_IMAGE_MAP[product.id]) {
+    return PRODUCT_IMAGE_MAP[product.id];
+  }
+  const barcodeHit = KNOWN_COMMUNITY_PACKSHOTS_BY_BARCODE[product.barcode.trim()];
+  if (barcodeHit) {
+    return barcodeHit;
+  }
+  const haystack = `${product.brand} ${product.name}`.toLowerCase();
+  for (const entry of KNOWN_COMMUNITY_PACKSHOTS_BY_NAME) {
+    if (entry.keywords.some((kw) => haystack.includes(kw))) {
+      return entry.imageUrl;
+    }
+  }
+  return undefined;
+}
+
+const CURATED_PRODUCTS: Product[] = RAW_SEED_PRODUCTS.map((item) => {
   const parsed = parseAndResolveInciList(item.rawInciText);
   return {
     ...item,
+    originTag: "curated",
     imageUrl: PRODUCT_IMAGE_MAP[item.id],
     formulaHash: computeFormulaHash(item.rawInciText),
     ingredients: parsed.items,
   };
 });
+
+const OBF_REAL_PRODUCTS: Product[] = RAW_OBF_PRODUCT_TUPLES.map(
+  ([
+    id,
+    slug,
+    name,
+    brand,
+    category,
+    applicationType,
+    barcode,
+    imageUrl,
+    rawInciText,
+  ]) => ({
+    id,
+    slug,
+    name,
+    brand,
+    category,
+    applicationType,
+    barcode,
+    formulaVersion: "obf-v2-2026",
+    formulaHash: computeFormulaHash(rawInciText),
+    formulaUpdatedAt: "2026-11-27T00:00:00.000Z",
+    dataSource: "Open Beauty Facts API v2 (ODbL)",
+    originTag: "open_beauty_facts",
+    imageUrl,
+    rawInciText,
+    ingredients: parseAndResolveInciList(rawInciText).items,
+  }),
+);
+
+export const PRODUCTS_CATALOG: Product[] = [
+  ...CURATED_PRODUCTS,
+  ...OBF_REAL_PRODUCTS,
+];
 
 export const PRODUCT_BY_ID = new Map<string, Product>(
   PRODUCTS_CATALOG.map((p) => [p.id, p]),

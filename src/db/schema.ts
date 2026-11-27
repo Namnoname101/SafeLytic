@@ -261,3 +261,38 @@ export const feedbackReports = pgTable("feedback_reports", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
+
+export const partnerOffers = pgTable("partner_offers", {
+  id: uuid("id").primaryKey(),
+  productId: text("product_id")
+    .notNull()
+    .references(() => products.id, { onDelete: "cascade" }),
+  partnerCode: text("partner_code").notNull(),
+  partnerSku: text("partner_sku").notNull(),
+  productUrl: text("product_url").notNull(),
+  referencePriceVnd: integer("reference_price_vnd"),
+  inStock: boolean("in_stock").notNull().default(true),
+  syncedAt: timestamp("synced_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const productSubmissions = pgTable("product_submissions", {
+  id: uuid("id").primaryKey(),
+  submittedByUserId: uuid("submitted_by_user_id").references(() => users.id, {
+    onDelete: "set null",
+  }),
+  barcode: text("barcode").notNull().default(""),
+  productName: text("product_name").notNull(),
+  brand: text("brand").notNull(),
+  category: text("category").notNull(),
+  applicationType: text("application_type").notNull().default("leave_on"),
+  rawInciText: text("raw_inci_text").notNull(),
+  sourceType: text("source_type").notNull(),
+  attribution: text("attribution").notNull(),
+  status: text("status").notNull().default("pending"),
+  reviewerNote: text("reviewer_note"),
+  approvedProductId: text("approved_product_id").references(() => products.id, {
+    onDelete: "set null",
+  }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});

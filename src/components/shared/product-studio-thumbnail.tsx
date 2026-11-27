@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { resolveProductImageUrl } from "@/lib/data/products";
 import type { Product } from "@/types/domain";
 
 interface BrandVisualTheme {
@@ -518,18 +519,14 @@ export function ProductStudioThumbnail({
 }) {
   const theme = PRODUCT_VISUAL_THEMES[product.id] ?? DEFAULT_THEME;
   const [imgFailed, setImgFailed] = useState(false);
-  const showRealPhoto = Boolean(product.imageUrl) && !imgFailed;
+  const resolvedImageUrl = resolveProductImageUrl(product);
+  const showRealPhoto = Boolean(resolvedImageUrl) && !imgFailed;
 
   return (
     <div
-      className="relative flex h-44 w-full items-center justify-center overflow-hidden border-b border-border/60 bg-white px-6 py-3"
-      style={
-        showRealPhoto
-          ? undefined
-          : {
-              background: `linear-gradient(135deg, ${theme.backdropFrom} 0%, ${theme.backdropTo} 100%)`,
-            }
-      }
+      className={`relative flex h-44 w-full items-center justify-center overflow-hidden border-b border-border/60 px-6 py-3 ${
+        showRealPhoto ? "bg-white" : "bg-muted/35"
+      }`}
     >
       {badgeSlot ? (
         <div className="absolute right-3 top-3 z-10">{badgeSlot}</div>
@@ -538,7 +535,7 @@ export function ProductStudioThumbnail({
       {/* Isolated studio packshot directly on seamless white stage */}
       {showRealPhoto ? (
         <Image
-          src={product.imageUrl!}
+          src={resolvedImageUrl!}
           alt={`${product.brand} ${product.name}`}
           width={220}
           height={220}

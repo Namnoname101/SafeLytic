@@ -142,8 +142,8 @@ export const en: Dictionary = {
       paste: "Paste INCI",
     },
     photoInstructions:
-      "Capture a sharp, well-lit photo of the Ingredients list without glare.",
-    photoCaptureCta: "Choose or take a label photo",
+      "Capture a sharp photo of the EAN/UPC barcode, front bottle label, or back Ingredients list.",
+    photoCaptureCta: "Choose or capture barcode, bottle, or INCI photo",
     iosFallbackNote:
       "Live camera barcode scanning is unavailable on iOS Safari; please enter the barcode digits or search by product name.",
     exifStrippedNote: "EXIF metadata is stripped locally in your browser before processing.",
@@ -161,6 +161,13 @@ export const en: Dictionary = {
     rinseOffDesc: "Cleanser, wash-off mask — rinsed away quickly with lower exposure.",
     inciEditLabel: "Confirmed INCI list (comma-separated)",
     analyzeNowCta: "Run compatibility analysis",
+    barcodeSearching: "Looking up barcode in catalog & Open Beauty Facts...",
+    barcodeObfHit: "Loaded formula from Open Beauty Facts (ODbL) — verify against your bottle label before analyzing.",
+    barcodeObfPartial: "Found product name on Open Beauty Facts without INCI text. Snap the back label or paste ingredients.",
+    barcodeNotFound: "Barcode not in catalog or open databases yet — snap the label or paste INCI to analyze & contribute.",
+    contributeLabel: "Submit this formula to the community curation queue",
+    contributeHint: "Helps others look up this barcode faster after verification.",
+    categoryLabel: "Product category",
   },
   analysis: {
     title: "Personalized Analysis Result",
@@ -290,7 +297,9 @@ export const en: Dictionary = {
   },
   admin: {
     title: "KB Curation & Unknown Ingredients",
-    subtitle: "Review user feedback reports and prioritize unrecognized INCI terms.",
+    subtitle: "Review community product submissions, bulk-import CosIng/catalog files, and inspect unrecognized INCI terms.",
+    submissionsTab: "Product Submissions",
+    bulkImportTab: "Bulk CSV / CosIng",
     feedbackTab: "Feedback Queue",
     unknownTab: "Unknown Ingredients",
     statusAll: "All",
@@ -298,6 +307,7 @@ export const en: Dictionary = {
     statusApproved: "Approved",
     statusRejected: "Rejected",
     approveCta: "Approve",
+    publishCta: "Approve & Publish",
     rejectCta: "Reject",
     emptyQueue: "No items in the queue.",
     unknownNameCol: "Unknown INCI Term",

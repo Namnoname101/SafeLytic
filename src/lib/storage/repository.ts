@@ -1,5 +1,11 @@
+import { sanitizeRawInciInput } from "@/lib/ai/sanitizers";
 import { SAMPLE_PERSONAS } from "@/lib/data/personas";
-import { normalizeInciKey } from "@/lib/rules/inci-normalizer";
+import { resolveProductImageUrl } from "@/lib/data/products";
+import {
+  computeFormulaHash,
+  normalizeInciKey,
+  parseAndResolveInciList,
+} from "@/lib/rules/inci-normalizer";
 import {
   idbClearAllStores,
   idbDelete,
@@ -15,6 +21,8 @@ import {
   type AnalysisSnapshot,
   type ExportedUserDataBundle,
   type FeedbackReport,
+  type Product,
+  type ProductSubmission,
   type RoutineState,
   type RoutineStep,
   type SavedProductEntry,
@@ -396,6 +404,142 @@ export const SafeLyticRepository = {
     return all.sort((a, b) => b.count - a.count);
   },
 
+  async submitProductContribution(
+    input: Omit<
+      ProductSubmission,
+      | "id"
+      | "status"
+      | "approvedProductId"
+      | "reviewerNote"
+      | "createdAt"
+      | "updatedAt"
+      | "syncStatus"
+    >,
+  ): Promise<ProductSubmission> {
+    const now = new Date().toISOString();
+    const sanitized = sanitizeRawInciInput(input.rawInciText);
+    const submission: ProductSubmission = {
+      ...input,
+      barcode: input.barcode.trim(),
+      productName: input.productName.trim(),
+      brand: input.brand.trim() || "Đóng góp cộng đồng",
+      rawInciText: sanitized.sanitizedText,
+      id: generateUuidV7(),
+      status: "pending",
+      createdAt: now,
+      updatedAt: now,
+      syncStatus: "pending_push",
+    };
+    await idbPut("product_submissions", "id", submission);
+    notifyListeners();
+    return submission;
+  },
+
+  async getProductSubmissions(): Promise<ProductSubmission[]> {
+    const all = await idbGetAll<ProductSubmission>("product_submissions");
+    return all.sort(
+      (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
+    );
+  },
+
+  async reviewProductSubmission(
+    id: string,
+    status: "approved" | "rejected",
+    reviewerNote?: string,
+  ): Promise<{ submission: ProductSubmission; product?: Product } | null> {
+    const existing = await idbGetById<ProductSubmission>(
+      "product_submissions",
+      id,
+    );
+    if (!existing) return null;
+
+    const now = new Date().toISOString();
+    let promotedProduct: Product | undefined;
+
+    if (status === "approved") {
+      const parsed = parseAndResolveInciList(existing.rawInciText);
+      const slugBase = `${existing.brand}-${existing.productName}`
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+      const productId =
+        existing.approvedProductId ??
+        `prod-community-${existing.barcode || existing.id.slice(-8)}`;
+
+      promotedProduct = {
+        id: productId,
+        slug: `${slugBase || "community"}-${existing.id.slice(-6)}`,
+        name: existing.productName,
+        brand: existing.brand,
+        category: existing.category,
+        applicationType: existing.applicationType,
+        barcode:
+          existing.barcode ||
+          `COMMUNITY-${existing.id.slice(-8).toUpperCase()}`,
+        formulaVersion: "2026.1",
+        formulaHash: computeFormulaHash(existing.rawInciText),
+        formulaUpdatedAt: now.slice(0, 10),
+        dataSource: existing.attribution,
+        imageUrl: resolveProductImageUrl({
+          id: productId,
+          barcode: existing.barcode,
+          brand: existing.brand,
+          name: existing.productName,
+          imageUrl: existing.imageUrl,
+        }),
+        originTag:
+          existing.sourceType === "open_beauty_facts"
+            ? "open_beauty_facts"
+            : "community",
+        rawInciText: existing.rawInciText,
+        ingredients: parsed.items,
+      };
+      await idbPut("community_products", "id", promotedProduct);
+    }
+
+    const updated: ProductSubmission = {
+      ...existing,
+      status,
+      reviewerNote: reviewerNote?.trim() || existing.reviewerNote,
+      approvedProductId: promotedProduct?.id ?? existing.approvedProductId,
+      updatedAt: now,
+      syncStatus: "pending_push",
+    };
+
+    await idbPut("product_submissions", "id", updated);
+    notifyListeners();
+    return { submission: updated, product: promotedProduct };
+  },
+
+  async getCommunityProducts(): Promise<Product[]> {
+    const all = await idbGetAll<Product>("community_products");
+    return all
+      .map((prod) => ({
+        ...prod,
+        imageUrl: resolveProductImageUrl(prod),
+      }))
+      .sort((a, b) => b.formulaUpdatedAt.localeCompare(a.formulaUpdatedAt));
+  },
+
+  async importCommunityProducts(products: Product[]): Promise<number> {
+    let added = 0;
+    for (const prod of products) {
+      const normalized: Product = {
+        ...prod,
+        imageUrl: resolveProductImageUrl(prod),
+        originTag: prod.originTag ?? "curated",
+      };
+      await idbPut("community_products", "id", normalized);
+      added++;
+    }
+    if (added > 0) {
+      notifyListeners();
+    }
+    return added;
+  },
+
   async exportAllUserData(): Promise<ExportedUserDataBundle> {
     const [
       skinProfile,
@@ -405,6 +549,8 @@ export const SafeLyticRepository = {
       routine,
       feedbackReports,
       unknownStats,
+      productSubmissions,
+      communityProducts,
     ] = await Promise.all([
       this.getSkinProfile(),
       this.getConsents(),
@@ -413,6 +559,8 @@ export const SafeLyticRepository = {
       idbGetKv("routine_state"),
       this.getFeedbackReports(),
       this.getUnknownIngredientStats(),
+      this.getProductSubmissions(),
+      this.getCommunityProducts(),
     ]);
 
     return {
@@ -426,6 +574,8 @@ export const SafeLyticRepository = {
       routine,
       feedbackReports,
       unknownStats,
+      productSubmissions,
+      communityProducts,
     };
   },
 

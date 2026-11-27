@@ -142,8 +142,8 @@ export const vi: Dictionary = {
       paste: "Dán INCI",
     },
     photoInstructions:
-      "Chụp rõ nét mặt sau có dòng Ingredients/Thành phần, đủ sáng và không bị lóa.",
-    photoCaptureCta: "Chọn hoặc chụp ảnh nhãn INCI",
+      "Chụp rõ ảnh mã vạch (EAN/UPC), mặt trước tên sản phẩm hoặc bảng Ingredients/Thành phần mặt sau.",
+    photoCaptureCta: "Chọn hoặc chụp ảnh mã vạch / chai mỹ phẩm / nhãn INCI",
     iosFallbackNote:
       "Trên iOS Safari không hỗ trợ quét mã vạch trực tiếp bằng camera API, vui lòng nhập mã vạch hoặc tìm tên sản phẩm.",
     exifStrippedNote: "Ảnh được xóa siêu dữ liệu EXIF ngay trên trình duyệt trước khi xử lý.",
@@ -161,6 +161,13 @@ export const vi: Dictionary = {
     rinseOffDesc: "Sữa rửa mặt, tẩy trang — rửa trôi nhanh, giảm mức độ tác động.",
     inciEditLabel: "Danh sách INCI xác nhận (phân cách bằng dấu phẩy)",
     analyzeNowCta: "Phân tích tương thích ngay",
+    barcodeSearching: "Đang tra cứu mã vạch trên hệ thống & Open Beauty Facts...",
+    barcodeObfHit: "Tìm thấy công thức từ Open Beauty Facts (ODbL) — vui lòng đối chiếu lại bao bì trước khi phân tích.",
+    barcodeObfPartial: "Tìm thấy sản phẩm trên Open Beauty Facts nhưng chưa có bảng thành phần. Hãy chụp mặt sau hoặc dán INCI.",
+    barcodeNotFound: "Mã vạch chưa có trong kho dữ liệu mở — hãy chụp ảnh nhãn hoặc dán danh sách thành phần để phân tích & đóng góp.",
+    contributeLabel: "Gửi công thức này bổ sung vào hàng đợi thư viện chung",
+    contributeHint: "Giúp cộng đồng quét nhanh mã vạch hoặc sản phẩm này ở lần sau (kiểm duyệt trước khi hiển thị).",
+    categoryLabel: "Danh mục sản phẩm",
   },
   analysis: {
     title: "Kết quả phân tích cá nhân hóa",
@@ -290,7 +297,9 @@ export const vi: Dictionary = {
   },
   admin: {
     title: "Kiểm duyệt dữ liệu & Thành phần mới",
-    subtitle: "Quản lý phản hồi người dùng và tổng hợp thành phần INCI chưa có trong từ điển.",
+    subtitle: "Duyệt đóng góp từ người dùng, nhập hàng loạt CosIng / SKU và theo dõi thành phần chưa nhận diện.",
+    submissionsTab: "Đóng góp sản phẩm",
+    bulkImportTab: "Nhập CSV / CosIng",
     feedbackTab: "Hàng đợi phản hồi",
     unknownTab: "Thành phần chưa nhận diện",
     statusAll: "Tất cả",
@@ -298,6 +307,7 @@ export const vi: Dictionary = {
     statusApproved: "Đã duyệt",
     statusRejected: "Từ chối",
     approveCta: "Phê duyệt",
+    publishCta: "Duyệt & Xuất bản",
     rejectCta: "Từ chối",
     emptyQueue: "Không có mục nào trong hàng đợi.",
     unknownNameCol: "Tên INCI chưa rõ",

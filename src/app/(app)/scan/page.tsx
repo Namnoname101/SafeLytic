@@ -10,7 +10,10 @@ import {
   ClipboardPaste,
   Cpu,
   FileCheck2,
+  Globe,
+  Loader2,
   Search,
+  Send,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
@@ -26,22 +29,53 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useSafeLyticData } from "@/hooks/use-safelytic-data";
 import {
+  decodeBarcodeFromDataUrl,
+  runClientOcrOnDataUrl,
+} from "@/lib/ai/client-optical-scanner";
+import {
   sanitizeRawInciInput,
   stripExifAndPrepareImageClient,
 } from "@/lib/ai/sanitizers";
-import { PRODUCTS_CATALOG, PRODUCT_BY_BARCODE } from "@/lib/data/products";
+import {
+  PRODUCTS_CATALOG,
+  PRODUCT_BY_BARCODE,
+  resolveProductImageUrl,
+} from "@/lib/data/products";
 import { useT } from "@/lib/i18n/use-t";
 import { evaluateCompatibility } from "@/lib/rules/compatibility-engine";
 import { parseAndResolveInciList } from "@/lib/rules/inci-normalizer";
 import { SafeLyticRepository } from "@/lib/storage/repository";
-import type { ApplicationType, Product } from "@/types/domain";
+import type {
+  ApplicationType,
+  Product,
+  ProductCategory,
+  ProductSubmission,
+} from "@/types/domain";
 
 type ScanTab = "photo" | "search" | "paste";
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit,
+  timeoutMs: number,
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, {
+      ...init,
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 const SAMPLE_OCR_PRESETS = [
   {
@@ -67,11 +101,17 @@ const SAMPLE_OCR_PRESETS = [
 export default function ScanPage() {
   const { t } = useT();
   const router = useRouter();
-  const { profile } = useSafeLyticData();
+  const { profile, communityProducts } = useSafeLyticData();
 
   const [activeTab, setActiveTab] = useState<ScanTab>("photo");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [barcodeInput, setBarcodeInput] = useState<string>("");
+  const [barcodeLookupLoading, setBarcodeLookupLoading] =
+    useState<boolean>(false);
+  const [barcodeLookupNote, setBarcodeLookupNote] = useState<string>("");
+  const [barcodeLookupTone, setBarcodeLookupTone] = useState<"info" | "warn">(
+    "info",
+  );
   const [pasteProductName, setPasteProductName] = useState<string>("");
   const [pasteInciText, setPasteInciText] = useState<string>("");
   const [photoStatus, setPhotoStatus] = useState<string>("");
@@ -82,58 +122,165 @@ export default function ScanPage() {
   const [selectedProductId, setSelectedProductId] = useState<
     string | undefined
   >(undefined);
+  const [pendingBarcode, setPendingBarcode] = useState<string>("");
   const [confirmProductName, setConfirmProductName] = useState<string>("");
   const [confirmBrand, setConfirmBrand] = useState<string>("");
+  const [confirmCategory, setConfirmCategory] =
+    useState<ProductCategory>("serum");
   const [confirmAppType, setConfirmAppType] =
     useState<ApplicationType>("leave_on");
   const [confirmInciText, setConfirmInciText] = useState<string>("");
   const [confirmFormulaVersion, setConfirmFormulaVersion] =
     useState<string>("2026.1");
+  const [confirmSourceType, setConfirmSourceType] =
+    useState<ProductSubmission["sourceType"]>("manual_paste");
+  const [confirmAttribution, setConfirmAttribution] = useState<string>(
+    "Người dùng SafeLytic đóng góp",
+  );
+  const [confirmImageUrl, setConfirmImageUrl] = useState<string | undefined>(
+    undefined,
+  );
+  const [contributeToLibrary, setContributeToLibrary] =
+    useState<boolean>(true);
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
 
   const openConfirmationGate = (params: {
     productId?: string;
+    barcode?: string;
     productName: string;
     brand?: string;
+    category?: ProductCategory;
     applicationType: ApplicationType;
     rawInciText: string;
     formulaVersion?: string;
+    sourceType?: ProductSubmission["sourceType"];
+    attribution?: string;
+    imageUrl?: string;
   }) => {
     const sanitized = sanitizeRawInciInput(params.rawInciText);
     setSelectedProductId(params.productId);
+    setPendingBarcode(params.barcode ?? "");
     setConfirmProductName(params.productName);
     setConfirmBrand(params.brand ?? "");
+    setConfirmCategory(params.category ?? "serum");
     setConfirmAppType(params.applicationType);
     setConfirmInciText(sanitized.sanitizedText);
     setConfirmFormulaVersion(params.formulaVersion ?? "2026.1");
+    setConfirmSourceType(params.sourceType ?? "manual_paste");
+    setConfirmAttribution(
+      params.attribution ?? "Người dùng SafeLytic đóng góp",
+    );
+    setConfirmImageUrl(params.imageUrl);
+    setContributeToLibrary(!params.productId);
     setConfirmationOpen(true);
   };
 
   const handleSelectCatalogProduct = (product: Product) => {
+    setBarcodeLookupNote("");
     openConfirmationGate({
       productId: product.id,
+      barcode: product.barcode,
       productName: `${product.brand} — ${product.name}`,
       brand: product.brand,
+      category: product.category,
       applicationType: product.applicationType,
       rawInciText: product.rawInciText,
       formulaVersion: product.formulaVersion,
+      attribution: product.dataSource,
     });
   };
 
-  const handleBarcodeLookup = () => {
-    const clean = barcodeInput.trim();
-    if (!clean) return;
-    const hit = PRODUCT_BY_BARCODE.get(clean);
-    if (hit) {
-      handleSelectCatalogProduct(hit);
-    } else {
-      openConfirmationGate({
-        productName: `Sản phẩm mã vạch #${clean}`,
-        applicationType: "leave_on",
-        rawInciText:
-          "Aqua, Glycerin, Niacinamide, Panthenol, Sodium Hyaluronate, Phenoxyethanol",
-      });
+  const resolveBarcodeWorkflow = async (
+    rawCode: string,
+    fromPhoto = false,
+  ): Promise<"exact" | "partial" | "none"> => {
+    const clean = rawCode.trim();
+    if (!clean) return "none";
+    setBarcodeLookupNote("");
+
+    const localHit =
+      PRODUCT_BY_BARCODE.get(clean) ??
+      communityProducts.find((p) => p.barcode === clean);
+    if (localHit) {
+      if (fromPhoto) {
+        setPhotoStatus(
+          `Đã giải mã mã vạch #${clean} từ ảnh → ${localHit.brand} — ${localHit.name}`,
+        );
+      }
+      handleSelectCatalogProduct(localHit);
+      return "exact";
     }
+
+    setBarcodeLookupLoading(true);
+    try {
+      const res = await fetchWithTimeout(
+        "/api/scan/extract",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ barcode: clean }),
+        },
+        8500,
+      );
+      const data = await res.json();
+
+      if (data.mode === "open_beauty_facts" && data.extractedInciText) {
+        setBarcodeLookupTone("info");
+        setBarcodeLookupNote(t("scanner.barcodeObfHit"));
+        if (fromPhoto) {
+          setPhotoStatus(
+            `Đã giải mã mã vạch #${clean} từ ảnh → ${data.productName || "Open Beauty Facts"}`,
+          );
+        }
+        openConfirmationGate({
+          barcode: clean,
+          productName: data.productName || `Sản phẩm mã vạch #${clean}`,
+          brand: data.brand || "Open Beauty Facts",
+          category: data.category || "serum",
+          applicationType: data.applicationType || "leave_on",
+          rawInciText: data.extractedInciText,
+          sourceType: "open_beauty_facts",
+          attribution: data.attribution || "Open Beauty Facts (ODbL)",
+          imageUrl: data.imageUrl,
+        });
+        return "exact";
+      }
+
+      if (data.mode === "open_beauty_facts_partial") {
+        setBarcodeLookupTone("warn");
+        setBarcodeLookupNote(
+          `${t("scanner.barcodeObfPartial")} (${data.productName || clean})`,
+        );
+        setPendingBarcode(clean);
+        if (data.productName) {
+          setPasteProductName(data.productName);
+        }
+        setConfirmBrand(data.brand || "");
+        if (!fromPhoto) {
+          setActiveTab("paste");
+        }
+        return "partial";
+      }
+
+      setBarcodeLookupTone("warn");
+      setBarcodeLookupNote(t("scanner.barcodeNotFound"));
+      setPendingBarcode(clean);
+      if (!fromPhoto) {
+        setActiveTab("photo");
+      }
+      return "none";
+    } catch {
+      setBarcodeLookupTone("warn");
+      setBarcodeLookupNote(t("scanner.barcodeNotFound"));
+      setPendingBarcode(clean);
+      return "none";
+    } finally {
+      setBarcodeLookupLoading(false);
+    }
+  };
+
+  const handleBarcodeLookup = async () => {
+    await resolveBarcodeWorkflow(barcodeInput, false);
   };
 
   const handlePhotoFileChange = async (
@@ -147,42 +294,186 @@ export default function ScanPage() {
     try {
       const cleaned = await stripExifAndPrepareImageClient(file);
       setPhotoStatus(
-        `${t("scanner.exifStrippedNote")} (${cleaned.width}x${cleaned.height}px)`,
+        `${t("scanner.exifStrippedNote")} (${cleaned.width}x${cleaned.height}px) — Đang quét mã vạch...`,
       );
 
-      const res = await fetch("/api/scan/extract", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          imageBase64: cleaned.cleanDataUrl,
-          mimeType: cleaned.mimeType,
-          queryName: file.name.replace(/\.[^.]+$/, ""),
-        }),
-      });
+      // Stage 1: Real barcode decoding from uploaded photo (@zxing/library + native BarcodeDetector)
+      const decodedBarcode = await decodeBarcodeFromDataUrl(cleaned.cleanDataUrl);
+      if (decodedBarcode) {
+        setBarcodeInput(decodedBarcode);
+        const hitStatus = await resolveBarcodeWorkflow(decodedBarcode, true);
+        if (hitStatus === "exact") {
+          return;
+        }
+      }
 
-      const data = await res.json();
-      openConfirmationGate({
-        productName: data.productName || "Sản phẩm quét từ ảnh bao bì",
-        applicationType: data.applicationType || "leave_on",
-        rawInciText:
-          data.extractedInciText ||
-          "Aqua, Glycerin, Niacinamide, Centella Asiatica Extract, Panthenol, Phenoxyethanol",
-      });
+      // Stage 2: Server Vision AI (when GEMINI_API_KEY configured)
+      setPhotoStatus("Đang nhận diện nhãn bao bì / bảng thành phần...");
+      let data: {
+        mode?: string;
+        barcode?: string;
+        product?: { id?: string };
+        productName?: string;
+        brand?: string;
+        category?: ProductCategory;
+        applicationType?: ApplicationType;
+        extractedInciText?: string;
+        attribution?: string;
+        imageUrl?: string;
+      } = { mode: "needs_client_ocr" };
+      try {
+        const res = await fetchWithTimeout(
+          "/api/scan/extract",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              imageBase64: cleaned.cleanDataUrl,
+              mimeType: cleaned.mimeType,
+              queryName: pasteProductName.trim() || undefined,
+            }),
+          },
+          9000,
+        );
+        if (res.ok) {
+          data = await res.json();
+        }
+      } catch {
+        data = { mode: "needs_client_ocr" };
+      }
+
+      if (data.mode !== "needs_client_ocr" && data.extractedInciText) {
+        setPhotoStatus(
+          `Đã trích xuất từ ảnh (${data.productName || "Vision AI"})`,
+        );
+        openConfirmationGate({
+          barcode: data.barcode || decodedBarcode || pendingBarcode,
+          productId: data.product?.id,
+          productName:
+            data.productName ||
+            pasteProductName ||
+            "Sản phẩm quét từ ảnh bao bì",
+          brand: data.brand || confirmBrand || undefined,
+          category: data.category,
+          applicationType: data.applicationType || "leave_on",
+          rawInciText: data.extractedInciText,
+          sourceType:
+            data.mode === "open_beauty_facts" ? "open_beauty_facts" : "ocr_user",
+          attribution:
+            data.attribution || "Vision AI Camera bao bì (Người dùng xác nhận)",
+          imageUrl: data.imageUrl,
+        });
+        return;
+      }
+
+      // Stage 3: Honest real offline OCR in browser (Tesseract.js) for back INCI or front product name
+      setPhotoStatus("Đang đọc chữ trên ảnh bằng OCR cục bộ (Tesseract)...");
+      const ocr = await runClientOcrOnDataUrl(cleaned.cleanDataUrl);
+
+      if (ocr.detectedBarcode && ocr.detectedBarcode !== decodedBarcode) {
+        setBarcodeInput(ocr.detectedBarcode);
+        const ocrBarcodeHit = await resolveBarcodeWorkflow(
+          ocr.detectedBarcode,
+          true,
+        );
+        if (ocrBarcodeHit === "exact") {
+          return;
+        }
+      }
+
+      if (ocr.kind === "inci_label" && ocr.extractedInciText) {
+        setPhotoStatus("Đã trích xuất bảng thành phần INCI trực tiếp từ ảnh.");
+        openConfirmationGate({
+          barcode: ocr.detectedBarcode || decodedBarcode || pendingBarcode,
+          productName:
+            pasteProductName || "Sản phẩm trích xuất từ ảnh nhãn bao bì",
+          brand: confirmBrand || undefined,
+          applicationType: "leave_on",
+          rawInciText: ocr.extractedInciText,
+          sourceType: "ocr_user",
+          attribution: "OCR bao bì cục bộ (Tesseract.js)",
+        });
+        return;
+      }
+
+      if (ocr.kind === "front_product" && ocr.productSearchQuery) {
+        setPhotoStatus(
+          `Đang đối chiếu tên sản phẩm "${ocr.productSearchQuery}" trong kho dữ liệu...`,
+        );
+        const matchRes = await fetchWithTimeout(
+          "/api/scan/extract",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ queryName: ocr.productSearchQuery }),
+          },
+          8500,
+        );
+        const matchData = await matchRes.json();
+
+        if (matchData.extractedInciText) {
+          setPhotoStatus(
+            `Đã nhận diện sản phẩm từ ảnh → ${matchData.productName}`,
+          );
+          openConfirmationGate({
+            productId: matchData.product?.id,
+            barcode:
+              matchData.barcode ||
+              ocr.detectedBarcode ||
+              decodedBarcode ||
+              pendingBarcode,
+            productName: matchData.productName,
+            brand: matchData.brand || undefined,
+            category: matchData.category,
+            applicationType: matchData.applicationType || "leave_on",
+            rawInciText: matchData.extractedInciText,
+            sourceType:
+              matchData.mode === "open_beauty_facts"
+                ? "open_beauty_facts"
+                : "ocr_user",
+            attribution:
+              matchData.attribution || "Nhận diện mặt trước bao bì + Open Beauty Facts",
+            imageUrl: matchData.imageUrl,
+          });
+          return;
+        }
+
+        setSearchQuery(ocr.productSearchQuery);
+        setPasteProductName(ocr.productSearchQuery);
+        setPhotoStatus("");
+        setPhotoError(
+          `Đã đọc được chữ "${ocr.productSearchQuery}" từ ảnh mặt trước nhưng chưa tìm thấy công thức khớp trong kho. Bạn hãy chụp rõ mặt sau (bảng Ingredients) / mã vạch, hoặc gõ tìm thêm ở tab "Tên & Mã vạch".`,
+        );
+        return;
+      }
+
+      setPhotoStatus("");
+      setPhotoError(
+        decodedBarcode
+          ? `Đã quét được mã vạch #${decodedBarcode} nhưng chưa có trong kho Open Beauty Facts. Vui lòng chụp mặt sau (bảng Ingredients) hoặc dán thành phần ở tab "Dán INCI".`
+          : "Không đọc được mã vạch hay chữ INCI rõ ràng từ ảnh. Vui lòng chụp cận cảnh đủ sáng (mã vạch hoặc bảng Ingredients), hoặc chọn ảnh/nhập tay.",
+      );
     } catch (err) {
       setPhotoStatus("");
       setPhotoError(
         err instanceof Error ? err.message : t("errors.imageInvalidMime"),
       );
+    } finally {
+      e.target.value = "";
     }
   };
 
   const handlePasteExtract = () => {
     if (!pasteInciText.trim()) return;
     openConfirmationGate({
+      barcode: pendingBarcode,
       productName:
         pasteProductName.trim() || "Sản phẩm phân tích từ bảng INCI",
+      brand: confirmBrand || undefined,
       applicationType: "leave_on",
       rawInciText: pasteInciText,
+      sourceType: "manual_paste",
+      attribution: "Người dùng dán & đối chiếu bao bì",
     });
   };
 
@@ -190,34 +481,97 @@ export default function ScanPage() {
     if (!confirmInciText.trim()) return;
     setIsAnalyzing(true);
     try {
-      const snapshot = evaluateCompatibility({
+      const resolvedName =
+        confirmProductName.trim() || "Sản phẩm chăm sóc da cá nhân";
+      const resolvedBrand = confirmBrand.trim() || "Đóng góp cộng đồng";
+
+      const analyzePayload = {
         productId: selectedProductId,
-        productName:
-          confirmProductName.trim() || "Sản phẩm chăm sóc da cá nhân",
+        productName: resolvedName,
         brand: confirmBrand.trim() || undefined,
         applicationType: confirmAppType,
         rawInciText: confirmInciText,
         formulaVersion: confirmFormulaVersion,
         profile,
-      });
+      };
+
+      let snapshot: ReturnType<typeof evaluateCompatibility>;
+      try {
+        const res = await fetchWithTimeout(
+          "/api/analyze",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(analyzePayload),
+          },
+          9000,
+        );
+        if (!res.ok) throw new Error("Analyze API error");
+        const data = await res.json();
+        snapshot = data.snapshot ?? evaluateCompatibility(analyzePayload);
+      } catch {
+        snapshot = evaluateCompatibility(analyzePayload);
+      }
 
       await SafeLyticRepository.saveAnalysis(snapshot);
+
+      if (snapshot.missingData.length > 0) {
+        await SafeLyticRepository.recordUnknownIngredients(snapshot.missingData);
+      }
+
+      if (!selectedProductId && contributeToLibrary) {
+        await SafeLyticRepository.submitProductContribution({
+          barcode: pendingBarcode,
+          productName: resolvedName,
+          brand: resolvedBrand,
+          category: confirmCategory,
+          applicationType: confirmAppType,
+          rawInciText: confirmInciText,
+          imageUrl: confirmImageUrl,
+          sourceType: confirmSourceType,
+          attribution: confirmAttribution,
+        });
+        void fetch("/api/submissions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            barcode: pendingBarcode,
+            productName: resolvedName,
+            brand: resolvedBrand,
+            category: confirmCategory,
+            applicationType: confirmAppType,
+            rawInciText: confirmInciText,
+            sourceType: confirmSourceType,
+            attribution: confirmAttribution,
+          }),
+        }).catch(() => {});
+      }
+
       router.push(`/analysis/${snapshot.id}`);
     } finally {
       setIsAnalyzing(false);
     }
   };
 
-  const filteredProducts = PRODUCTS_CATALOG.filter((p) => {
-    const q = searchQuery.toLowerCase().trim();
-    if (!q) return true;
-    return (
-      p.name.toLowerCase().includes(q) ||
-      p.brand.toLowerCase().includes(q) ||
-      p.barcode.includes(q) ||
-      p.rawInciText.toLowerCase().includes(q)
-    );
-  }).slice(0, 8);
+  const allCatalogForSearch: Product[] = [
+    ...communityProducts.filter(
+      (cp) => !PRODUCTS_CATALOG.some((p) => p.barcode === cp.barcode),
+    ),
+    ...PRODUCTS_CATALOG,
+  ];
+
+  const filteredProducts = allCatalogForSearch
+    .filter((p) => {
+      const q = searchQuery.toLowerCase().trim();
+      if (!q) return true;
+      return (
+        p.name.toLowerCase().includes(q) ||
+        p.brand.toLowerCase().includes(q) ||
+        p.barcode.includes(q) ||
+        p.rawInciText.toLowerCase().includes(q)
+      );
+    })
+    .slice(0, 8);
 
   const previewParsed = confirmationOpen
     ? parseAndResolveInciList(confirmInciText)
@@ -295,6 +649,27 @@ export default function ScanPage() {
           </div>
         </CardContent>
       </Card>
+
+      {barcodeLookupNote && (
+        <div
+          role="status"
+          className={`flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-xs font-medium ${
+            barcodeLookupTone === "info"
+              ? "border-verdict-compatible-border bg-verdict-compatible-bg text-verdict-compatible-fg"
+              : "border-verdict-caution-border bg-verdict-caution-bg text-verdict-caution-fg"
+          }`}
+        >
+          <Globe className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <div className="space-y-0.5">
+            <p>{barcodeLookupNote}</p>
+            {pendingBarcode && (
+              <p className="font-mono text-xs opacity-85">
+                EAN / UPC: {pendingBarcode}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Tab 1: Photo / Upload with Optical Viewfinder & EXIF Strip */}
       {activeTab === "photo" && (
@@ -390,16 +765,30 @@ export default function ScanPage() {
                     type="button"
                     variant="secondary"
                     onClick={handleBarcodeLookup}
+                    disabled={barcodeLookupLoading || !barcodeInput.trim()}
                   >
-                    <Barcode className="size-4" aria-hidden="true" />
-                    <span>Tra mã</span>
+                    {barcodeLookupLoading ? (
+                      <Loader2
+                        className="size-4 animate-spin"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Barcode className="size-4" aria-hidden="true" />
+                    )}
+                    <span>
+                      {barcodeLookupLoading
+                        ? t("common.loading")
+                        : "Tra mã"}
+                    </span>
                   </Button>
                 </div>
               </div>
             </div>
 
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {filteredProducts.map((prod) => (
+              {filteredProducts.map((prod) => {
+                const thumbUrl = resolveProductImageUrl(prod);
+                return (
                 <button
                   key={prod.id}
                   type="button"
@@ -407,9 +796,9 @@ export default function ScanPage() {
                   className="flex items-start gap-3 rounded-2xl border border-border bg-card p-3.5 text-left transition-all hover:border-primary hover:shadow-sm cursor-pointer"
                 >
                   <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border bg-white p-1">
-                    {prod.imageUrl ? (
+                    {thumbUrl ? (
                       <Image
-                        src={prod.imageUrl}
+                        src={thumbUrl}
                         alt={`${prod.brand} ${prod.name}`}
                         width={48}
                         height={48}
@@ -438,7 +827,8 @@ export default function ScanPage() {
                     </p>
                   </div>
                 </button>
-              ))}
+                );
+              })}
             </div>
           </CardContent>
         </Card>
@@ -498,10 +888,18 @@ export default function ScanPage() {
         >
           <CardHeader className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Badge variant="default">
-                <CheckCircle2 className="size-3.5" aria-hidden="true" />
-                <span>Xác nhận trước phân tích</span>
-              </Badge>
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="default">
+                  <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                  <span>Xác nhận trước phân tích</span>
+                </Badge>
+                {confirmAttribution && !selectedProductId && (
+                  <Badge variant="outline">
+                    <Globe className="size-3.5" aria-hidden="true" />
+                    <span>{confirmAttribution}</span>
+                  </Badge>
+                )}
+              </div>
               <Badge variant="secondary" className="font-mono">
                 {previewParsed.items.length} CHẤT • KB{" "}
                 {Math.round(previewParsed.coverageRatio * 100)}%
@@ -552,6 +950,49 @@ export default function ScanPage() {
               </div>
             </div>
 
+            {!selectedProductId && (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="confirm-brand">Thương hiệu (nếu biết)</Label>
+                  <Input
+                    id="confirm-brand"
+                    value={confirmBrand}
+                    onChange={(e) => setConfirmBrand(e.target.value)}
+                    placeholder="VD: CeraVe, Cocoon, Torriden..."
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>{t("scanner.categoryLabel")}</Label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(
+                      [
+                        "cleanser",
+                        "toner",
+                        "serum",
+                        "treatment",
+                        "moisturizer",
+                        "sunscreen",
+                      ] as const
+                    ).map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setConfirmCategory(cat)}
+                        aria-pressed={confirmCategory === cat}
+                        className={`min-h-9 rounded-full border px-3 py-1 text-xs font-semibold transition-all cursor-pointer ${
+                          confirmCategory === cat
+                            ? "border-primary bg-secondary text-secondary-foreground"
+                            : "border-border bg-card text-foreground"
+                        }`}
+                      >
+                        {t(`routine.categories.${cat}`)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div className="space-y-1.5">
               <Label htmlFor="confirm-inci-editor">
                 {t("scanner.inciEditLabel")}
@@ -596,6 +1037,32 @@ export default function ScanPage() {
               </div>
             </div>
 
+            {!selectedProductId && (
+              <div className="flex items-start gap-3 rounded-2xl border border-border bg-card-soft p-3.5">
+                <Checkbox
+                  id="contribute-library-checkbox"
+                  checked={contributeToLibrary}
+                  onCheckedChange={(checked) =>
+                    setContributeToLibrary(checked === true)
+                  }
+                  className="mt-0.5"
+                />
+                <div className="space-y-0.5">
+                  <Label
+                    htmlFor="contribute-library-checkbox"
+                    className="flex items-center gap-1.5 text-sm font-semibold cursor-pointer"
+                  >
+                    <Send className="size-3.5 text-primary" aria-hidden="true" />
+                    <span>{t("scanner.contributeLabel")}</span>
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    {t("scanner.contributeHint")}
+                    {pendingBarcode ? ` (Mã vạch: ${pendingBarcode})` : ""}
+                  </p>
+                </div>
+              </div>
+            )}
+
             <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
               <Button
                 type="button"
@@ -610,8 +1077,16 @@ export default function ScanPage() {
                 onClick={handleRunConfirmedAnalysis}
                 disabled={isAnalyzing || !confirmInciText.trim()}
               >
-                <Sparkles className="size-4" aria-hidden="true" />
-                <span>{t("scanner.analyzeNowCta")}</span>
+                {isAnalyzing ? (
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Sparkles className="size-4" aria-hidden="true" />
+                )}
+                <span>
+                  {isAnalyzing
+                    ? "Đang phân tích..."
+                    : t("scanner.analyzeNowCta")}
+                </span>
               </Button>
             </div>
           </CardContent>

@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { classifyOcrText } from "@/lib/ai/client-optical-scanner";
+import { runTwoPhaseAnalysisPipeline } from "@/lib/ai/pipeline";
 import { sanitizeRawInciInput } from "@/lib/ai/sanitizers";
 import { SAMPLE_PERSONAS } from "@/lib/data/personas";
 import { evaluateCompatibility } from "@/lib/rules/compatibility-engine";
@@ -13,6 +15,49 @@ import {
 } from "@/lib/storage/sync-engine";
 
 describe("SafeLytic Golden INCI Eval Suite & Security/Storage Guarantees", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("classifies OCR text honestly across back INCI labels, numeric barcodes, front bottles, and noise", () => {
+    const back = classifyOcrText(
+      "ACTIVE SKINCARE\nIngredients:\nAqua, Glycerin, Niacinamide, Panthenol, Phenoxyethanol.",
+    );
+    expect(back.kind).toBe("inci_label");
+    expect(back.extractedInciText).toContain("Niacinamide");
+
+    const barcodeOnly = classifyOcrText("3606000537453");
+    expect(barcodeOnly.kind).toBe("barcode_only");
+    expect(barcodeOnly.detectedBarcode).toBe("3606000537453");
+
+    const front = classifyOcrText("CeraVe\nPM Facial\nMoisturizing Lotion\n52ml");
+    expect(front.kind).toBe("front_product");
+    expect(front.productSearchQuery).toContain("CeraVe PM Facial Moisturizing Lotion");
+
+    const noisy = classifyOcrText("..");
+    expect(noisy.kind).toBe("unreadable");
+  });
+
+  it("resolves 100% of CeraVe PM ingredients via 'and' splitting + 30,080 EU CosIng server registry", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "");
+    const ceravePmInci =
+      "Aqua, Glycerin, Caprylic/Capric Triglyceride, Niacinamide, Cetearyl Alcohol, Potassium Phosphate, Ceramide NP, Ceramide AP, Ceramide EOP, Carbomer, Dimethicone, Ceteareth-20, Behentrimonium Methosulfate, Sodium Lauroyl Lactylate, Sodium Hyaluronate, Cholesterol, Phenoxyethanol, Disodium EDTA, Dipotassium Phosphate, Caprylyl Glycol, Phytosphingosine, Xanthan Gum, Polyglyceryl-3 Diisostearate, Ethylhexylglycerin";
+
+    const res = await runTwoPhaseAnalysisPipeline({
+      productName: "CeraVe — PM Facial Moisturizing Lotion",
+      applicationType: "leave_on",
+      rawInciText: ceravePmInci,
+      profile: SAMPLE_PERSONAS[0].profile,
+    });
+
+    expect(res.snapshot.coverageRatio).toBe(1);
+    expect(res.snapshot.missingData).toEqual([]);
+    const polyglyceryl = res.snapshot.resolvedIngredients.find((i) =>
+      i.rawName.toLowerCase().includes("polyglyceryl-3 diisostearate"),
+    );
+    expect(polyglyceryl?.matchedIngredientId).toMatch(/^ing-cosing-/);
+  });
+
   it("resolves exact, alias, composite slash, and OCR typo tokens via 4-tier fuzzy matching", () => {
     expect(resolveSingleIngredient("Niacinamide").matchTier).toBe("exact");
     expect(resolveSingleIngredient("Vitamin B3").matchTier).toBe("alias");
@@ -48,6 +93,17 @@ describe("SafeLytic Golden INCI Eval Suite & Security/Storage Guarantees", () =>
     expect(bpo?.section).toBe("active");
     expect(glycerin?.section).toBe("inactive");
     expect(ironOxide?.section).toBe("may_contain");
+  });
+
+  it("splits US INCI 'and' compound emulsifier blends cleanly without breaking prompt-injection defenses", () => {
+    const blendParsed = parseAndResolveInciList(
+      "Aqua, Niacinamide, Behentrimonium Methosulfate and Cetearyl Alcohol, Ceteareth-20 and Cetearyl Alcohol",
+    );
+    const names = blendParsed.items.map((i) => i.rawName);
+    expect(names).toContain("Behentrimonium Methosulfate");
+    expect(names).toContain("Ceteareth-20");
+    expect(names.filter((n) => n === "Cetearyl Alcohol").length).toBe(2);
+    expect(blendParsed.items.every((i) => i.matchedIngredientId !== null)).toBe(true);
   });
 
   it("blocks prompt-injection payloads from overriding deterministic allergy verdicts", () => {

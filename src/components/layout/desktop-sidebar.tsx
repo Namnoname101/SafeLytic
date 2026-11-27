@@ -45,7 +45,13 @@ export function DesktopSidebar() {
   const pathname = usePathname();
   const { locale, setLocale, t } = useT();
   const { theme, toggleTheme } = useTheme();
-  const { profile, routine, feedbackReports } = useSafeLyticData();
+  const {
+    profile,
+    routine,
+    feedbackReports,
+    productSubmissions,
+    communityProducts,
+  } = useSafeLyticData();
 
   const conflictCount = routine
     ? evaluateRoutineConflicts(routine, profile).filter(
@@ -55,6 +61,12 @@ export function DesktopSidebar() {
   const pendingFeedbackCount = feedbackReports.filter(
     (r) => r.status === "pending",
   ).length;
+  const pendingSubmissionCount = productSubmissions.filter(
+    (s) => s.status === "pending",
+  ).length;
+  const totalCurationPending = pendingFeedbackCount + pendingSubmissionCount;
+  const totalCatalogCount =
+    PRODUCTS_CATALOG.length + communityProducts.length;
   const shieldCount =
     (profile?.allergies.length ?? 0) +
     (profile?.watchlistIngredientIds.length ?? 0);
@@ -65,7 +77,7 @@ export function DesktopSidebar() {
       href: "/discover",
       label: t("nav.discover"),
       Icon: Compass,
-      badgeText: String(PRODUCTS_CATALOG.length),
+      badgeText: String(totalCatalogCount),
       badgeTone: "neutral",
     },
     {
@@ -217,8 +229,8 @@ export function DesktopSidebar() {
             label: t("nav.adminCuration"),
             Icon: ClipboardCheck,
             badgeText:
-              pendingFeedbackCount > 0
-                ? String(pendingFeedbackCount)
+              totalCurationPending > 0
+                ? String(totalCurationPending)
                 : undefined,
             badgeTone: "neutral",
           })}

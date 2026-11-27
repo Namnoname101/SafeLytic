@@ -155,9 +155,15 @@ const SUSPICIOUS_INJECTION_REGEX =
   /\b(ignore\s+(all\s+)?(previous|prior|above)\s+instructions?|system\s*prompt|return\s+compatible|override\s+verdict|100%\s*safe|jailbreak|you\s+are\s+now)\b/i;
 
 function splitSegmentTokens(segmentText: string): string[] {
-  return segmentText
+  // Preserve chemical locant commas such as "1,2-Hexanediol" or "1,2,3-Propanetriol"
+  const maskedLocants = segmentText.replace(
+    /\b(\d+(?:,\d+)+)-/g,
+    (match) => `${match.slice(0, -1).replace(/,/g, "\u0001")}-`,
+  );
+
+  return maskedLocants
     .split(/[,;\n\r•]+/)
-    .map((t) => t.replace(/\s+/g, " ").trim())
+    .map((t) => t.replace(/\u0001/g, ",").replace(/\s+/g, " ").trim())
     .filter((t) => {
       if (!t || t.length < 2) return false;
       if (SUSPICIOUS_INJECTION_REGEX.test(t)) return false;
@@ -237,7 +243,42 @@ export function parseAndResolveInciList(rawText: string): ParsedInciResult {
     const tokens = splitSegmentTokens(cleanedSegText);
 
     for (const token of tokens) {
-      const { ingredient, matchTier } = resolveSingleIngredient(token);
+      const direct = resolveSingleIngredient(token);
+      if (
+        !direct.ingredient &&
+        /\s+and\s+/i.test(token) &&
+        !SUSPICIOUS_INJECTION_REGEX.test(token)
+      ) {
+        const subParts = token
+          .split(/\s+and\s+/i)
+          .map((p) => p.trim())
+          .filter((p) => p.length >= 3);
+        const subResolved = subParts.map((sub) => ({
+          sub,
+          res: resolveSingleIngredient(sub),
+        }));
+        if (
+          subParts.length >= 2 &&
+          subResolved.some((entry) => entry.res.ingredient !== null)
+        ) {
+          for (const { sub, res } of subResolved) {
+            items.push({
+              position,
+              rawName: sub,
+              matchedIngredientId: res.ingredient ? res.ingredient.id : null,
+              section: seg.section,
+              matchTier: res.matchTier,
+            });
+            if (!res.ingredient && seg.section !== "may_contain") {
+              missingData.push(sub);
+            }
+            position += 1;
+          }
+          continue;
+        }
+      }
+
+      const { ingredient, matchTier } = direct;
       items.push({
         position,
         rawName: token,

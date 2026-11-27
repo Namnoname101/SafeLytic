@@ -57,17 +57,27 @@ const CATEGORY_TABS: Array<{ key: "all" | ProductCategory; labelKey: string }> =
     { key: "sunscreen", labelKey: "routine.categories.sunscreen" },
   ];
 
+const DISCOVER_PAGE_SIZE = 24;
+
 export default function DiscoverPage() {
   const { t, locale } = useT();
   const router = useRouter();
-  const { profile, savedProducts } = useSafeLyticData();
+  const { profile, savedProducts, communityProducts } = useSafeLyticData();
 
   const [categoryFilter, setCategoryFilter] = useState<"all" | ProductCategory>(
     "all",
   );
   const [query, setQuery] = useState<string>("");
+  const [visibleLimit, setVisibleLimit] = useState<number>(DISCOVER_PAGE_SIZE);
 
-  const filteredProducts = PRODUCTS_CATALOG.filter((p) => {
+  const allProducts: Product[] = [
+    ...communityProducts.filter(
+      (cp) => !PRODUCTS_CATALOG.some((p) => p.barcode === cp.barcode),
+    ),
+    ...PRODUCTS_CATALOG,
+  ];
+
+  const filteredProducts = allProducts.filter((p) => {
     if (categoryFilter !== "all" && p.category !== categoryFilter) {
       return false;
     }
@@ -83,6 +93,8 @@ export default function DiscoverPage() {
       summary.highlights.some((h) => h.toLowerCase().includes(q))
     );
   });
+
+  const visibleProducts = filteredProducts.slice(0, visibleLimit);
 
   const handleAnalyzeProduct = async (product: Product) => {
     const snap = evaluateCompatibility({
@@ -111,7 +123,7 @@ export default function DiscoverPage() {
               <Compass className="size-3.5" aria-hidden="true" />
               <span>
                 {t("discover.catalogBadge", {
-                  count: PRODUCTS_CATALOG.length,
+                  count: allProducts.length,
                 })}
               </span>
             </Badge>
@@ -130,7 +142,10 @@ export default function DiscoverPage() {
             <Input
               aria-label={t("discover.searchPlaceholder")}
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setVisibleLimit(DISCOVER_PAGE_SIZE);
+              }}
               placeholder={t("discover.searchPlaceholder")}
               className="pl-10"
             />
@@ -141,7 +156,10 @@ export default function DiscoverPage() {
               <button
                 key={tab.key}
                 type="button"
-                onClick={() => setCategoryFilter(tab.key)}
+                onClick={() => {
+                  setCategoryFilter(tab.key);
+                  setVisibleLimit(DISCOVER_PAGE_SIZE);
+                }}
                 aria-pressed={categoryFilter === tab.key}
                 className={`min-h-10 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                   categoryFilter === tab.key
@@ -157,8 +175,39 @@ export default function DiscoverPage() {
       </Card>
 
       {filteredProducts.length > 0 ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {filteredProducts.map((product) => {
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+            <span>
+              {locale === "en" ? (
+                <>
+                  Showing{" "}
+                  <strong className="text-foreground">
+                    {visibleProducts.length}
+                  </strong>{" "}
+                  of{" "}
+                  <strong className="text-foreground">
+                    {filteredProducts.length}
+                  </strong>{" "}
+                  verified products
+                </>
+              ) : (
+                <>
+                  Đang hiển thị{" "}
+                  <strong className="text-foreground">
+                    {visibleProducts.length}
+                  </strong>{" "}
+                  /{" "}
+                  <strong className="text-foreground">
+                    {filteredProducts.length}
+                  </strong>{" "}
+                  sản phẩm thật đã đối chiếu
+                </>
+              )}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {visibleProducts.map((product) => {
             const isBookmarked = savedProducts.some(
               (s) => s.productId === product.id,
             );
@@ -231,6 +280,16 @@ export default function DiscoverPage() {
                         {item}
                       </span>
                     ))}
+                    {product.originTag === "community" && (
+                      <span className="rounded-full bg-secondary px-2.5 py-0.5 font-medium text-secondary-foreground">
+                        {locale === "en" ? "Community" : "Cộng đồng"}
+                      </span>
+                    )}
+                    {product.originTag === "open_beauty_facts" && (
+                      <span className="rounded-full bg-secondary px-2.5 py-0.5 font-medium text-secondary-foreground">
+                        Open Beauty Facts
+                      </span>
+                    )}
                   </div>
 
                   <div
@@ -280,6 +339,23 @@ export default function DiscoverPage() {
               </Card>
             );
           })}
+          </div>
+
+          {visibleLimit < filteredProducts.length && (
+            <div className="flex justify-center pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() =>
+                  setVisibleLimit((prev) => prev + DISCOVER_PAGE_SIZE)
+                }
+              >
+                {locale === "en"
+                  ? `Load ${Math.min(DISCOVER_PAGE_SIZE, filteredProducts.length - visibleLimit)} more products (${filteredProducts.length - visibleLimit} remaining)`
+                  : `Xem thêm ${Math.min(DISCOVER_PAGE_SIZE, filteredProducts.length - visibleLimit)} sản phẩm (còn ${filteredProducts.length - visibleLimit})`}
+              </Button>
+            </div>
+          )}
         </div>
       ) : (
         <Card radius="default" soft>

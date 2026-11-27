@@ -1,10 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   Bookmark,
   BookmarkCheck,
+  Database,
+  ExternalLink,
   FlaskConical,
   Search,
   ShieldAlert,
@@ -34,11 +37,26 @@ const GROUP_FILTERS: Array<{ key: "all" | ActiveGroup; label: string }> = [
   { key: "vitamin_c", label: "Vitamin C" },
   { key: "soothing", label: "Làm dịu / Cica / B5" },
   { key: "humectant", label: "Cấp ẩm (HA / Glycerin)" },
+  { key: "emollient", label: "Làm mềm / Khóa ẩm" },
+  { key: "surfactant", label: "Làm sạch / Nhũ hóa" },
   { key: "uv_filter", label: "Màng lọc UV" },
   { key: "fragrance", label: "Hương liệu" },
   { key: "alcohol", label: "Cồn khô" },
   { key: "preservative", label: "Chất bảo quản" },
 ];
+
+interface CosIngRemoteEntry {
+  ref: string;
+  inciName: string;
+  casNo: string;
+  ecNo: string;
+  functions: string;
+  restriction: string;
+  description: string;
+  cosingUrl: string;
+}
+
+const INGREDIENTS_PAGE_SIZE = 36;
 
 function SegmentMeter({
   value,
@@ -84,12 +102,22 @@ function SegmentMeter({
   );
 }
 
-export default function IngredientsListPage() {
+function IngredientsListContent() {
   const { t } = useT();
   const { profile } = useSafeLyticData();
+  const searchParams = useSearchParams();
+  const initialParamQ = searchParams.get("q")?.trim() ?? "";
 
-  const [query, setQuery] = useState<string>("");
+  const [queryInput, setQueryInput] = useState<string | null>(null);
+  const query = queryInput ?? initialParamQ;
   const [groupFilter, setGroupFilter] = useState<"all" | ActiveGroup>("all");
+  const [visibleLimit, setVisibleLimit] = useState<number>(INGREDIENTS_PAGE_SIZE);
+  const [cosingRemoteState, setCosingRemoteState] = useState<{
+    query: string;
+    hits: CosIngRemoteEntry[];
+    loading: boolean;
+  }>({ query: "", hits: [], loading: false });
+  const [cosingTotalCount, setCosingTotalCount] = useState<number>(30080);
 
   const filtered = INGREDIENTS_KB.filter((ing) => {
     if (groupFilter !== "all" && ing.activeGroup !== groupFilter) {
@@ -105,6 +133,71 @@ export default function IngredientsListPage() {
     );
   });
 
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (trimmed.length < 2) {
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setCosingRemoteState((prev) => ({
+        query: trimmed,
+        hits: prev.query === trimmed ? prev.hits : [],
+        loading: true,
+      }));
+      try {
+        const res = await fetch(
+          `/api/cosing?q=${encodeURIComponent(trimmed)}&limit=18`,
+          { signal: controller.signal },
+        );
+        if (!res.ok) {
+          setCosingRemoteState({ query: trimmed, hits: [], loading: false });
+          return;
+        }
+        const data = (await res.json()) as {
+          totalRegistryCount?: number;
+          results?: CosIngRemoteEntry[];
+        };
+        if (typeof data.totalRegistryCount === "number") {
+          setCosingTotalCount(data.totalRegistryCount);
+        }
+        setCosingRemoteState({
+          query: trimmed,
+          hits: data.results ?? [],
+          loading: false,
+        });
+      } catch {
+        setCosingRemoteState((prev) => ({
+          query: trimmed,
+          hits: prev.query === trimmed ? prev.hits : [],
+          loading: false,
+        }));
+      }
+    }, 220);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query]);
+
+  const trimmedQuery = query.trim();
+  const isSearchingRegistry =
+    trimmedQuery.length >= 2 && cosingRemoteState.query !== trimmedQuery && cosingRemoteState.loading;
+  const activeRemoteHits =
+    trimmedQuery.length >= 2 && cosingRemoteState.query === trimmedQuery
+      ? cosingRemoteState.hits
+      : [];
+
+  const localInciSet = new Set(
+    filtered.map((item) => item.inciName.toLowerCase()),
+  );
+  const filteredRemoteHits = activeRemoteHits.filter(
+    (entry) => !localInciSet.has(entry.inciName.toLowerCase()),
+  );
+  const visibleIngredients = filtered.slice(0, visibleLimit);
+
   const handleToggleWatchlist = async (ing: Ingredient) => {
     await SafeLyticRepository.toggleWatchlistIngredient(ing.id);
   };
@@ -116,7 +209,11 @@ export default function IngredientsListPage() {
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="secondary" className="font-mono">
               <FlaskConical className="size-3.5" aria-hidden="true" />
-              <span>{INGREDIENTS_KB.length} INCI MOLECULES</span>
+              <span>{INGREDIENTS_KB.length} INCI CHUYÊN SÂU</span>
+            </Badge>
+            <Badge variant="outline" className="font-mono">
+              <Database className="size-3.5" aria-hidden="true" />
+              <span>{cosingTotalCount.toLocaleString("en-US")} MỤC EU COSING</span>
             </Badge>
             <Badge variant="outline" className="font-mono">
               COSING • CIR • SCCS • PUBMED • FDA
@@ -136,7 +233,10 @@ export default function IngredientsListPage() {
             <Input
               aria-label={t("ingredients.searchPlaceholder")}
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQueryInput(e.target.value);
+                setVisibleLimit(INGREDIENTS_PAGE_SIZE);
+              }}
               placeholder={t("ingredients.searchPlaceholder")}
               className="pl-10"
             />
@@ -147,7 +247,10 @@ export default function IngredientsListPage() {
               <button
                 key={g.key}
                 type="button"
-                onClick={() => setGroupFilter(g.key)}
+                onClick={() => {
+                  setGroupFilter(g.key);
+                  setVisibleLimit(INGREDIENTS_PAGE_SIZE);
+                }}
                 aria-pressed={groupFilter === g.key}
                 className={`min-h-9 rounded-full border px-3 py-1 text-xs font-semibold transition-all cursor-pointer ${
                   groupFilter === g.key
@@ -162,8 +265,24 @@ export default function IngredientsListPage() {
         </CardContent>
       </Card>
 
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+        <span>
+          Đang hiển thị{" "}
+          <strong className="text-foreground">{visibleIngredients.length}</strong>{" "}
+          / <strong className="text-foreground">{filtered.length}</strong> hoạt
+          chất phù hợp (trong {INGREDIENTS_KB.length} chất phân tích chuyên sâu)
+        </span>
+        {query.trim().length >= 2 && (
+          <span className="font-mono">
+            {isSearchingRegistry
+              ? "Đang tra 30.080 mục EU CosIng..."
+              : `+${filteredRemoteHits.length} mục mở rộng từ EU CosIng`}
+          </span>
+        )}
+      </div>
+
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-        {filtered.map((ing) => {
+        {visibleIngredients.map((ing) => {
           const inWatchlist =
             profile?.watchlistIngredientIds.includes(ing.id) ?? false;
           const inAllergy =
@@ -270,6 +389,99 @@ export default function IngredientsListPage() {
           );
         })}
       </div>
+
+      {visibleLimit < filtered.length && (
+        <div className="flex justify-center pt-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() =>
+              setVisibleLimit((prev) => prev + INGREDIENTS_PAGE_SIZE)
+            }
+          >
+            Xem thêm{" "}
+            {Math.min(INGREDIENTS_PAGE_SIZE, filtered.length - visibleLimit)}{" "}
+            thành phần (còn {filtered.length - visibleLimit})
+          </Button>
+        </div>
+      )}
+
+      {query.trim().length >= 2 && filteredRemoteHits.length > 0 && (
+        <div className="space-y-3 pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-lg font-bold text-foreground">
+                Mở rộng từ Cơ sở dữ liệu EU Commission CosIng (30.080 chất)
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Dữ liệu tra cứu gốc theo số tham chiếu Ref, CAS, EC và Phụ lục
+                (Annex) của Ủy ban Châu Âu.
+              </p>
+            </div>
+            <Badge variant="outline" className="font-mono">
+              EU CosIng Inventory v2
+            </Badge>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {filteredRemoteHits.map((entry) => (
+              <Card
+                key={entry.ref}
+                radius="default"
+                soft
+                className="flex flex-col justify-between bg-card/85"
+              >
+                <CardHeader className="pb-2 space-y-1.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="font-display text-sm font-bold text-foreground">
+                      {entry.inciName}
+                    </h3>
+                    <Badge variant="outline" className="font-mono text-[11px]">
+                      Ref #{entry.ref}
+                    </Badge>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 text-[11px] font-mono text-muted-foreground">
+                    {entry.casNo && <span>CAS: {entry.casNo}</span>}
+                    {entry.ecNo && <span>• EC: {entry.ecNo}</span>}
+                    {entry.restriction && (
+                      <Badge variant="secondary" className="text-[11px]">
+                        Annex {entry.restriction}
+                      </Badge>
+                    )}
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-2.5 pt-0 text-xs text-muted-foreground">
+                  {entry.functions && (
+                    <p className="font-medium text-foreground/90">
+                      Công dụng: {entry.functions}
+                    </p>
+                  )}
+                  {entry.description && (
+                    <p className="line-clamp-2">{entry.description}</p>
+                  )}
+                  <a
+                    href={entry.cosingUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 font-mono font-semibold text-primary hover:underline"
+                  >
+                    <span>Xem hồ sơ EU CosIng</span>
+                    <ExternalLink className="size-3" aria-hidden="true" />
+                  </a>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
+  );
+}
+
+export default function IngredientsListPage() {
+  return (
+    <Suspense fallback={null}>
+      <IngredientsListContent />
+    </Suspense>
   );
 }

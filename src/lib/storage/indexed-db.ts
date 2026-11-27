@@ -2,6 +2,8 @@ import { openDB, type IDBPDatabase } from "idb";
 import type {
   AnalysisSnapshot,
   FeedbackReport,
+  Product,
+  ProductSubmission,
   RoutineState,
   SavedProductEntry,
   SkinProfile,
@@ -10,7 +12,7 @@ import type {
 } from "@/types/domain";
 
 export const SAFELYTIC_DB_NAME = "safelytic_local_db";
-export const SAFELYTIC_DB_VERSION = 1;
+export const SAFELYTIC_DB_VERSION = 2;
 
 export type StoreName =
   | "kv"
@@ -18,7 +20,9 @@ export type StoreName =
   | "saved_products"
   | "consents"
   | "feedback_reports"
-  | "unknown_stats";
+  | "unknown_stats"
+  | "product_submissions"
+  | "community_products";
 
 export interface KvRecordMap {
   skin_profile: SkinProfile;
@@ -71,6 +75,12 @@ async function getDb(): Promise<IDBPDatabase | null> {
         }
         if (!db.objectStoreNames.contains("unknown_stats")) {
           db.createObjectStore("unknown_stats", { keyPath: "normalizedKey" });
+        }
+        if (!db.objectStoreNames.contains("product_submissions")) {
+          db.createObjectStore("product_submissions", { keyPath: "id" });
+        }
+        if (!db.objectStoreNames.contains("community_products")) {
+          db.createObjectStore("community_products", { keyPath: "id" });
         }
       },
     });
@@ -163,6 +173,8 @@ export async function idbClearAllStores(): Promise<void> {
       "consents",
       "feedback_reports",
       "unknown_stats",
+      "product_submissions",
+      "community_products",
     ];
     for (const s of stores) {
       await db.clear(s);
@@ -180,6 +192,8 @@ export async function idbClearAllStores(): Promise<void> {
 export type {
   AnalysisSnapshot,
   FeedbackReport,
+  Product,
+  ProductSubmission,
   RoutineState,
   SavedProductEntry,
   SkinProfile,

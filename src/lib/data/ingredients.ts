@@ -1,6 +1,8 @@
+import { COSING_EXTENDED_INGREDIENTS } from "./cosing-extended";
+import { COSING_REAL_INGREDIENTS } from "./cosing-real-ingredients";
 import type { Ingredient } from "@/types/domain";
 
-export const INGREDIENTS_KB: Ingredient[] = [
+const CORE_INGREDIENTS_KB: Ingredient[] = [
   {
     id: "ing-aqua",
     slug: "aqua",
@@ -1225,6 +1227,12 @@ export const INGREDIENTS_KB: Ingredient[] = [
     evidenceSummary: "Peptide tín hiệu sinh học có độ dung nạp cao, phù hợp phục hồi da nhạy cảm và chống lão hóa.",
     sources: [{ source: "CIR", reference: "Int J Toxicol 2018;37(Suppl 3):90S-114S", summary: "Safety assessment of Tripeptide-1 and Copper Tripeptide-1" }],
   },
+];
+
+export const INGREDIENTS_KB: Ingredient[] = [
+  ...CORE_INGREDIENTS_KB,
+  ...COSING_EXTENDED_INGREDIENTS,
+  ...COSING_REAL_INGREDIENTS,
 ];
 
 export const INGREDIENT_BY_ID = new Map<string, Ingredient>(

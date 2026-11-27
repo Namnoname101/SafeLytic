@@ -80,7 +80,7 @@ export function ScannerViewfinder({
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {[
           { step: "01", label: "EXIF Strip & Blur Gate" },
-          { step: "02", label: "OCR / INCI Parser" },
+          { step: "02", label: "Barcode & Vision/OCR" },
           { step: "03", label: "User Confirmation" },
           { step: "04", label: "Rule Engine (<200ms)" },
         ].map((item) => (
@@ -101,7 +101,7 @@ export function ScannerViewfinder({
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <Sparkles className="size-3.5 text-primary shrink-0" aria-hidden="true" />
         <span>
-          Hỗ trợ nhãn EU/ASEAN INCI, FDA OTC (Active/Inactive) và sửa lỗi chính tả OCR.
+          Nhận diện tự động mã vạch EAN/UPC, ảnh chai/tên sản phẩm, nhãn EU/ASEAN INCI & FDA OTC.
         </span>
       </div>
     </div>

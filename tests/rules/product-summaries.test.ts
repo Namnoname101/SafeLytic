@@ -8,8 +8,8 @@ import {
 import { evaluateCompatibility } from "@/lib/rules/compatibility-engine";
 
 describe("Plain-language Discover Product Summaries", () => {
-  it("provides dedicated Vietnamese and English benefits and 2 highlights for all 22 catalog products", () => {
-    expect(PRODUCTS_CATALOG.length).toBe(22);
+  it("provides dedicated Vietnamese and English benefits and 2 highlights for all catalog products", () => {
+    expect(PRODUCTS_CATALOG.length).toBeGreaterThanOrEqual(170);
 
     for (const product of PRODUCTS_CATALOG) {
       const viSummary = getProductPlainSummary(product, "vi");

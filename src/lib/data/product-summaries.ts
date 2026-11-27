@@ -238,24 +238,119 @@ const PRODUCT_SUMMARIES: Record<string, BilingualSummary> = {
       highlights: ["Hyalu-Cica moisture", "Alcohol & fragrance-free"],
     },
   },
+  "prod-import-3337875863353": {
+    vi: {
+      benefit: "Giảm mụn viêm, làm mờ thâm sau mụn và giúp hạn chế tái phát mụn mới.",
+      highlights: ["BHA & LHA sạch lỗ chân lông", "Niacinamide mờ thâm"],
+    },
+    en: {
+      benefit: "Targets blemishes, post-acne marks, and helps keep breakouts from recurring.",
+      highlights: ["BHA & LHA exfoliation", "Niacinamide B3"],
+    },
+  },
+  "prod-import-3401399373176": {
+    vi: {
+      benefit: "Kem dưỡng đậm đặc giảm ngứa, phục hồi nhanh hàng rào da rất khô & dễ kích ứng.",
+      highlights: ["Khóa ẩm chuyên sâu", "Phục hồi hàng rào da"],
+    },
+    en: {
+      benefit: "Intensive lipid-replenishing balm that calms very dry, itchy, fragile skin.",
+      highlights: ["Deep moisture lock", "Barrier lipids"],
+    },
+  },
+  "prod-import-8938530112233": {
+    vi: {
+      benefit: "Làm dịu nhanh vùng da ửng đỏ và cấp ẩm cân bằng sau bước làm sạch.",
+      highlights: ["Rau má & B5 làm dịu", "Cấp ẩm Glycerin & B3"],
+    },
+    en: {
+      benefit: "Calms visible redness while restoring lightweight hydration after cleansing.",
+      highlights: ["Centella & Panthenol", "Glycerin & B3"],
+    },
+  },
+  "zakka-mandelic-exfoliant": {
+    vi: {
+      benefit: "Tẩy tế bào chết bề mặt êm dịu bằng AHA phân tử lớn, phù hợp cả da nhạy cảm.",
+      highlights: ["Mandelic Acid (AHA)", "Ectoin & B5 phục hồi"],
+    },
+    en: {
+      benefit: "Gentle surface exfoliation using large-molecule AHA suited for sensitive skin.",
+      highlights: ["Mandelic Acid (AHA)", "Ectoin & Panthenol"],
+    },
+  },
 };
+
+function getCompactActiveLabel(inciName: string, viName: string, locale: Locale): string {
+  if (locale === "en") return inciName;
+  const compactVi = viName.replace(/\s*\([^)]*\)/g, "").trim();
+  if (compactVi && compactVi.length <= 22) {
+    return compactVi;
+  }
+  return inciName;
+}
 
 export function getProductPlainSummary(
   product: Product,
   locale: Locale,
 ): ProductPlainSummary {
-  const entry = PRODUCT_SUMMARIES[product.id];
+  const nameLower = `${product.brand} ${product.name}`.toLowerCase();
+  const entry =
+    PRODUCT_SUMMARIES[product.id] ??
+    (nameLower.includes("mandelic exfoliant")
+      ? PRODUCT_SUMMARIES["zakka-mandelic-exfoliant"]
+      : nameLower.includes("effaclar duo+m")
+        ? PRODUCT_SUMMARIES["prod-import-3337875863353"]
+        : nameLower.includes("atoderm intensive baume")
+          ? PRODUCT_SUMMARIES["prod-import-3401399373176"]
+          : nameLower.includes("hydro-calm cica toner")
+            ? PRODUCT_SUMMARIES["prod-import-8938530112233"]
+            : undefined);
   if (entry) {
     return entry[locale];
   }
+  const activeCandidates: string[] = [];
+  for (const item of product.ingredients) {
+    if (!item.matchedIngredientId) continue;
+    const ing = INGREDIENT_BY_ID.get(item.matchedIngredientId);
+    if (!ing) continue;
+    if (
+      ing.activeGroup === "other" ||
+      ing.activeGroup === "preservative" ||
+      ing.activeGroup === "fragrance" ||
+      ing.activeGroup === "alcohol"
+    ) {
+      continue;
+    }
+    const label = getCompactActiveLabel(ing.inciName, ing.viName, locale);
+    if (!activeCandidates.includes(label)) {
+      activeCandidates.push(label);
+    }
+    if (activeCandidates.length >= 2) break;
+  }
+
+  const h1 =
+    activeCandidates[0] ??
+    (locale === "en" ? product.brand : "Công thức đối chiếu");
+  const h2 =
+    activeCandidates[1] ??
+    (locale === "en"
+      ? `${product.ingredients.length} ingredients`
+      : `${product.ingredients.length} thành phần`);
+
   return locale === "en"
     ? {
-        benefit: `Skincare formula with ${product.ingredients.length} listed ingredients.`,
-        highlights: [product.brand, `${product.ingredients.length} ingredients`],
+        benefit:
+          activeCandidates.length > 0
+            ? `Features ${activeCandidates.join(" & ")} tailored for daily skin routines.`
+            : `Skincare formula with ${product.ingredients.length} listed ingredients.`,
+        highlights: [h1, h2],
       }
     : {
-        benefit: `Sản phẩm chăm sóc da gồm ${product.ingredients.length} thành phần.`,
-        highlights: [product.brand, `${product.ingredients.length} thành phần`],
+        benefit:
+          activeCandidates.length > 0
+            ? `Chăm sóc da nổi bật với ${activeCandidates.join(" & ")}.`
+            : `Sản phẩm chăm sóc da gồm ${product.ingredients.length} thành phần.`,
+        highlights: [h1, h2],
       };
 }
 

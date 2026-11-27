@@ -148,6 +148,24 @@ export const FormulaIngredientItemSchema = z.object({
 });
 export type FormulaIngredientItem = z.infer<typeof FormulaIngredientItemSchema>;
 
+export const PartnerOfferSchema = z.object({
+  id: z.string().min(1),
+  productId: z.string().min(1),
+  partnerCode: z.enum([
+    "longchau",
+    "hasaki",
+    "guardian",
+    "official_mall",
+    "other",
+  ]),
+  partnerSku: z.string().min(1),
+  productUrl: z.string().url(),
+  referencePriceVnd: z.number().int().nonnegative().optional(),
+  inStock: z.boolean().default(true),
+  syncedAt: z.string().min(1),
+});
+export type PartnerOffer = z.infer<typeof PartnerOfferSchema>;
+
 export const ProductSchema = z.object({
   id: z.string().min(1),
   slug: z.string().min(1),
@@ -161,6 +179,8 @@ export const ProductSchema = z.object({
   formulaUpdatedAt: z.string().min(1),
   dataSource: z.string().min(1),
   imageUrl: z.string().optional(),
+  originTag: z.enum(["curated", "community", "open_beauty_facts"]).optional(),
+  partnerOffers: z.array(PartnerOfferSchema).optional(),
   rawInciText: z.string().min(1),
   ingredients: z.array(FormulaIngredientItemSchema),
 });
@@ -303,6 +323,31 @@ export const UnknownIngredientStatSchema = z.object({
 });
 export type UnknownIngredientStat = z.infer<typeof UnknownIngredientStatSchema>;
 
+export const ProductSubmissionSchema = z.object({
+  id: z.string().min(1),
+  barcode: z.string(),
+  productName: z.string().min(1),
+  brand: z.string().min(1),
+  category: ProductCategorySchema,
+  applicationType: ApplicationTypeSchema,
+  rawInciText: z.string().min(3),
+  imageUrl: z.string().optional(),
+  sourceType: z.enum([
+    "ocr_user",
+    "open_beauty_facts",
+    "manual_paste",
+    "bulk_import",
+  ]),
+  attribution: z.string().min(1),
+  status: z.enum(["pending", "approved", "rejected"]),
+  reviewerNote: z.string().optional(),
+  approvedProductId: z.string().optional(),
+  createdAt: z.string().min(1),
+  updatedAt: z.string().min(1),
+  syncStatus: SyncStatusSchema,
+});
+export type ProductSubmission = z.infer<typeof ProductSubmissionSchema>;
+
 export const UserConsentRecordSchema = z.object({
   id: z.string().min(1),
   policyVersion: z.string().min(1),
@@ -324,4 +369,6 @@ export interface ExportedUserDataBundle {
   routine: RoutineState | null;
   feedbackReports: FeedbackReport[];
   unknownStats: UnknownIngredientStat[];
+  productSubmissions: ProductSubmission[];
+  communityProducts: Product[];
 }

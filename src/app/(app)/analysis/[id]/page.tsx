@@ -148,7 +148,7 @@ export default function AnalysisDetailPage({
   });
 
   const handleReanalyze = async () => {
-    const fresh = evaluateCompatibility({
+    const reqBody = {
       productId: snapshot.productId,
       productName: snapshot.productName,
       brand: snapshot.brand,
@@ -157,7 +157,28 @@ export default function AnalysisDetailPage({
       formulaVersion:
         catalogProduct?.formulaVersion ?? snapshot.formulaVersion,
       profile,
-    });
+    };
+
+    let fresh: AnalysisSnapshot;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 9000);
+    try {
+      const res = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(reqBody),
+        signal: controller.signal,
+      });
+      if (!res.ok) throw new Error("Analyze API error");
+      const data = (await res.json()) as { snapshot?: AnalysisSnapshot };
+      if (!data.snapshot) throw new Error("No snapshot");
+      fresh = data.snapshot;
+    } catch {
+      fresh = evaluateCompatibility(reqBody);
+    } finally {
+      clearTimeout(timer);
+    }
+
     await SafeLyticRepository.saveAnalysis(fresh);
     setSnapshot(fresh);
     setStatusMessage("Đã phân tích lại với hồ sơ da và quy tắc mới nhất.");
@@ -578,6 +599,28 @@ export default function AnalysisDetailPage({
                     </span>
                     <span>{ing.inciName}</span>
                     <span className="text-muted-foreground">({ing.viName})</span>
+                  </Link>
+                );
+              }
+
+              if (item.matchedIngredientId) {
+                const cosingRef = item.matchedIngredientId.replace(
+                  /^ing-cosing-/,
+                  "",
+                );
+                return (
+                  <Link
+                    key={`${item.position}-${item.rawName}`}
+                    href={`/ingredients?q=${encodeURIComponent(item.rawName)}`}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-primary/35 bg-primary/10 px-3 py-1 text-xs font-semibold text-foreground transition-colors hover:border-primary"
+                  >
+                    <span className="font-mono text-primary">
+                      #{item.position}
+                    </span>
+                    <span>{item.rawName}</span>
+                    <span className="font-mono text-muted-foreground">
+                      (EU CosIng #{cosingRef})
+                    </span>
                   </Link>
                 );
               }

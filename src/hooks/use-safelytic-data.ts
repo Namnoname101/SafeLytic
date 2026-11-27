@@ -8,6 +8,8 @@ import {
 import type {
   AnalysisSnapshot,
   FeedbackReport,
+  Product,
+  ProductSubmission,
   RoutineState,
   SavedProductEntry,
   SkinProfile,
@@ -21,17 +23,23 @@ export function useSafeLyticData() {
   const [routine, setRoutine] = useState<RoutineState | null>(null);
   const [feedbackReports, setFeedbackReports] = useState<FeedbackReport[]>([]);
   const [unknownStats, setUnknownStats] = useState<UnknownIngredientStat[]>([]);
+  const [productSubmissions, setProductSubmissions] = useState<
+    ProductSubmission[]
+  >([]);
+  const [communityProducts, setCommunityProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
     try {
-      const [prof, an, saved, rt, fb, unk] = await Promise.all([
+      const [prof, an, saved, rt, fb, unk, subs, comm] = await Promise.all([
         SafeLyticRepository.getSkinProfile(),
         SafeLyticRepository.getAnalyses(),
         SafeLyticRepository.getSavedProducts(),
         SafeLyticRepository.getRoutine(),
         SafeLyticRepository.getFeedbackReports(),
         SafeLyticRepository.getUnknownIngredientStats(),
+        SafeLyticRepository.getProductSubmissions(),
+        SafeLyticRepository.getCommunityProducts(),
       ]);
       setProfile(prof);
       setAnalyses(an);
@@ -39,6 +47,8 @@ export function useSafeLyticData() {
       setRoutine(rt);
       setFeedbackReports(fb);
       setUnknownStats(unk);
+      setProductSubmissions(subs);
+      setCommunityProducts(comm);
     } finally {
       setLoading(false);
     }
@@ -59,6 +69,8 @@ export function useSafeLyticData() {
     routine,
     feedbackReports,
     unknownStats,
+    productSubmissions,
+    communityProducts,
     loading,
     refresh,
   };

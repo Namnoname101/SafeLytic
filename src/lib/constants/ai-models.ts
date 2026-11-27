@@ -10,6 +10,7 @@ export type AiProviderId = "gemini" | "anthropic" | "openai";
 
 export interface FrontierModelSpec {
   id: string;
+  liveEndpointId?: string;
   provider: AiProviderId;
   displayName: string;
   role: "fast_vision_ocr" | "deep_reasoning" | "explanation_stream";
@@ -20,6 +21,10 @@ export interface FrontierModelSpec {
 export const FRONTIER_AI_MODELS = {
   GEMINI_FLASH_VISION: {
     id: process.env.GEMINI_MODEL_VISION || "gemini-3.8-flash",
+    liveEndpointId:
+      process.env.GEMINI_MODEL_VISION ||
+      process.env.GEMINI_API_ENDPOINT_MODEL ||
+      "gemini-3-flash-preview",
     provider: "gemini",
     displayName: "Gemini 3.8 Flash",
     role: "fast_vision_ocr",
@@ -28,6 +33,10 @@ export const FRONTIER_AI_MODELS = {
   },
   GEMINI_ARGON_REASONING: {
     id: process.env.GEMINI_MODEL_REASONING || "gemini-4-argon",
+    liveEndpointId:
+      process.env.GEMINI_MODEL_REASONING ||
+      process.env.GEMINI_API_ENDPOINT_MODEL ||
+      "gemini-3-flash-preview",
     provider: "gemini",
     displayName: "Gemini 4 Argon",
     role: "deep_reasoning",
@@ -36,6 +45,10 @@ export const FRONTIER_AI_MODELS = {
   },
   GEMINI_FLASH_STREAM: {
     id: process.env.GEMINI_MODEL_EXPLAIN || "gemini-3.5-flash",
+    liveEndpointId:
+      process.env.GEMINI_MODEL_EXPLAIN ||
+      process.env.GEMINI_API_ENDPOINT_MODEL ||
+      "gemini-3-flash-preview",
     provider: "gemini",
     displayName: "Gemini 3.5 Flash",
     role: "explanation_stream",

@@ -153,6 +153,13 @@ export interface Dictionary {
     rinseOffDesc: string;
     inciEditLabel: string;
     analyzeNowCta: string;
+    barcodeSearching: string;
+    barcodeObfHit: string;
+    barcodeObfPartial: string;
+    barcodeNotFound: string;
+    contributeLabel: string;
+    contributeHint: string;
+    categoryLabel: string;
   };
   analysis: {
     title: string;
@@ -281,6 +288,8 @@ export interface Dictionary {
   admin: {
     title: string;
     subtitle: string;
+    submissionsTab: string;
+    bulkImportTab: string;
     feedbackTab: string;
     unknownTab: string;
     statusAll: string;
@@ -288,6 +297,7 @@ export interface Dictionary {
     statusApproved: string;
     statusRejected: string;
     approveCta: string;
+    publishCta: string;
     rejectCta: string;
     emptyQueue: string;
     unknownNameCol: string;
