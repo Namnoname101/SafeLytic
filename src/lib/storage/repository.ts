@@ -47,7 +47,17 @@ function notifyListeners(): void {
   }
 }
 
-function createDefaultRoutine(): RoutineState {
+function createEmptyRoutine(): RoutineState {
+  return {
+    id: generateUuidV7(),
+    morning: [],
+    evening: [],
+    updatedAt: new Date().toISOString(),
+    syncStatus: "local_only",
+  };
+}
+
+function createSampleRoutine(): RoutineState {
   const now = new Date().toISOString();
   return {
     id: generateUuidV7(),
@@ -253,9 +263,14 @@ export const SafeLyticRepository = {
   async getRoutine(): Promise<RoutineState> {
     const existing = await idbGetKv("routine_state");
     if (existing) return existing;
-    const initial = createDefaultRoutine();
-    await idbSetKv("routine_state", initial);
-    return initial;
+    return createEmptyRoutine();
+  },
+
+  async applySampleRoutine(): Promise<RoutineState> {
+    const sample = createSampleRoutine();
+    await idbSetKv("routine_state", sample);
+    notifyListeners();
+    return sample;
   },
 
   async saveRoutine(routine: RoutineState): Promise<RoutineState> {

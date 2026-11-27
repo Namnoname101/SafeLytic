@@ -9,7 +9,6 @@ import {
   Bookmark,
   BookmarkCheck,
   CheckCircle2,
-  Cpu,
   ExternalLink,
   Flag,
   Layers,
@@ -19,6 +18,7 @@ import {
 } from "lucide-react";
 import { CoverageRadialGauge } from "@/components/shared/coverage-radial-gauge";
 import { InciSpectrumBar } from "@/components/shared/inci-spectrum-bar";
+import { FadeInUp } from "@/components/shared/motion-primitives";
 import { VerdictBadge } from "@/components/shared/verdict-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -39,6 +39,7 @@ import {
   evaluateCompatibility,
   isAnalysisStale,
 } from "@/lib/rules/compatibility-engine";
+import { computeProductGoalMatch } from "@/lib/rules/skin-advisor";
 import { SafeLyticRepository } from "@/lib/storage/repository";
 import { cn } from "@/lib/utils";
 import type { AnalysisSnapshot, RoutinePeriod } from "@/types/domain";
@@ -49,7 +50,7 @@ export default function AnalysisDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
-  const { t } = useT();
+  const { t, locale } = useT();
   const router = useRouter();
   const { profile, savedProducts } = useSafeLyticData();
 
@@ -146,6 +147,27 @@ export default function AnalysisDetailPage({
     resolved: resolvedCount,
     total: snapshot.resolvedIngredients.length,
   });
+  const syntheticProduct = catalogProduct ?? {
+    id: snapshot.productId ?? snapshot.id,
+    slug: snapshot.id,
+    name: snapshot.productName,
+    brand: snapshot.brand ?? "",
+    category: "serum" as const,
+    applicationType: snapshot.applicationType,
+    barcode: "",
+    formulaVersion: snapshot.formulaVersion,
+    formulaHash: "",
+    formulaUpdatedAt: snapshot.createdAt,
+    dataSource: "",
+    rawInciText: snapshot.rawInciText,
+    ingredients: snapshot.resolvedIngredients,
+  };
+  const goalMatch = computeProductGoalMatch(
+    snapshot,
+    syntheticProduct,
+    profile,
+    locale,
+  );
 
   const handleReanalyze = async () => {
     const reqBody = {
@@ -262,21 +284,22 @@ export default function AnalysisDetailPage({
       )}
 
       {/* Primary Scientific Verdict Report */}
+      <FadeInUp>
       <Card radius="hero" className="bg-card/95 backdrop-blur-md">
         <CardHeader className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline" className="font-mono">
+              <Badge variant="outline">
                 {snapshot.applicationType === "rinse_off"
                   ? t("common.rinseOff")
                   : t("common.leaveOn")}
               </Badge>
-              <Badge variant="secondary" className="font-mono">
-                <Cpu className="size-3.5" aria-hidden="true" />
-                <span>
-                  RULE v{snapshot.ruleVersion} • FORMULA v{snapshot.formulaVersion}
-                </span>
-              </Badge>
+              {profile && goalMatch.score !== null && (
+                <Badge variant="secondary">
+                  <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
+                  <span>{goalMatch.label}</span>
+                </Badge>
+              )}
             </div>
             <VerdictBadge verdict={snapshot.verdict} size="lg" />
           </div>
@@ -488,7 +511,7 @@ export default function AnalysisDetailPage({
             {t("analysis.findingsTitle")} ({snapshot.findings.length})
           </CardTitle>
           <CardDescription>
-            Mỗi kết luận được khóa bởi Deterministic Rule Engine kèm vị trí INCI và nguồn bằng chứng khoa học.
+            Mỗi lưu ý đều gắn với vị trí thực tế trong bảng thành phần và nguồn tài liệu khoa học.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -655,6 +678,7 @@ export default function AnalysisDetailPage({
           </div>
         </CardContent>
       </Card>
+      </FadeInUp>
     </div>
   );
 }

@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     locale: "vi_VN",
     title: "SafeLytic — AI-Powered Personalized Skincare Companion",
     description:
-      "Giải mã bảng thành phần INCI, đối chiếu dị ứng cá nhân với Deterministic Rule Engine và kiểm tra xung đột routine Sáng/Tối.",
+      "Giải mã bảng thành phần INCI, đối chiếu dị ứng cá nhân hóa theo hồ sơ da và kiểm tra xung đột routine Sáng/Tối.",
     siteName: "SafeLytic",
   },
   twitter: {

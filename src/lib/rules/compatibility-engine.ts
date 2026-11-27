@@ -4,6 +4,10 @@ import {
   parseAndResolveInciList,
 } from "@/lib/rules/inci-normalizer";
 import {
+  formatSensitivityLabel,
+  formatSkinTypeLabel,
+} from "@/lib/rules/skin-advisor";
+import {
   computeProfileSnapshotHash,
   generateUuidV7,
 } from "@/lib/storage/sync-engine";
@@ -60,10 +64,10 @@ export function buildDeterministicTemplateExplanation(
 ): string {
   const appTypeLabel =
     applicationType === "rinse_off"
-      ? "sản phẩm rửa trôi (rinse-off)"
-      : "sản phẩm lưu trên da (leave-on)";
+      ? "sản phẩm rửa trôi"
+      : "sản phẩm lưu lại trên da";
   const profileLabel = profile
-    ? `hồ sơ da ${profile.skinType} (độ nhạy cảm: ${profile.sensitivityLevel})`
+    ? `${formatSkinTypeLabel(profile.skinType, "vi").toLowerCase()} (${formatSensitivityLabel(profile.sensitivityLevel, "vi")})`
     : "hồ sơ mặc định (chưa thiết lập hồ sơ da cá nhân)";
 
   const avoidFindings = findings.filter((f) => f.severity === "avoid");
@@ -74,15 +78,15 @@ export function buildDeterministicTemplateExplanation(
 
   if (verdict === "avoid") {
     lines.push(
-      `Kết quả đối chiếu Deterministic Rule Engine cho "${productName}" (${appTypeLabel}) trên ${profileLabel}: PHÁT HIỆN THÀNH PHẦN CẦN TRÁNH (${avoidFindings.map((f) => f.rawName).join(", ")}).`,
+      `Kết quả đối chiếu SafeLytic cho "${productName}" (${appTypeLabel}) trên nền ${profileLabel}: NÊN TRÁNH DO PHÁT HIỆN THÀNH PHẦN RỦI RO (${avoidFindings.map((f) => f.rawName).join(", ")}).`,
     );
   } else if (verdict === "caution") {
     lines.push(
-      `Kết quả đối chiếu cho "${productName}" (${appTypeLabel}) trên ${profileLabel}: CẦN CÂN NHẮC trước khi sử dụng do có ${cautionFindings.length} yếu tố lưu ý.`,
+      `Kết quả đối chiếu cho "${productName}" (${appTypeLabel}) trên nền ${profileLabel}: CẦN THẬN TRỌNG khi dùng vì có ${cautionFindings.length} yếu tố cần theo dõi.`,
     );
   } else if (verdict === "compatible") {
     lines.push(
-      `Kết quả đối chiếu cho "${productName}" (${appTypeLabel}) trên ${profileLabel}: CÓ THỂ PHÙ HỢP — không phát hiện chất gây dị ứng đã khai báo hay thành phần trong Watchlist.`,
+      `Kết quả đối chiếu cho "${productName}" (${appTypeLabel}) trên nền ${profileLabel}: CÓ THỂ PHÙ HỢP — không phát hiện chất gây dị ứng hay thành phần bạn đang tránh.`,
     );
   } else {
     lines.push(
@@ -376,7 +380,7 @@ export function evaluateCompatibility(
         severity: "benefit",
         reasonCode: "PROFILE_GOAL_SYNERGY",
         title: `${ing.viName} — Phù hợp với mục tiêu chăm sóc da của bạn`,
-        explanation: `${ing.benefits[0]}. (${ing.evidenceSummary})`,
+        explanation: `${ing.benefits[0].replace(/\.+$/, "")}. (${ing.evidenceSummary.replace(/\.+$/, "")}.)`,
         position: item.position,
         positionBand,
         section: item.section,

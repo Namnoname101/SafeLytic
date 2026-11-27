@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "motion/react";
 import type { AnalysisFinding, FormulaIngredientItem } from "@/types/domain";
 
 export interface InciSpectrumBarProps {
@@ -26,10 +27,10 @@ export function InciSpectrumBar({ items, findings }: InciSpectrumBarProps) {
     <div className="space-y-3 rounded-[20px] border border-border bg-card-soft p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-display text-xs font-bold uppercase tracking-wider text-foreground">
-          Phổ phân bố nồng độ theo thứ tự INCI (Concentration Spectrum)
+          Phổ phân bố tỷ lệ theo thứ tự bảng thành phần
         </p>
         <span className="font-mono text-xs text-muted-foreground">
-          N = {items.length} CHẤT
+          {items.length} chất
         </span>
       </div>
 
@@ -39,7 +40,7 @@ export function InciSpectrumBar({ items, findings }: InciSpectrumBarProps) {
         role="img"
         aria-label={`Phổ phân bố ${items.length} thành phần: ${top5Count} chất Top 5, ${midCount} chất giữa bảng, ${tailCount} chất cuối bảng`}
       >
-        {items.map((item) => {
+        {items.map((item, idx) => {
           const sev = severityByPosition.get(item.position);
           const isMatched = item.matchedIngredientId !== null;
           const barColor =
@@ -57,10 +58,17 @@ export function InciSpectrumBar({ items, findings }: InciSpectrumBarProps) {
           const weight = item.position <= 5 ? 3 : item.position <= 10 ? 2 : 1;
 
           return (
-            <div
+            <motion.div
               key={`${item.position}-${item.rawName}`}
               title={`#${item.position} ${item.rawName}`}
-              style={{ flexGrow: weight }}
+              style={{ flexGrow: weight, transformOrigin: "left center" }}
+              initial={{ scaleY: 0.3, opacity: 0 }}
+              animate={{ scaleY: 1, opacity: 1 }}
+              transition={{
+                duration: 0.28,
+                delay: Math.min(idx * 0.015, 0.35),
+                ease: "easeOut",
+              }}
               className={`h-full rounded-full transition-opacity hover:opacity-80 ${barColor}`}
             />
           );

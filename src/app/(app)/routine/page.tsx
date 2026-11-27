@@ -1,19 +1,26 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   AlertTriangle,
   CheckCircle2,
+  Compass,
   Moon,
   Plus,
+  Search,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
   Sun,
   Trash2,
 } from "lucide-react";
+import {
+  AnimatedStepPanel,
+  FadeInUp,
+} from "@/components/shared/motion-primitives";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -29,6 +36,7 @@ import { PRODUCTS_CATALOG, PRODUCT_BY_ID } from "@/lib/data/products";
 import { useT } from "@/lib/i18n/use-t";
 import { evaluateRoutineConflicts } from "@/lib/rules/routine-conflict-engine";
 import { SafeLyticRepository } from "@/lib/storage/repository";
+import { cn } from "@/lib/utils";
 import type {
   ApplicationType,
   ProductCategory,
@@ -56,6 +64,10 @@ export default function RoutinePage() {
   const [selectedProductId, setSelectedProductId] = useState<string>(
     PRODUCTS_CATALOG[8]?.id ?? PRODUCTS_CATALOG[0].id,
   );
+  const [catalogSearchQuery, setCatalogSearchQuery] = useState<string>("");
+  const [catalogCategoryFilter, setCatalogCategoryFilter] = useState<
+    "all" | ProductCategory
+  >("all");
   const [customName, setCustomName] = useState<string>("");
   const [customInci, setCustomInci] = useState<string>("");
   const [customAppType, setCustomAppType] =
@@ -80,6 +92,25 @@ export default function RoutinePage() {
 
   const activeSteps =
     activePeriod === "morning" ? routine.morning : routine.evening;
+  const totalStepsCount = routine.morning.length + routine.evening.length;
+
+  const filteredCatalogOptions = PRODUCTS_CATALOG.filter((p) => {
+    if (catalogCategoryFilter !== "all" && p.category !== catalogCategoryFilter) {
+      return false;
+    }
+    const q = catalogSearchQuery.toLowerCase().trim();
+    if (!q) return true;
+    return (
+      p.name.toLowerCase().includes(q) ||
+      p.brand.toLowerCase().includes(q)
+    );
+  }).slice(0, 40);
+
+  const effectiveSelectedProductId = filteredCatalogOptions.some(
+    (p) => p.id === selectedProductId,
+  )
+    ? selectedProductId
+    : (filteredCatalogOptions[0]?.id ?? "");
 
   const handleAddStep = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,7 +122,7 @@ export default function RoutinePage() {
           : [2, 5];
 
     if (addMode === "catalog") {
-      const prod = PRODUCT_BY_ID.get(selectedProductId);
+      const prod = PRODUCT_BY_ID.get(effectiveSelectedProductId);
       if (!prod) return;
       await SafeLyticRepository.addRoutineStep({
         period: activePeriod,
@@ -128,55 +159,91 @@ export default function RoutinePage() {
   return (
     <div className="space-y-6">
       {/* Header & Period Switcher */}
-      <Card radius="hero">
-        <CardHeader className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="secondary">
-              <Sparkles className="size-3.5" aria-hidden="true" />
-              <span>AM / PM Routine + Real-time Conflict Engine</span>
-            </Badge>
-          </div>
-          <h1 className="font-display text-2xl font-bold text-foreground">
-            {t("routine.title")}
-          </h1>
-          <CardDescription>{t("routine.subtitle")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => setActivePeriod("morning")}
-              aria-pressed={activePeriod === "morning"}
-              className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border px-4 py-3 font-display text-sm font-bold transition-all cursor-pointer ${
-                activePeriod === "morning"
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-card text-foreground hover:bg-muted"
-              }`}
-            >
-              <Sun className="size-4.5" aria-hidden="true" />
-              <span>
-                {t("routine.periodMorning")} ({routine.morning.length})
-              </span>
-            </button>
+      <FadeInUp>
+        <Card radius="hero">
+          <CardHeader className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="secondary">
+                <Sparkles className="size-3.5" aria-hidden="true" />
+                <span>Chu trình Sáng / Tối &amp; Kiểm tra trùng hoạt chất</span>
+              </Badge>
+            </div>
+            <h1 className="font-display text-2xl font-bold text-foreground">
+              {t("routine.title")}
+            </h1>
+            <CardDescription>{t("routine.subtitle")}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setActivePeriod("morning")}
+                aria-pressed={activePeriod === "morning"}
+                className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border px-4 py-3 font-display text-sm font-bold transition-all cursor-pointer ${
+                  activePeriod === "morning"
+                    ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                    : "border-border bg-card text-foreground hover:bg-muted"
+                }`}
+              >
+                <Sun className="size-4.5" aria-hidden="true" />
+                <span>
+                  {t("routine.periodMorning")} ({routine.morning.length})
+                </span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => setActivePeriod("evening")}
-              aria-pressed={activePeriod === "evening"}
-              className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border px-4 py-3 font-display text-sm font-bold transition-all cursor-pointer ${
-                activePeriod === "evening"
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-card text-foreground hover:bg-muted"
-              }`}
-            >
-              <Moon className="size-4.5" aria-hidden="true" />
-              <span>
-                {t("routine.periodEvening")} ({routine.evening.length})
-              </span>
-            </button>
-          </div>
-        </CardContent>
-      </Card>
+              <button
+                type="button"
+                onClick={() => setActivePeriod("evening")}
+                aria-pressed={activePeriod === "evening"}
+                className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border px-4 py-3 font-display text-sm font-bold transition-all cursor-pointer ${
+                  activePeriod === "evening"
+                    ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                    : "border-border bg-card text-foreground hover:bg-muted"
+                }`}
+              >
+                <Moon className="size-4.5" aria-hidden="true" />
+                <span>
+                  {t("routine.periodEvening")} ({routine.evening.length})
+                </span>
+              </button>
+            </div>
+          </CardContent>
+        </Card>
+      </FadeInUp>
+
+      {/* Helpful Empty Routine Guide + Opt-In Sample Loader */}
+      {totalStepsCount === 0 && (
+        <Card radius="default" className="border-primary/20 bg-secondary/30">
+          <CardContent className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1">
+              <p className="font-display text-sm font-bold text-foreground">
+                Routine của bạn đang trống
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Hãy thêm từng sản phẩm bạn đang dùng bên dưới, chọn từ trang Khám phá, hoặc nạp nhanh 1 routine mẫu để thử tính năng kiểm tra xung đột.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2 shrink-0">
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={() => void SafeLyticRepository.applySampleRoutine()}
+              >
+                <Sparkles className="size-3.5" aria-hidden="true" />
+                <span>Nạp routine mẫu tham khảo</span>
+              </Button>
+              <Link
+                href="/discover?fit=compatible"
+                className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+              >
+                <Compass className="size-3.5" aria-hidden="true" />
+                <span>Tìm sản phẩm hợp da</span>
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Module 7: Real-Time Routine Conflict Checker Panel */}
       <Card radius="default" soft>
@@ -254,6 +321,7 @@ export default function RoutinePage() {
       </Card>
 
       {/* Active Period Steps List */}
+      <AnimatedStepPanel stepKey={activePeriod}>
       <Card radius="default" soft>
         <CardHeader>
           <CardTitle className="text-lg">
@@ -334,8 +402,9 @@ export default function RoutinePage() {
           )}
         </CardContent>
       </Card>
+      </AnimatedStepPanel>
 
-      {/* Add Step Form (Catalog or Custom Product with INCI) */}
+      {/* Add Step Form (Searchable Catalog or Custom Product with INCI) */}
       <Card radius="default" soft>
         <CardHeader>
           <CardTitle className="text-lg">{t("routine.addStepCta")}</CardTitle>
@@ -370,22 +439,61 @@ export default function RoutinePage() {
             </div>
 
             {addMode === "catalog" ? (
-              <div className="space-y-1.5">
+              <div className="space-y-2.5">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div className="relative">
+                    <Search
+                      className="pointer-events-none absolute left-3 top-3 size-4 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                    <Input
+                      aria-label="Tìm nhanh sản phẩm để thêm"
+                      value={catalogSearchQuery}
+                      onChange={(e) => setCatalogSearchQuery(e.target.value)}
+                      placeholder="Gõ tên sản phẩm hoặc hãng (vd: CeraVe, BHA...)"
+                      className="h-10 pl-9 text-xs"
+                    />
+                  </div>
+                  <select
+                    aria-label="Lọc theo danh mục"
+                    value={catalogCategoryFilter}
+                    onChange={(e) =>
+                      setCatalogCategoryFilter(
+                        e.target.value as "all" | ProductCategory,
+                      )
+                    }
+                    className="h-10 rounded-xl border border-input bg-card px-3 text-xs text-foreground"
+                  >
+                    <option value="all">Tất cả danh mục</option>
+                    {STEP_CATEGORIES.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {t(`routine.categories.${cat}`)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
                 <Label htmlFor="routine-catalog-select">
-                  Chọn sản phẩm từ danh mục
+                  Chọn sản phẩm ({filteredCatalogOptions.length} gợi ý khớp)
                 </Label>
                 <select
                   id="routine-catalog-select"
-                  value={selectedProductId}
+                  value={effectiveSelectedProductId}
                   onChange={(e) => setSelectedProductId(e.target.value)}
                   className="min-h-11 w-full rounded-2xl border border-input bg-card px-3 text-sm text-foreground"
                 >
-                  {PRODUCTS_CATALOG.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      [{t(`routine.categories.${p.category}`)}] {p.brand} —{" "}
-                      {p.name}
+                  {filteredCatalogOptions.length > 0 ? (
+                    filteredCatalogOptions.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        [{t(`routine.categories.${p.category}`)}] {p.brand} —{" "}
+                        {p.name}
+                      </option>
+                    ))
+                  ) : (
+                    <option value="">
+                      Không thấy sản phẩm khớp — hãy chuyển tab Tự nhập sản phẩm
                     </option>
-                  ))}
+                  )}
                 </select>
               </div>
             ) : (

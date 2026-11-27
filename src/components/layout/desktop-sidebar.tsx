@@ -25,6 +25,7 @@ import { INGREDIENTS_KB } from "@/lib/data/ingredients";
 import { PRODUCTS_CATALOG } from "@/lib/data/products";
 import { useT } from "@/lib/i18n/use-t";
 import { evaluateRoutineConflicts } from "@/lib/rules/routine-conflict-engine";
+import { formatSkinTypeLabel } from "@/lib/rules/skin-advisor";
 import { cn } from "@/lib/utils";
 import { CURRENT_RULE_VERSION } from "@/types/domain";
 
@@ -222,7 +223,7 @@ export function DesktopSidebar() {
 
         <div className="space-y-1.5">
           <p className="px-3 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Hệ thống
+            Quản trị
           </p>
           {renderNavLink({
             href: "/admin/curation",
@@ -249,12 +250,12 @@ export function DesktopSidebar() {
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate font-display text-xs font-bold text-foreground">
-                {profile?.displayName || "Chưa tạo hồ sơ da"}
+                {profile?.displayName || "Chưa làm khảo sát da"}
               </p>
-              <p className="truncate font-mono text-xs text-muted-foreground">
+              <p className="truncate text-xs text-muted-foreground">
                 {profile
-                  ? `${profile.skinType.toUpperCase()} • ${shieldCount} chất khóa`
-                  : "Thiết lập < 90 giây"}
+                  ? `${formatSkinTypeLabel(profile.skinType, locale)} • ${shieldCount} chất tránh`
+                  : "Thiết lập trong 60 giây"}
               </p>
             </div>
           </div>

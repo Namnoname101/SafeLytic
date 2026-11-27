@@ -38,8 +38,8 @@ export const en: Dictionary = {
     routine: "Routine",
     profile: "Profile",
     ingredients: "Ingredients",
-    onboarding: "Skin Profile",
-    adminCuration: "KB Curation",
+    onboarding: "Skin Survey",
+    adminCuration: "Data Admin",
     mainNavLabel: "Main navigation",
     mobileNavLabel: "Mobile navigation bar",
     skipToContent: "Skip to main content",
@@ -63,14 +63,14 @@ export const en: Dictionary = {
       "Always perform a patch test on a small skin area for 24–48 hours before full application.",
   },
   onboarding: {
-    title: "Set up your skin profile",
-    subtitle: "Takes under 90 seconds to personalize ingredient insights for your skin.",
+    title: "Skin Assessment Survey",
+    subtitle: "Answer 4 quick steps — SafeLytic classifies your skin and recommends ingredients that fit.",
     stepCounter: "Step {current}/{total}",
     steps: {
-      skinTypeTitle: "Skin type & sensitivity",
-      concernsTitle: "Primary skin concerns",
-      allergiesTitle: "Allergies & avoided ingredients",
-      consentTitle: "Privacy & Data Consent",
+      skinTypeTitle: "How skin feels",
+      concernsTitle: "Skin goals",
+      allergiesTitle: "Allergies & Avoid",
+      consentTitle: "Private Save",
     },
     skinTypes: {
       oily: "Oily",
@@ -109,10 +109,10 @@ export const en: Dictionary = {
     allergyCertaintySelf: "Self-suspected / mild sensitivity",
     addAllergy: "Add ingredient",
     consentCheckboxLabel:
-      "I consent to SafeLytic processing my skin profile and allergy entries locally on this device under Vietnam Decree 13/2023/NĐ-CP (Articles 9 & 11). I can export JSON or permanently delete all data anytime.",
+      "I consent to SafeLytic storing my skin profile and avoided ingredients locally on this device under Vietnam Decree 13/2023/NĐ-CP. I can export or delete all data anytime.",
     consentRequiredError:
-      "Please check the consent box under Decree 13/2023/NĐ-CP before finishing.",
-    submitComplete: "Complete skin profile",
+      "Please check the consent box under Decree 13/2023/NĐ-CP before viewing your results.",
+    submitComplete: "View my skin profile & ingredient map",
     validation: {
       skinTypeRequired: "Please select your skin type.",
       consentRequired: "Please confirm data processing consent under Decree 13/2023/NĐ-CP.",

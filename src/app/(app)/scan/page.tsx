@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
@@ -8,7 +8,6 @@ import {
   Camera,
   CheckCircle2,
   ClipboardPaste,
-  Cpu,
   FileCheck2,
   Globe,
   Loader2,
@@ -18,6 +17,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { InciSpectrumBar } from "@/components/shared/inci-spectrum-bar";
+import { FadeInUp } from "@/components/shared/motion-primitives";
 import { ProductSpecimenIcon } from "@/components/shared/product-specimen-icon";
 import { ScannerViewfinder } from "@/components/shared/scanner-viewfinder";
 import { Badge } from "@/components/ui/badge";
@@ -141,8 +141,18 @@ export default function ScanPage() {
     undefined,
   );
   const [contributeToLibrary, setContributeToLibrary] =
-    useState<boolean>(true);
+    useState<boolean>(false);
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
+  const confirmationGateRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (confirmationOpen && confirmationGateRef.current) {
+      confirmationGateRef.current.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, [confirmationOpen, confirmInciText]);
 
   const openConfirmationGate = (params: {
     productId?: string;
@@ -171,7 +181,7 @@ export default function ScanPage() {
       params.attribution ?? "Người dùng SafeLytic đóng góp",
     );
     setConfirmImageUrl(params.imageUrl);
-    setContributeToLibrary(!params.productId);
+    setContributeToLibrary(false);
     setConfirmationOpen(true);
   };
 
@@ -579,76 +589,80 @@ export default function ScanPage() {
 
   return (
     <div className="space-y-6">
-      <Card radius="hero" className="bg-card/90 backdrop-blur-md">
-        <CardHeader className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="secondary" className="font-mono">
-              <Cpu className="size-3.5" aria-hidden="true" />
-              <span>OPTICAL SCANNER • 4-TIER FUZZY INCI</span>
-            </Badge>
-            <Badge variant="outline" className="font-mono">
-              <ShieldCheck className="size-3.5" aria-hidden="true" />
-              <span>IOS SAFARI READY</span>
-            </Badge>
-          </div>
-          <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
-            {t("scanner.title")}
-          </h1>
-          <CardDescription>{t("scanner.subtitle")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div
-            role="tablist"
-            aria-label="Phương thức quét sản phẩm"
-            className="grid grid-cols-1 gap-2 sm:grid-cols-3"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "photo"}
-              onClick={() => setActiveTab("photo")}
-              className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
-                activeTab === "photo"
-                  ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                  : "border-border bg-card text-foreground hover:bg-muted"
-              }`}
+      <FadeInUp>
+        <Card radius="hero" className="bg-card/90 backdrop-blur-md">
+          <CardHeader className="space-y-2 pb-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="secondary">
+                <Camera className="size-3.5" aria-hidden="true" />
+                <span>Nhận diện mã vạch &amp; bảng thành phần</span>
+              </Badge>
+              <Badge variant="outline">
+                <ShieldCheck className="size-3.5" aria-hidden="true" />
+                <span>Chụp ảnh hoặc tải từ thư viện</span>
+              </Badge>
+            </div>
+            <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
+              {t("scanner.title")}
+            </h1>
+            <CardDescription>{t("scanner.subtitle")}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div
+              role="tablist"
+              aria-label="Phương thức quét sản phẩm"
+              className="grid grid-cols-3 gap-1.5 sm:gap-2"
             >
-              <Camera className="size-4" aria-hidden="true" />
-              <span>{t("scanner.tabs.photo")}</span>
-            </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "photo"}
+                onClick={() => setActiveTab("photo")}
+                className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border px-2 py-2 text-xs font-semibold transition-all sm:px-4 sm:text-sm cursor-pointer ${
+                  activeTab === "photo"
+                    ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                    : "border-border bg-card text-foreground hover:bg-muted"
+                }`}
+              >
+                <Camera className="size-4 shrink-0" aria-hidden="true" />
+                <span className="sm:hidden">Chụp ảnh</span>
+                <span className="hidden sm:inline">{t("scanner.tabs.photo")}</span>
+              </button>
 
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "search"}
-              onClick={() => setActiveTab("search")}
-              className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
-                activeTab === "search"
-                  ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                  : "border-border bg-card text-foreground hover:bg-muted"
-              }`}
-            >
-              <Search className="size-4" aria-hidden="true" />
-              <span>{t("scanner.tabs.search")}</span>
-            </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "search"}
+                onClick={() => setActiveTab("search")}
+                className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border px-2 py-2 text-xs font-semibold transition-all sm:px-4 sm:text-sm cursor-pointer ${
+                  activeTab === "search"
+                    ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                    : "border-border bg-card text-foreground hover:bg-muted"
+                }`}
+              >
+                <Search className="size-4 shrink-0" aria-hidden="true" />
+                <span className="sm:hidden">Tìm / Mã</span>
+                <span className="hidden sm:inline">{t("scanner.tabs.search")}</span>
+              </button>
 
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "paste"}
-              onClick={() => setActiveTab("paste")}
-              className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
-                activeTab === "paste"
-                  ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                  : "border-border bg-card text-foreground hover:bg-muted"
-              }`}
-            >
-              <ClipboardPaste className="size-4" aria-hidden="true" />
-              <span>{t("scanner.tabs.paste")}</span>
-            </button>
-          </div>
-        </CardContent>
-      </Card>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "paste"}
+                onClick={() => setActiveTab("paste")}
+                className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border px-2 py-2 text-xs font-semibold transition-all sm:px-4 sm:text-sm cursor-pointer ${
+                  activeTab === "paste"
+                    ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                    : "border-border bg-card text-foreground hover:bg-muted"
+                }`}
+              >
+                <ClipboardPaste className="size-4 shrink-0" aria-hidden="true" />
+                <span>{t("scanner.tabs.paste")}</span>
+              </button>
+            </div>
+          </CardContent>
+        </Card>
+      </FadeInUp>
 
       {barcodeLookupNote && (
         <div
@@ -701,8 +715,8 @@ export default function ScanPage() {
             )}
 
             <div className="space-y-2 pt-2">
-              <p className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Hoặc nạp nhanh mẫu nhãn OCR thực tế (Offline Lab Presets):
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Hoặc thử nhanh với mẫu nhãn có sẵn:
               </p>
               <div className="grid grid-cols-1 gap-2">
                 {SAMPLE_OCR_PRESETS.map((preset) => (
@@ -882,10 +896,12 @@ export default function ScanPage() {
 
       {/* USER CONFIRMATION GATE */}
       {confirmationOpen && previewParsed && (
-        <Card
-          radius="hero"
-          className="border-2 border-primary bg-card shadow-lg"
-        >
+        <div ref={confirmationGateRef}>
+          <FadeInUp>
+            <Card
+              radius="hero"
+              className="border-2 border-primary bg-card shadow-lg"
+            >
           <CardHeader className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
@@ -1009,8 +1025,8 @@ export default function ScanPage() {
             <InciSpectrumBar items={previewParsed.items} findings={[]} />
 
             <div className="space-y-2">
-              <p className="font-mono text-xs font-semibold text-muted-foreground">
-                4-TIER FUZZY RESOLVER PREVIEW:
+              <p className="text-xs font-semibold text-muted-foreground">
+                KẾT QUẢ NHẬN DIỆN TỪNG THÀNH PHẦN:
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {previewParsed.items.map((item) => (
@@ -1091,6 +1107,8 @@ export default function ScanPage() {
             </div>
           </CardContent>
         </Card>
+          </FadeInUp>
+        </div>
       )}
     </div>
   );

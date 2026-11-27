@@ -13,8 +13,9 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from "lucide-react";
+import { FadeInUp } from "@/components/shared/motion-primitives";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -25,7 +26,12 @@ import { Input } from "@/components/ui/input";
 import { useSafeLyticData } from "@/hooks/use-safelytic-data";
 import { INGREDIENTS_KB } from "@/lib/data/ingredients";
 import { useT } from "@/lib/i18n/use-t";
+import {
+  evaluateIngredientFitForProfile,
+  formatActiveGroupBadge,
+} from "@/lib/rules/skin-advisor";
 import { SafeLyticRepository } from "@/lib/storage/repository";
+import { cn } from "@/lib/utils";
 import type { ActiveGroup, Ingredient } from "@/types/domain";
 
 const GROUP_FILTERS: Array<{ key: "all" | ActiveGroup; label: string }> = [
@@ -103,7 +109,7 @@ function SegmentMeter({
 }
 
 function IngredientsListContent() {
-  const { t } = useT();
+  const { t, locale } = useT();
   const { profile } = useSafeLyticData();
   const searchParams = useSearchParams();
   const initialParamQ = searchParams.get("q")?.trim() ?? "";
@@ -111,6 +117,9 @@ function IngredientsListContent() {
   const [queryInput, setQueryInput] = useState<string | null>(null);
   const query = queryInput ?? initialParamQ;
   const [groupFilter, setGroupFilter] = useState<"all" | ActiveGroup>("all");
+  const [profileFitFilter, setProfileFitFilter] = useState<
+    "all" | "seek" | "risk"
+  >("all");
   const [visibleLimit, setVisibleLimit] = useState<number>(INGREDIENTS_PAGE_SIZE);
   const [cosingRemoteState, setCosingRemoteState] = useState<{
     query: string;
@@ -122,6 +131,17 @@ function IngredientsListContent() {
   const filtered = INGREDIENTS_KB.filter((ing) => {
     if (groupFilter !== "all" && ing.activeGroup !== groupFilter) {
       return false;
+    }
+    if (profile && profileFitFilter !== "all") {
+      const fit = evaluateIngredientFitForProfile(ing, profile, locale);
+      if (profileFitFilter === "seek" && fit.tier !== "seek") return false;
+      if (
+        profileFitFilter === "risk" &&
+        fit.tier !== "avoid" &&
+        fit.tier !== "caution"
+      ) {
+        return false;
+      }
     }
     const q = query.toLowerCase().trim();
     if (!q) return true;
@@ -204,66 +224,111 @@ function IngredientsListContent() {
 
   return (
     <div className="space-y-6">
-      <Card radius="hero" className="bg-card/90 backdrop-blur-md">
-        <CardHeader className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="secondary" className="font-mono">
-              <FlaskConical className="size-3.5" aria-hidden="true" />
-              <span>{INGREDIENTS_KB.length} INCI CHUYÊN SÂU</span>
-            </Badge>
-            <Badge variant="outline" className="font-mono">
-              <Database className="size-3.5" aria-hidden="true" />
-              <span>{cosingTotalCount.toLocaleString("en-US")} MỤC EU COSING</span>
-            </Badge>
-            <Badge variant="outline" className="font-mono">
-              COSING • CIR • SCCS • PUBMED • FDA
-            </Badge>
-          </div>
-          <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
-            {t("ingredients.title")}
-          </h1>
-          <CardDescription>{t("ingredients.subtitle")}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="relative">
-            <Search
-              className="pointer-events-none absolute left-3.5 top-3.5 size-4 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <Input
-              aria-label={t("ingredients.searchPlaceholder")}
-              value={query}
-              onChange={(e) => {
-                setQueryInput(e.target.value);
-                setVisibleLimit(INGREDIENTS_PAGE_SIZE);
-              }}
-              placeholder={t("ingredients.searchPlaceholder")}
-              className="pl-10"
-            />
-          </div>
-
-          <div className="flex flex-wrap gap-1.5">
-            {GROUP_FILTERS.map((g) => (
-              <button
-                key={g.key}
-                type="button"
-                onClick={() => {
-                  setGroupFilter(g.key);
+      <FadeInUp>
+        <Card radius="hero" className="bg-card/90 backdrop-blur-md">
+          <CardHeader className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="secondary">
+                  <FlaskConical className="size-3.5" aria-hidden="true" />
+                  <span>{INGREDIENTS_KB.length} thành phần chuyên sâu</span>
+                </Badge>
+                <Badge variant="outline">
+                  <Database className="size-3.5" aria-hidden="true" />
+                  <span>
+                    {cosingTotalCount.toLocaleString("en-US")} dữ liệu EU CosIng
+                  </span>
+                </Badge>
+              </div>
+              {!profile && (
+                <Link
+                  href="/onboarding"
+                  className={cn(
+                    buttonVariants({ variant: "outline", size: "sm" }),
+                  )}
+                >
+                  <span>Khảo sát da để xem chất hợp</span>
+                </Link>
+              )}
+            </div>
+            <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
+              {t("ingredients.title")}
+            </h1>
+            <CardDescription>{t("ingredients.subtitle")}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute left-3.5 top-3.5 size-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <Input
+                aria-label={t("ingredients.searchPlaceholder")}
+                value={query}
+                onChange={(e) => {
+                  setQueryInput(e.target.value);
                   setVisibleLimit(INGREDIENTS_PAGE_SIZE);
                 }}
-                aria-pressed={groupFilter === g.key}
-                className={`min-h-9 rounded-full border px-3 py-1 text-xs font-semibold transition-all cursor-pointer ${
-                  groupFilter === g.key
-                    ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                    : "border-border bg-card text-foreground hover:bg-muted"
-                }`}
-              >
-                {g.label}
-              </button>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+                placeholder={t("ingredients.searchPlaceholder")}
+                className="pl-10"
+              />
+            </div>
+
+            {profile && (
+              <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-primary/20 bg-secondary/35 p-2.5">
+                <span className="text-xs font-semibold text-foreground mr-1">
+                  Lọc theo hồ sơ da của bạn:
+                </span>
+                {(
+                  [
+                    { key: "all", label: "Tất cả thành phần" },
+                    { key: "seek", label: "Nên ưu tiên tìm" },
+                    { key: "risk", label: "Cần tránh / Thận trọng" },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => {
+                      setProfileFitFilter(item.key);
+                      setVisibleLimit(INGREDIENTS_PAGE_SIZE);
+                    }}
+                    aria-pressed={profileFitFilter === item.key}
+                    className={`min-h-8 rounded-full border px-3 py-1 text-xs font-semibold transition-all cursor-pointer ${
+                      profileFitFilter === item.key
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-card text-foreground hover:bg-muted"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="flex flex-nowrap gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+              {GROUP_FILTERS.map((g) => (
+                <button
+                  key={g.key}
+                  type="button"
+                  onClick={() => {
+                    setGroupFilter(g.key);
+                    setVisibleLimit(INGREDIENTS_PAGE_SIZE);
+                  }}
+                  aria-pressed={groupFilter === g.key}
+                  className={`min-h-9 shrink-0 rounded-full border px-3 py-1 text-xs font-semibold transition-all cursor-pointer ${
+                    groupFilter === g.key
+                      ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                      : "border-border bg-card text-foreground hover:bg-muted"
+                  }`}
+                >
+                  {g.label}
+                </button>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </FadeInUp>
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span>
@@ -288,6 +353,7 @@ function IngredientsListContent() {
           const inAllergy =
             profile?.allergies.some((a) => a.matchedIngredientId === ing.id) ??
             false;
+          const fit = evaluateIngredientFitForProfile(ing, profile, locale);
 
           const irritationScore =
             ing.irritationLevel === "high"
@@ -307,7 +373,7 @@ function IngredientsListContent() {
               key={ing.id}
               radius="default"
               soft
-              className="flex flex-col justify-between bg-card-soft/90 backdrop-blur-sm transition-all hover:border-primary/40"
+              className="flex flex-col justify-between bg-card-soft/90 backdrop-blur-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md"
             >
               <CardHeader className="pb-2 space-y-2">
                 <div className="flex items-start justify-between gap-2">
@@ -322,17 +388,29 @@ function IngredientsListContent() {
                       {ing.viName}
                     </p>
                   </div>
-                  <Badge variant="outline" className="font-mono">
-                    {ing.activeGroup.toUpperCase()}
+                  <Badge variant="outline">
+                    {formatActiveGroupBadge(ing.activeGroup, locale)}
                   </Badge>
                 </div>
 
-                {inAllergy && (
+                {inAllergy ? (
                   <span className="inline-flex w-fit items-center gap-1 rounded-full border border-verdict-avoid-border bg-verdict-avoid-bg px-2.5 py-0.5 text-xs font-semibold text-verdict-avoid-fg">
                     <ShieldAlert className="size-3" aria-hidden="true" />
                     <span>Khớp dị ứng hồ sơ</span>
                   </span>
-                )}
+                ) : fit.tier !== "neutral" && fit.label ? (
+                  <span
+                    className={`inline-flex w-fit items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                      fit.tier === "seek"
+                        ? "border-verdict-compatible-border bg-verdict-compatible-bg text-verdict-compatible-fg"
+                        : fit.tier === "caution"
+                          ? "border-verdict-caution-border bg-verdict-caution-bg text-verdict-caution-fg"
+                          : "border-verdict-avoid-border bg-verdict-avoid-bg text-verdict-avoid-fg"
+                    }`}
+                  >
+                    <span>{fit.label}</span>
+                  </span>
+                ) : null}
               </CardHeader>
 
               <CardContent className="space-y-3 pt-1">
@@ -436,15 +514,15 @@ function IngredientsListContent() {
                     <h3 className="font-display text-sm font-bold text-foreground">
                       {entry.inciName}
                     </h3>
-                    <Badge variant="outline" className="font-mono text-[11px]">
+                    <Badge variant="outline" className="font-mono text-xs">
                       Ref #{entry.ref}
                     </Badge>
                   </div>
-                  <div className="flex flex-wrap gap-1.5 text-[11px] font-mono text-muted-foreground">
+                  <div className="flex flex-wrap gap-1.5 text-xs font-mono text-muted-foreground">
                     {entry.casNo && <span>CAS: {entry.casNo}</span>}
                     {entry.ecNo && <span>• EC: {entry.ecNo}</span>}
                     {entry.restriction && (
-                      <Badge variant="secondary" className="text-[11px]">
+                      <Badge variant="secondary" className="text-xs">
                         Annex {entry.restriction}
                       </Badge>
                     )}

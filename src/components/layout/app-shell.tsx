@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Languages, Moon, ShieldCheck, Sun } from "lucide-react";
+import { FlaskConical, Languages, Moon, ShieldCheck, Sun } from "lucide-react";
 import { DesktopSidebar } from "@/components/layout/desktop-sidebar";
 import { DisclaimerBanner } from "@/components/layout/disclaimer-banner";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
@@ -40,7 +40,16 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span>{t("common.appName")}</span>
           </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
+            <Link
+              href="/ingredients"
+              aria-label={t("nav.ingredients")}
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border border-input bg-card px-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <FlaskConical className="size-3.5 text-primary" aria-hidden="true" />
+              <span>INCI</span>
+            </Link>
+
             <button
               type="button"
               onClick={toggleTheme}
