@@ -452,28 +452,6 @@ export const vi: Dictionary = {
     hardDeleteSuccess: "Đã xóa toàn bộ dữ liệu cá nhân khỏi thiết bị.",
   },
   guide: {
-    helpButtonLabel: "Hướng dẫn sử dụng",
-    welcome: {
-      skip: "Bỏ qua",
-      later: "Để sau",
-      startSurvey: "Bắt đầu khảo sát",
-      scanProduct: "Quét sản phẩm",
-      slideCounter: "Thẻ {current}/{total}",
-      slides: {
-        intro: {
-          title: "Biết mỹ phẩm nào hợp da bạn",
-          body: "SafeLytic đọc bảng thành phần của sản phẩm và đối chiếu với hồ sơ da của bạn. Dữ liệu chỉ lưu trên máy này.",
-        },
-        survey: {
-          title: "Bước 1: Làm khảo sát da 60 giây",
-          body: "Cho app biết loại da, độ nhạy cảm và chất bạn cần tránh. Muốn thử nhanh? Chọn một hồ sơ mẫu cũng được.",
-        },
-        scan: {
-          title: "Bước 2: Quét sản phẩm",
-          body: "Chụp ảnh, tìm theo tên hoặc mã vạch, hay dán danh sách thành phần → kiểm tra lại → xem sản phẩm có hợp da bạn không.",
-        },
-      },
-    },
     checklist: {
       title: "Bắt đầu với SafeLytic",
       progress: "{done}/{total} bước",

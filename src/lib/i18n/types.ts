@@ -395,19 +395,6 @@ export interface Dictionary {
     hardDeleteSuccess: string;
   };
   guide: {
-    helpButtonLabel: string;
-    welcome: {
-      skip: string;
-      later: string;
-      startSurvey: string;
-      scanProduct: string;
-      slideCounter: string;
-      slides: {
-        intro: { title: string; body: string };
-        survey: { title: string; body: string };
-        scan: { title: string; body: string };
-      };
-    };
     checklist: {
       title: string;
       progress: string;

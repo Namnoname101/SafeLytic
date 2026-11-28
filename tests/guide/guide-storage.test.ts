@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   CHECKLIST_HIDDEN_KEY,
-  WELCOME_SEEN_KEY,
   clearGuideFlags,
   readGuideFlag,
   subscribeGuideFlags,
@@ -55,14 +54,14 @@ describe("guide storage flags", () => {
   });
 
   it("reads false before a flag is written", () => {
-    expect(readGuideFlag(WELCOME_SEEN_KEY)).toBe(false);
+    expect(readGuideFlag(CHECKLIST_HIDDEN_KEY)).toBe(false);
   });
 
   it('persists a written flag as "1"', () => {
-    writeGuideFlag(WELCOME_SEEN_KEY);
+    writeGuideFlag(CHECKLIST_HIDDEN_KEY);
 
-    expect(storage.getItem("safelytic_guide_welcome_seen")).toBe("1");
-    expect(readGuideFlag(WELCOME_SEEN_KEY)).toBe(true);
+    expect(storage.getItem("safelytic_guide_checklist_hidden")).toBe("1");
+    expect(readGuideFlag(CHECKLIST_HIDDEN_KEY)).toBe(true);
   });
 
   it("reads a flag stored by a previous visit", () => {
@@ -74,12 +73,11 @@ describe("guide storage flags", () => {
   it("remembers a flag for the session when storage throws", () => {
     vi.stubGlobal("localStorage", createBlockedStorage());
 
-    expect(() => writeGuideFlag(WELCOME_SEEN_KEY)).not.toThrow();
-    expect(readGuideFlag(WELCOME_SEEN_KEY)).toBe(true);
+    expect(() => writeGuideFlag(CHECKLIST_HIDDEN_KEY)).not.toThrow();
+    expect(readGuideFlag(CHECKLIST_HIDDEN_KEY)).toBe(true);
   });
 
-  it("clears both flags and notifies subscribers", () => {
-    writeGuideFlag(WELCOME_SEEN_KEY);
+  it("clears flags and notifies subscribers", () => {
     writeGuideFlag(CHECKLIST_HIDDEN_KEY);
     const listener = vi.fn();
     const unsubscribe = subscribeGuideFlags(listener);
@@ -87,9 +85,7 @@ describe("guide storage flags", () => {
     clearGuideFlags();
     unsubscribe();
 
-    expect(readGuideFlag(WELCOME_SEEN_KEY)).toBe(false);
     expect(readGuideFlag(CHECKLIST_HIDDEN_KEY)).toBe(false);
-    expect(storage.getItem("safelytic_guide_welcome_seen")).toBeNull();
     expect(storage.getItem("safelytic_guide_checklist_hidden")).toBeNull();
     expect(listener).toHaveBeenCalled();
   });
@@ -106,12 +102,10 @@ describe("deleting all data", () => {
   });
 
   it("resets the guide so the person counts as new again", async () => {
-    writeGuideFlag(WELCOME_SEEN_KEY);
     writeGuideFlag(CHECKLIST_HIDDEN_KEY);
 
     await idbClearAllStores();
 
-    expect(readGuideFlag(WELCOME_SEEN_KEY)).toBe(false);
     expect(readGuideFlag(CHECKLIST_HIDDEN_KEY)).toBe(false);
   });
 });

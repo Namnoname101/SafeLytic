@@ -452,28 +452,6 @@ export const en: Dictionary = {
     hardDeleteSuccess: "All personal data has been erased from this device.",
   },
   guide: {
-    helpButtonLabel: "How to use SafeLytic",
-    welcome: {
-      skip: "Skip",
-      later: "Later",
-      startSurvey: "Start the survey",
-      scanProduct: "Scan a product",
-      slideCounter: "Card {current} of {total}",
-      slides: {
-        intro: {
-          title: "Find out which skincare suits your skin",
-          body: "SafeLytic reads a product's ingredient list and checks it against your skin profile. Your data stays on this device.",
-        },
-        survey: {
-          title: "Step 1: Take the 60-second skin survey",
-          body: "Tell the app your skin type, sensitivity and ingredients to avoid. Just exploring? A sample profile works too.",
-        },
-        scan: {
-          title: "Step 2: Scan a product",
-          body: "Take a photo, search by name or barcode, or paste the ingredient list → check what the app read → see if it suits you.",
-        },
-      },
-    },
     checklist: {
       title: "Get started with SafeLytic",
       progress: "{done} of {total} done",
