@@ -15,6 +15,10 @@ import {
   idbPut,
   idbSetKv,
 } from "@/lib/storage/indexed-db";
+import {
+  clearAllOnboardingFlags,
+  setProfileHintPresent,
+} from "@/lib/storage/onboarding-flags-core";
 import { generateUuidV7 } from "@/lib/storage/sync-engine";
 import {
   CURRENT_POLICY_VERSION,
@@ -141,6 +145,7 @@ function createSampleRoutine(): RoutineState {
 export const SafeLyticRepository = {
   async getSkinProfile(): Promise<SkinProfile | null> {
     const profile = await idbGetKv("skin_profile");
+    setProfileHintPresent(Boolean(profile));
     return profile;
   },
 
@@ -154,6 +159,7 @@ export const SafeLyticRepository = {
     };
     await idbSetKv("skin_profile", updated);
     await this.recordConsent(true, true);
+    setProfileHintPresent(true);
     notifyListeners();
     return updated;
   },
@@ -170,6 +176,7 @@ export const SafeLyticRepository = {
     };
     await idbSetKv("skin_profile", nextProfile);
     await this.recordConsent(true, true);
+    setProfileHintPresent(true);
     notifyListeners();
     return nextProfile;
   },
@@ -644,6 +651,7 @@ export const SafeLyticRepository = {
 
   async hardDeleteAllUserData(): Promise<void> {
     await idbClearAllStores();
+    clearAllOnboardingFlags();
     if (typeof window !== "undefined") {
       try {
         window.localStorage.removeItem("safelytic_beginner_guide_v1");

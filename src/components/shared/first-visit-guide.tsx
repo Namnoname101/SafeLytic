@@ -22,6 +22,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { EASE_ATELIER } from "@/components/shared/motion-primitives";
 import { useSafeLyticData } from "@/hooks/use-safelytic-data";
 import { useT } from "@/lib/i18n/use-t";
+import { useGuestModeFlag } from "@/lib/storage/onboarding-flags";
 import { cn } from "@/lib/utils";
 
 const GUIDE_STORAGE_KEY = "safelytic_beginner_guide_v1";
@@ -197,7 +198,8 @@ export function FirstVisitGuide() {
   const pathname = usePathname();
   const { locale } = useT();
   const isEn = locale === "en";
-  const { profile, analyses, routine } = useSafeLyticData();
+  const { profile, analyses, routine, loading } = useSafeLyticData();
+  const isGuestMode = useGuestModeFlag();
 
   const rawSnapshot = useSyncExternalStore(
     subscribeGuideStore,
@@ -536,10 +538,16 @@ export function FirstVisitGuide() {
     ];
   }, [hasAnalysis, hasProfile, hasRoutine, pathname]);
 
+  const homeTourReady = pathname !== "/" || (!loading && (hasProfile || isGuestMode));
   const shouldShowOnRoute = matchesTourRoute(pathname, store.targetRoute);
   const clampedStepIndex = Math.min(store.activeStep, Math.max(0, steps.length - 1));
   const currentStep = steps[clampedStepIndex];
-  const isOpen = shouldShowOnRoute && !store.dismissed && !store.minimized && Boolean(currentStep);
+  const isOpen =
+    homeTourReady &&
+    shouldShowOnRoute &&
+    !store.dismissed &&
+    !store.minimized &&
+    Boolean(currentStep);
 
   const [measuredBox, setMeasuredBox] = useState<MeasuredBox | null>(null);
   const lastScrolledStepKeyRef = useRef<string>("");

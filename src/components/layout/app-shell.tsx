@@ -1,7 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { AtelierHeader } from "@/components/layout/atelier-header";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { BotanicalMonogram } from "@/components/shared/atelier-art";
@@ -9,10 +10,45 @@ import {
   FirstVisitGuide,
   openBeginnerGuide,
 } from "@/components/shared/first-visit-guide";
+import { useSafeLyticData } from "@/hooks/use-safelytic-data";
 import { useT } from "@/lib/i18n/use-t";
+import {
+  useGuestModeFlag,
+  useProfileHintFlag,
+} from "@/lib/storage/onboarding-flags";
+
+function needsInitialSkinSurvey(pathname: string): boolean {
+  return (
+    pathname === "/" ||
+    pathname === "/profile" ||
+    pathname === "/discover" ||
+    pathname === "/routine" ||
+    pathname === "/scan" ||
+    pathname === "/compare" ||
+    pathname === "/ingredients"
+  );
+}
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { locale, t } = useT();
+  const pathname = usePathname();
+  const router = useRouter();
+  const { profile, loading } = useSafeLyticData();
+  const isGuestMode = useGuestModeFlag();
+  const hasProfileHint = useProfileHintFlag();
+
+  const gatedRoute = needsInitialSkinSurvey(pathname);
+  const shouldRedirectToOnboarding =
+    gatedRoute && !loading && !profile && !isGuestMode;
+
+  useEffect(() => {
+    if (shouldRedirectToOnboarding) {
+      router.replace("/onboarding");
+    }
+  }, [router, shouldRedirectToOnboarding]);
+
+  const waitingFirstRunDecision =
+    gatedRoute && !isGuestMode && !hasProfileHint && (loading || !profile);
 
   return (
     <div
@@ -32,7 +68,23 @@ export function AppShell({ children }: { children: ReactNode }) {
         id="main-content"
         className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 sm:px-8 md:pt-10 md:pb-16"
       >
-        {children}
+        {waitingFirstRunDecision ? (
+          <div className="flex min-h-[55vh] flex-col items-center justify-center gap-3 text-center">
+            <BotanicalMonogram className="size-8 animate-pulse text-primary" />
+            <p className="text-sm font-medium text-foreground">
+              {locale === "en"
+                ? "Opening your 4-tap skin survey…"
+                : "Đang mở khảo sát làn da đầu tiên của bạn…"}
+            </p>
+            <p className="max-w-sm text-xs text-muted-foreground">
+              {locale === "en"
+                ? "SafeLytic calibrates every ingredient check to your skin profile first."
+                : "SafeLytic cần lập nhanh hồ sơ da (~20 giây) trước khi phân tích mỹ phẩm cho bạn."}
+            </p>
+          </div>
+        ) : (
+          children
+        )}
       </main>
 
       <footer className="border-t border-border/50 bg-background/60 pb-24 md:pb-8">

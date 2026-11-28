@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -16,6 +17,7 @@ import {
   ErrorSummary,
   type ErrorSummaryItem,
 } from "@/components/shared/error-summary";
+import { openBeginnerGuide } from "@/components/shared/first-visit-guide";
 import { AnimatedStepPanel } from "@/components/shared/motion-primitives";
 import { SkinIngredientGuidePanel } from "@/components/shared/skin-ingredient-guide-panel";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -41,6 +43,7 @@ import {
   type ReactivityAnswer,
 } from "@/lib/rules/skin-advisor";
 import { SafeLyticRepository } from "@/lib/storage/repository";
+import { setGuestModeEnabled } from "@/lib/storage/onboarding-flags";
 import { generateUuidV7 } from "@/lib/storage/sync-engine";
 import { cn } from "@/lib/utils";
 import type {
@@ -81,6 +84,7 @@ const QUICK_AVOID_PRESETS = [
 
 export default function OnboardingPage() {
   const { t, locale } = useT();
+  const router = useRouter();
   const { profile } = useSafeLyticData();
   const topRef = useRef<HTMLDivElement>(null);
   const autoAdvanceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -187,6 +191,9 @@ export default function OnboardingPage() {
       setConsentChecked(true);
       setErrors([]);
       setCompletedProfile(applied);
+      if (!profile) {
+        openBeginnerGuide(0, "/");
+      }
       setStep(5);
     }
   };
@@ -285,8 +292,15 @@ export default function OnboardingPage() {
     });
 
     setCompletedProfile(saved);
+    openBeginnerGuide(0, "/");
     setStep(5);
     topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const handleSkipAsGuest = () => {
+    setGuestModeEnabled(true);
+    openBeginnerGuide(0, "/");
+    router.push("/");
   };
 
   const quickAllergySuggestions = newAllergyName.trim()
@@ -298,6 +312,22 @@ export default function OnboardingPage() {
 
   return (
     <div ref={topRef} className="mx-auto max-w-2xl space-y-6 pb-8">
+      {/* First-Time Visitor Greeting Banner (before profile exists) */}
+      {!profile && !completedProfile && step <= 4 && (
+        <div className="rounded-[24px] border border-primary/25 bg-primary/8 px-5 py-4 space-y-1.5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+            {isEn
+              ? "Welcome to SafeLytic · Step 1 First"
+              : "Chào bạn mới đến với SafeLytic · Bước đầu tiên"}
+          </p>
+          <p className="text-sm leading-relaxed text-foreground/90">
+            {isEn
+              ? "Before browsing or scanning products, complete these 4 quick taps (~20s) so SafeLytic knows exactly which ingredients suit or irritate your skin."
+              : "Trước khi khám phá sản phẩm hay quét bảng thành phần, hãy dành ~20 giây (4 chạm) khai báo tình trạng da để web tự tính đúng chất nào hợp và kỵ với bạn."}
+          </p>
+        </div>
+      )}
+
       {/* Slim Editorial Progress Bar */}
       {step <= 4 && (
         <div className="space-y-3">
@@ -410,21 +440,36 @@ export default function OnboardingPage() {
                 })}
               </div>
 
-              {/* Quiet shortcut for testing with persona */}
-              <div className="flex flex-wrap items-center gap-2 pt-2 text-xs text-muted-foreground">
-                <span>
-                  {isEn ? "Or load a sample profile:" : "Hoặc dùng nhanh mẫu có sẵn:"}
-                </span>
-                {SAMPLE_PERSONAS.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => handleLoadPersona(p.id)}
-                    className="rounded-full border border-border/75 bg-card/65 px-3 py-1 text-xs font-medium text-foreground/85 hover:border-primary/45"
-                  >
-                    {p.profile.displayName}
-                  </button>
-                ))}
+              {/* Quiet shortcut for testing with persona + guest escape hatch */}
+              <div className="space-y-2.5 pt-2 text-xs text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span>
+                    {isEn ? "Or load a sample profile:" : "Hoặc dùng nhanh mẫu có sẵn:"}
+                  </span>
+                  {SAMPLE_PERSONAS.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => handleLoadPersona(p.id)}
+                      className="rounded-full border border-border/75 bg-card/65 px-3 py-1 text-xs font-medium text-foreground/85 hover:border-primary/45"
+                    >
+                      {p.profile.displayName}
+                    </button>
+                  ))}
+                </div>
+                {!profile && (
+                  <div>
+                    <button
+                      type="button"
+                      onClick={handleSkipAsGuest}
+                      className="text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                    >
+                      {isEn
+                        ? "Skip for now, explore in guest mode →"
+                        : "Để sau, xem thử giao diện ở chế độ khách →"}
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -852,9 +897,24 @@ export default function OnboardingPage() {
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
-                  href="/discover?fit=compatible"
+                  href="/"
+                  onClick={() => openBeginnerGuide(0, "/")}
                   className={cn(
                     buttonVariants({ size: "lg" }),
+                    "rounded-full px-6 shadow-sm",
+                  )}
+                >
+                  <span>
+                    {isEn
+                      ? "Go to Home & Guided Tour"
+                      : "Về Trang chủ xem hướng dẫn từng bước"}
+                  </span>
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/discover?fit=compatible"
+                  className={cn(
+                    buttonVariants({ variant: "outline", size: "lg" }),
                     "rounded-full px-6",
                   )}
                 >
@@ -863,7 +923,6 @@ export default function OnboardingPage() {
                       ? "See Matching Products"
                       : "Xem sản phẩm hợp da ngay"}
                   </span>
-                  <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/scan"
