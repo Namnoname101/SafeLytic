@@ -379,5 +379,16 @@ export const vi: Dictionary = {
         },
       },
     },
+    checklist: {
+      title: "Bắt đầu với SafeLytic",
+      progress: "{done}/{total} bước",
+      hide: "Ẩn",
+      doneLabel: "Đã xong",
+      steps: {
+        survey: { label: "Làm khảo sát da", cta: "Làm khảo sát" },
+        scan: { label: "Quét sản phẩm đầu tiên", cta: "Quét" },
+        routine: { label: "Tạo routine sáng/tối", cta: "Tạo routine" },
+      },
+    },
   },
 };

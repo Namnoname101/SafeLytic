@@ -379,5 +379,16 @@ export const en: Dictionary = {
         },
       },
     },
+    checklist: {
+      title: "Get started with SafeLytic",
+      progress: "{done} of {total} done",
+      hide: "Hide",
+      doneLabel: "Done",
+      steps: {
+        survey: { label: "Take the skin survey", cta: "Start" },
+        scan: { label: "Scan your first product", cta: "Scan" },
+        routine: { label: "Build your morning/evening routine", cta: "Build" },
+      },
+    },
   },
 };

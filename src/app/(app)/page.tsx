@@ -15,6 +15,8 @@ import {
   MagnifyingGlass,
   WarningCircle,
 } from "@phosphor-icons/react";
+import { GettingStartedChecklist } from "@/components/guide/getting-started-checklist";
+import { useGuideFlag } from "@/components/guide/use-guide-flag";
 import { FadeInUp, StaggerGrid, StaggerItem } from "@/components/shared/motion-primitives";
 import { SkinIngredientGuidePanel } from "@/components/shared/skin-ingredient-guide-panel";
 import { VerdictBadge } from "@/components/shared/verdict-badge";
@@ -23,6 +25,11 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { useSafeLyticData } from "@/hooks/use-safelytic-data";
 import { SAMPLE_PERSONAS } from "@/lib/data/personas";
 import { PRODUCT_BY_ID } from "@/lib/data/products";
+import {
+  countRoutineSteps,
+  getGettingStartedProgress,
+} from "@/lib/guide/getting-started";
+import { CHECKLIST_HIDDEN_KEY } from "@/lib/guide/guide-storage";
 import { useT } from "@/lib/i18n/use-t";
 import { evaluateCompatibility, isAnalysisStale } from "@/lib/rules/compatibility-engine";
 import { formatSkinTypeLabel } from "@/lib/rules/skin-advisor";
@@ -36,6 +43,13 @@ export default function HomePage() {
   const { profile, analyses, routine, loading } = useSafeLyticData();
   const [quickQuery, setQuickQuery] = useState("");
   const isEn = locale === "en";
+  const [checklistHidden, hideChecklist] = useGuideFlag(CHECKLIST_HIDDEN_KEY);
+  const gettingStarted = getGettingStartedProgress({
+    hasProfile: Boolean(profile),
+    analysesCount: analyses.length,
+    routineStepCount: countRoutineSteps(routine),
+  });
+  const showChecklist = !loading && !checklistHidden && !gettingStarted.isComplete;
 
   const todayIso = new Date().toISOString().slice(0, 10);
   const allSteps = routine ? [...routine.morning, ...routine.evening] : [];
@@ -235,6 +249,10 @@ export default function HomePage() {
                 {isEn ? "Search" : "Tìm"}
               </button>
             </form>
+
+            {showChecklist && (
+              <GettingStartedChecklist progress={gettingStarted} onHide={hideChecklist} />
+            )}
 
             {/* Discreet Sample Personas & Step-by-Step Guide Trigger for First-Time Visitors */}
             {!hasProfile && !loading && (

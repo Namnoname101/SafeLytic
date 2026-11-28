@@ -354,6 +354,17 @@ export interface Dictionary {
         scan: { title: string; body: string };
       };
     };
+    checklist: {
+      title: string;
+      progress: string;
+      hide: string;
+      doneLabel: string;
+      steps: {
+        survey: { label: string; cta: string };
+        scan: { label: string; cta: string };
+        routine: { label: string; cta: string };
+      };
+    };
   };
 }
 
