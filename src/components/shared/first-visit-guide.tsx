@@ -710,8 +710,16 @@ export function FirstVisitGuide() {
 
   const isLast = clampedStepIndex >= steps.length - 1;
 
+  const handleAdvanceFromBackdrop = useCallback(() => {
+    if (!isLast) {
+      goToStep(clampedStepIndex + 1);
+    } else {
+      handleDismiss();
+    }
+  }, [clampedStepIndex, goToStep, handleDismiss, isLast]);
+
   const maskPaneClass =
-    "fixed z-[70] bg-[#0B1410]/55 backdrop-blur-[3px] transition-all duration-300 ease-out dark:bg-[#040806]/70";
+    "fixed z-[70] cursor-pointer bg-[#0B1410]/55 backdrop-blur-[3px] transition-all duration-300 ease-out dark:bg-[#040806]/70";
 
   return (
     <>
@@ -728,7 +736,7 @@ export function FirstVisitGuide() {
                 {/* Four dimmed + blurred surrounding panes leaving target cutout 100% sharp & clickable */}
                 <div
                   aria-hidden="true"
-                  onClick={handleMinimize}
+                  onClick={handleAdvanceFromBackdrop}
                   className={maskPaneClass}
                   style={{
                     top: 0,
@@ -739,7 +747,7 @@ export function FirstVisitGuide() {
                 />
                 <div
                   aria-hidden="true"
-                  onClick={handleMinimize}
+                  onClick={handleAdvanceFromBackdrop}
                   className={maskPaneClass}
                   style={{
                     top: measuredBox.top + measuredBox.height,
@@ -753,7 +761,7 @@ export function FirstVisitGuide() {
                 />
                 <div
                   aria-hidden="true"
-                  onClick={handleMinimize}
+                  onClick={handleAdvanceFromBackdrop}
                   className={maskPaneClass}
                   style={{
                     top: measuredBox.top,
@@ -764,7 +772,7 @@ export function FirstVisitGuide() {
                 />
                 <div
                   aria-hidden="true"
-                  onClick={handleMinimize}
+                  onClick={handleAdvanceFromBackdrop}
                   className={maskPaneClass}
                   style={{
                     top: measuredBox.top,
@@ -793,8 +801,8 @@ export function FirstVisitGuide() {
               /* Fallback dimmed + blurred full overlay if no visible anchor exists */
               <div
                 aria-hidden="true"
-                onClick={handleMinimize}
-                className="fixed inset-0 z-[70] bg-[#0B1410]/55 backdrop-blur-[3px] dark:bg-[#040806]/70"
+                onClick={handleAdvanceFromBackdrop}
+                className="fixed inset-0 z-[70] cursor-pointer bg-[#0B1410]/55 backdrop-blur-[3px] dark:bg-[#040806]/70"
               />
             )}
 
