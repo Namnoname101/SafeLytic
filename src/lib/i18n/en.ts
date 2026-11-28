@@ -155,7 +155,7 @@ export const en: Dictionary = {
     extractCta: "Extract ingredients",
     confirmationGateTitle: "Confirm ingredients before analysis",
     confirmationGateDesc:
-      "Review or edit any missed OCR items and confirm whether the product is leave-on or rinse-off.",
+      "This is the ingredient list the app read. Fix anything wrong, pick how the product is used, then tap Analyze.",
     applicationTypeLabel: "Application type",
     leaveOnDesc: "Serum, moisturizer, toner, sunscreen — stays on skin.",
     rinseOffDesc: "Cleanser, wash-off mask — rinsed away quickly with lower exposure.",
@@ -168,6 +168,30 @@ export const en: Dictionary = {
     contributeLabel: "Submit this formula to the community curation queue",
     contributeHint: "Helps others look up this barcode faster after verification.",
     categoryLabel: "Product category",
+    howItWorksTitle: "How scanning works",
+    howItWorksSteps: {
+      choose: "Pick a method",
+      check: "Check the ingredients",
+      result: "See if it suits you",
+    },
+    inciExplainer: "INCI is the ingredient list printed on the back of the pack.",
+    useWhen: {
+      photo: "Use this when you have the product in hand: photograph the front, back or barcode.",
+      search: "Use this when you know the product name or can type the barcode number.",
+      paste: "Use this when you have the ingredient text, e.g. copied from a shop page.",
+    },
+    sampleCard: {
+      title: "No product in hand?",
+      body: "Try scanning a sample product to see how SafeLytic works.",
+      cta: "Try a sample product",
+    },
+    samplePresetsTitle: "Or try a sample label:",
+    samplePresets: {
+      serum: "Soothing serum (Centella + Niacinamide)",
+      acneTreatment: "Acne cream with an Active / Inactive label",
+      blurryLabel: "Blurry label photo: the app fixes spelling",
+    },
+    confirmationStepLabel: "Step 2 of 3",
   },
   analysis: {
     title: "Personalized Analysis Result",

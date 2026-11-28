@@ -16,6 +16,8 @@ import {
   Leaf as Sparkles,
 } from "@phosphor-icons/react";
 import { InciSpectrumBar } from "@/components/shared/inci-spectrum-bar";
+import { SampleScanCard } from "@/components/guide/sample-scan-card";
+import { ScanHowItWorks } from "@/components/guide/scan-how-it-works";
 import { FadeInUp } from "@/components/shared/motion-primitives";
 import { ProductSpecimenIcon } from "@/components/shared/product-specimen-icon";
 import { ScannerViewfinder } from "@/components/shared/scanner-viewfinder";
@@ -46,7 +48,7 @@ import {
   PRODUCT_BY_BARCODE,
   resolveProductImageUrl,
 } from "@/lib/data/products";
-import { useT } from "@/lib/i18n/use-t";
+import { useT, type TranslationKey } from "@/lib/i18n/use-t";
 import { evaluateCompatibility } from "@/lib/rules/compatibility-engine";
 import { parseAndResolveInciList } from "@/lib/rules/inci-normalizer";
 import { SafeLyticRepository } from "@/lib/storage/repository";
@@ -76,23 +78,30 @@ async function fetchWithTimeout(
   }
 }
 
-const SAMPLE_OCR_PRESETS = [
+interface SamplePreset {
+  labelKey: TranslationKey;
+  productName: string;
+  applicationType: ApplicationType;
+  inci: string;
+}
+
+const SAMPLE_OCR_PRESETS: readonly SamplePreset[] = [
   {
-    label: "Mẫu nhãn K-Beauty Serum (Centella + Niacinamide)",
+    labelKey: "scanner.samplePresets.serum",
     productName: "SKIN1004 Madagascar Centella Tone Brightening Capsule Ampoule",
-    applicationType: "leave_on" as ApplicationType,
+    applicationType: "leave_on",
     inci: "Aqua, Butylene Glycol, Niacinamide, Glycerin, Tranexamic Acid, Centella Asiatica Extract, Madecassoside, Panthenol, Sodium Hyaluronate, 3-O-Ethyl Ascorbic Acid, Allantoin, Xanthan Gum, Ethylhexylglycerin",
   },
   {
-    label: "Mẫu nhãn FDA OTC Trị mụn (Active / Inactive)",
-    productName: "Galderma Benzac AC 5% Gel (OTC Label)",
-    applicationType: "leave_on" as ApplicationType,
+    labelKey: "scanner.samplePresets.acneTreatment",
+    productName: "Galderma Benzac AC 5% Gel",
+    applicationType: "leave_on",
     inci: "Active Ingredients: Benzoyl Peroxide 5%. Inactive Ingredients: Aqua, Glycerin, Propylene Glycol, Carbomer, Disodium EDTA, Sodium Hydroxide",
   },
   {
-    label: "Mẫu nhãn OCR bị mờ nhẹ (Lỗi chính tả OCR: Niacinamde, Salicilic Acid)",
-    productName: "BHA Pore Clearing Gel (Noisy OCR Label)",
-    applicationType: "leave_on" as ApplicationType,
+    labelKey: "scanner.samplePresets.blurryLabel",
+    productName: "BHA Pore Clearing Gel",
+    applicationType: "leave_on",
     inci: "Aqua, Niacinamde 5%, Salicilic Acid 2%, Glicerin, Panthenoi, Zinc PCA, Parfum, Limonene, Phenoxyethanol",
   },
 ];
@@ -100,7 +109,7 @@ const SAMPLE_OCR_PRESETS = [
 export default function ScanPage() {
   const { t } = useT();
   const router = useRouter();
-  const { profile, communityProducts } = useSafeLyticData();
+  const { profile, analyses, communityProducts, loading } = useSafeLyticData();
 
   const [activeTab, setActiveTab] = useState<ScanTab>("photo");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -182,6 +191,14 @@ export default function ScanPage() {
     setConfirmImageUrl(params.imageUrl);
     setContributeToLibrary(false);
     setConfirmationOpen(true);
+  };
+
+  const openPresetGate = (preset: SamplePreset) => {
+    openConfirmationGate({
+      productName: preset.productName,
+      applicationType: preset.applicationType,
+      rawInciText: preset.inci,
+    });
   };
 
   const handleSelectCatalogProduct = (product: Product) => {
@@ -599,7 +616,8 @@ export default function ScanPage() {
             </h1>
             <CardDescription>{t("scanner.subtitle")}</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-4">
+            <ScanHowItWorks />
             <div
               role="tablist"
               aria-label="Phương thức quét sản phẩm"
@@ -656,6 +674,10 @@ export default function ScanPage() {
         </Card>
       </FadeInUp>
 
+      {!loading && analyses.length === 0 && (
+        <SampleScanCard onTrySample={() => openPresetGate(SAMPLE_OCR_PRESETS[0])} />
+      )}
+
       {barcodeLookupNote && (
         <div
           role="status"
@@ -682,7 +704,9 @@ export default function ScanPage() {
         <Card radius="default" soft className="bg-card-soft/90 backdrop-blur-sm">
           <CardHeader>
             <CardTitle>{t("scanner.tabs.photo")}</CardTitle>
-            <CardDescription>{t("scanner.photoInstructions")}</CardDescription>
+            <CardDescription>
+              {t("scanner.useWhen.photo")} {t("scanner.photoInstructions")}
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div data-tour="scan-viewfinder">
@@ -753,23 +777,17 @@ export default function ScanPage() {
 
             <div className="space-y-2 pt-2">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Hoặc thử nhanh với mẫu nhãn có sẵn:
+                {t("scanner.samplePresetsTitle")}
               </p>
               <div className="grid grid-cols-1 gap-2">
                 {SAMPLE_OCR_PRESETS.map((preset) => (
                   <button
-                    key={preset.label}
+                    key={preset.labelKey}
                     type="button"
-                    onClick={() =>
-                      openConfirmationGate({
-                        productName: preset.productName,
-                        applicationType: preset.applicationType,
-                        rawInciText: preset.inci,
-                      })
-                    }
+                    onClick={() => openPresetGate(preset)}
                     className="flex min-h-10 items-center justify-between gap-2 rounded-full border border-border/80 bg-card/85 px-4 py-2 text-left text-xs font-medium text-foreground transition-colors hover:border-primary cursor-pointer"
                   >
-                    <span>{preset.label}</span>
+                    <span>{t(preset.labelKey)}</span>
                   </button>
                 ))}
               </div>
@@ -783,7 +801,9 @@ export default function ScanPage() {
         <Card radius="default" soft className="bg-card-soft/90 backdrop-blur-sm">
           <CardHeader>
             <CardTitle>{t("scanner.tabs.search")}</CardTitle>
-            <CardDescription>{t("scanner.iosFallbackNote")}</CardDescription>
+            <CardDescription>
+              {t("scanner.useWhen.search")} {t("scanner.iosFallbackNote")}
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -890,7 +910,7 @@ export default function ScanPage() {
           <CardHeader>
             <CardTitle>{t("scanner.tabs.paste")}</CardTitle>
             <CardDescription>
-              Hỗ trợ chuẩn EU/ASEAN INCI, nhãn FDA OTC (Active / Inactive) và mục May Contain (+/-).
+              {t("scanner.useWhen.paste")} {t("scanner.inciExplainer")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -943,7 +963,7 @@ export default function ScanPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="default">
                   <CheckCircle2 className="size-3.5" aria-hidden="true" />
-                  <span>Xác nhận trước phân tích</span>
+                  <span>{t("scanner.confirmationStepLabel")}</span>
                 </Badge>
                 {confirmAttribution && !selectedProductId && (
                   <Badge variant="outline">

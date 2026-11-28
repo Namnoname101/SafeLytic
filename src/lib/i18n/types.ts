@@ -160,6 +160,14 @@ export interface Dictionary {
     contributeLabel: string;
     contributeHint: string;
     categoryLabel: string;
+    howItWorksTitle: string;
+    howItWorksSteps: { choose: string; check: string; result: string };
+    inciExplainer: string;
+    useWhen: { photo: string; search: string; paste: string };
+    sampleCard: { title: string; body: string; cta: string };
+    samplePresetsTitle: string;
+    samplePresets: { serum: string; acneTreatment: string; blurryLabel: string };
+    confirmationStepLabel: string;
   };
   analysis: {
     title: string;

@@ -155,7 +155,7 @@ export const vi: Dictionary = {
     extractCta: "Đọc bảng thành phần",
     confirmationGateTitle: "Kiểm tra lại danh sách thành phần",
     confirmationGateDesc:
-      "Bạn có thể sửa chữ đọc bị thiếu và chọn đúng sản phẩm loại bôi giữ hay rửa trôi.",
+      "Đây là danh sách thành phần app đọc được. Sửa chỗ sai (nếu có), chọn cách dùng, rồi bấm Phân tích.",
     applicationTypeLabel: "Cách dùng sản phẩm",
     leaveOnDesc: "Serum, kem dưỡng, toner, chống nắng — lưu lại trên da lâu.",
     rinseOffDesc: "Sữa rửa mặt, tẩy trang — rửa trôi nhanh, ít lưu trên da.",
@@ -168,6 +168,30 @@ export const vi: Dictionary = {
     contributeLabel: "Chia sẻ công thức này vào hàng đợi kiểm duyệt cộng đồng",
     contributeHint: "Giúp người khác tra cứu nhanh hơn sau khi được kiểm duyệt.",
     categoryLabel: "Loại sản phẩm",
+    howItWorksTitle: "Cách quét",
+    howItWorksSteps: {
+      choose: "Chọn cách nhập",
+      check: "Kiểm tra thành phần",
+      result: "Xem kết quả hợp da",
+    },
+    inciExplainer: "INCI là danh sách thành phần in ở mặt sau bao bì.",
+    useWhen: {
+      photo: "Dùng khi bạn đang cầm sản phẩm: chụp mặt trước, mặt sau hoặc mã vạch.",
+      search: "Dùng khi bạn biết tên sản phẩm hoặc gõ được dãy số mã vạch.",
+      paste: "Dùng khi bạn có sẵn chữ thành phần, ví dụ copy từ trang bán hàng.",
+    },
+    sampleCard: {
+      title: "Chưa có sản phẩm trong tay?",
+      body: "Thử quét một sản phẩm mẫu để xem SafeLytic hoạt động thế nào.",
+      cta: "Thử sản phẩm mẫu",
+    },
+    samplePresetsTitle: "Hoặc thử nhanh với nhãn mẫu:",
+    samplePresets: {
+      serum: "Serum dưỡng (Centella + Niacinamide)",
+      acneTreatment: "Kem trị mụn có nhãn Active / Inactive",
+      blurryLabel: "Nhãn chụp bị mờ: app tự sửa lỗi chính tả",
+    },
+    confirmationStepLabel: "Bước 2/3",
   },
   analysis: {
     title: "Kết quả phân tích cá nhân hóa",
