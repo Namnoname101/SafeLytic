@@ -145,7 +145,7 @@ export default function ProfilePage() {
   return (
     <div className="space-y-6 pb-8">
       <FadeInUp>
-        <Card radius="hero">
+        <Card data-tour="profile-summary" radius="hero">
           <CardHeader className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-medium uppercase tracking-[0.16em] text-primary">
@@ -574,7 +574,7 @@ export default function ProfilePage() {
       </Card>
 
       {/* Vietnam Decree 13/2023/NĐ-CP Privacy, Export JSON & Hard Delete */}
-      <Card radius="default" className="border-primary/20">
+      <Card data-tour="profile-privacy" radius="default" className="border-primary/20">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
             <ShieldCheck className="size-5 text-primary" aria-hidden="true" />

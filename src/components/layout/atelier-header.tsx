@@ -6,10 +6,12 @@ import {
   Aperture,
   Flask,
   Moon,
+  Question,
   Sun,
 } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { BotanicalMonogram } from "@/components/shared/atelier-art";
+import { openBeginnerGuide } from "@/components/shared/first-visit-guide";
 import { useTheme } from "@/components/shared/theme-provider";
 import { useSafeLyticData } from "@/hooks/use-safelytic-data";
 import { useT } from "@/lib/i18n/use-t";
@@ -68,6 +70,7 @@ export function AtelierHeader() {
               <Link
                 key={item.href}
                 href={item.href}
+                data-tour={`nav-${item.href.slice(1)}`}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "relative inline-flex min-h-10 items-center px-3.5 py-2 text-[14px] font-medium transition-colors rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -117,6 +120,7 @@ export function AtelierHeader() {
           {/* Subtle Optical Scan Pill */}
           <Link
             href="/scan"
+            data-tour="nav-scan"
             className={cn(
               "hidden md:inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               pathname === "/scan"
@@ -127,6 +131,22 @@ export function AtelierHeader() {
             <Aperture className="size-3.5" weight="regular" />
             <span>{t("nav.scan")}</span>
           </Link>
+
+          {/* Beginner Step-by-Step Guide Trigger */}
+          <button
+            type="button"
+            data-tour="header-guide-trigger"
+            onClick={() => openBeginnerGuide(0)}
+            aria-label={
+              locale === "vi"
+                ? "Mở hướng dẫn người mới"
+                : "Open beginner guide"
+            }
+            title={locale === "vi" ? "Hướng dẫn từng bước" : "Step-by-step guide"}
+            className="inline-flex size-9 items-center justify-center rounded-full border border-border/70 bg-card/70 text-muted-foreground transition-colors hover:border-primary/45 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Question className="size-4" weight="light" />
+          </button>
 
           {/* Minimal Theme Toggle */}
           <button

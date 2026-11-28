@@ -18,6 +18,7 @@ import {
 import { FadeInUp, StaggerGrid, StaggerItem } from "@/components/shared/motion-primitives";
 import { SkinIngredientGuidePanel } from "@/components/shared/skin-ingredient-guide-panel";
 import { VerdictBadge } from "@/components/shared/verdict-badge";
+import { openBeginnerGuide } from "@/components/shared/first-visit-guide";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useSafeLyticData } from "@/hooks/use-safelytic-data";
 import { SAMPLE_PERSONAS } from "@/lib/data/personas";
@@ -147,6 +148,7 @@ export default function HomePage() {
                 <>
                   <Link
                     href="/onboarding"
+                    data-tour="home-primary-cta"
                     className={cn(
                       buttonVariants({ size: "lg" }),
                       "rounded-full px-6 shadow-sm",
@@ -159,6 +161,7 @@ export default function HomePage() {
                   </Link>
                   <Link
                     href="/scan"
+                    data-tour="home-scan-cta"
                     className={cn(
                       buttonVariants({ variant: "outline", size: "lg" }),
                       "rounded-full bg-card/70 px-6",
@@ -172,6 +175,7 @@ export default function HomePage() {
                 <>
                   <Link
                     href="/scan"
+                    data-tour="home-scan-cta"
                     className={cn(
                       buttonVariants({ size: "lg" }),
                       "rounded-full px-6 shadow-sm",
@@ -184,6 +188,7 @@ export default function HomePage() {
                   </Link>
                   <Link
                     href="/discover?fit=compatible"
+                    data-tour="home-primary-cta"
                     className={cn(
                       buttonVariants({ variant: "outline", size: "lg" }),
                       "rounded-full bg-card/70 px-6",
@@ -200,6 +205,7 @@ export default function HomePage() {
 
             {/* Quiet Underline Quick Search */}
             <form
+              data-tour="home-search"
               onSubmit={handleQuickSearch}
               className="flex max-w-md items-center gap-2 border-b border-border/80 pb-2 pt-2 transition-colors focus-within:border-primary"
             >
@@ -230,22 +236,37 @@ export default function HomePage() {
               </button>
             </form>
 
-            {/* Discreet Sample Personas for First-Time Visitors */}
+            {/* Discreet Sample Personas & Step-by-Step Guide Trigger for First-Time Visitors */}
             {!hasProfile && !loading && (
-              <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-muted-foreground">
-                <span>
-                  {isEn ? "Or preview with:" : "Hoặc thử nhanh mẫu da:"}
-                </span>
-                {SAMPLE_PERSONAS.map((persona) => (
+              <div className="space-y-2 pt-1 text-xs text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span>
+                    {isEn ? "Or preview with:" : "Hoặc thử nhanh mẫu da:"}
+                  </span>
+                  {SAMPLE_PERSONAS.map((persona) => (
+                    <button
+                      key={persona.id}
+                      type="button"
+                      onClick={() => handleQuickPersona(persona.id)}
+                      className="rounded-full border border-border/80 bg-card/65 px-3 py-1 text-xs font-medium text-foreground/85 transition-colors hover:border-primary/45 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {persona.profile.displayName}
+                    </button>
+                  ))}
+                </div>
+                <div>
                   <button
-                    key={persona.id}
                     type="button"
-                    onClick={() => handleQuickPersona(persona.id)}
-                    className="rounded-full border border-border/80 bg-card/65 px-3 py-1 text-xs font-medium text-foreground/85 transition-colors hover:border-primary/45 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    onClick={() => openBeginnerGuide(0)}
+                    className="inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
                   >
-                    {persona.profile.displayName}
+                    <span>
+                      {isEn
+                        ? "First time here? Open step-by-step interactive guide →"
+                        : "Lần đầu vào web? Xem hướng dẫn từng bước dễ hiểu →"}
+                    </span>
                   </button>
-                ))}
+                </div>
               </div>
             )}
           </div>
@@ -331,7 +352,7 @@ export default function HomePage() {
       <StaggerGrid className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {/* Recent Analyses */}
         <StaggerItem>
-          <section className="flex h-full flex-col justify-between rounded-[26px] border border-border/70 bg-card/75 p-6">
+          <section data-tour="home-recent-scans" className="flex h-full flex-col justify-between rounded-[26px] border border-border/70 bg-card/75 p-6">
             <div>
               <div className="flex items-baseline justify-between gap-2">
                 <h2 className="font-display text-xl font-medium tracking-tight text-foreground">

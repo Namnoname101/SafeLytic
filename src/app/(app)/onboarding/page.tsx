@@ -350,7 +350,7 @@ export default function OnboardingPage() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div data-tour="onboarding-quiz-grid" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {OIL_RESPONSE_OPTIONS.map((opt) => {
                   const selected = oilResponse === opt.value;
                   const swatchSrc =

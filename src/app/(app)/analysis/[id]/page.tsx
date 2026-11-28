@@ -289,7 +289,7 @@ export default function AnalysisDetailPage({
       <FadeInUp>
       <Card radius="hero" className="bg-card/95 backdrop-blur-md">
         <CardHeader className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div data-tour="analysis-verdict" className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="outline">
                 {snapshot.applicationType === "rinse_off"
@@ -686,11 +686,13 @@ export default function AnalysisDetailPage({
         </CardContent>
       </Card>
 
-      <SkinReactionLogger
-        productId={snapshot.productId}
-        productName={snapshot.productName}
-        brand={snapshot.brand}
-      />
+      <div data-tour="analysis-reaction">
+        <SkinReactionLogger
+          productId={snapshot.productId}
+          productName={snapshot.productName}
+          brand={snapshot.brand}
+        />
+      </div>
       </FadeInUp>
     </div>
   );

@@ -242,7 +242,10 @@ function DiscoverContent() {
 
       {/* Clean Search Underline + Category / Fit / Free-From Filter Strips */}
       <div className="space-y-4">
-        <div className="flex items-center gap-2.5 border-b border-border/80 pb-2.5 transition-colors focus-within:border-primary">
+        <div
+          data-tour="discover-search"
+          className="flex items-center gap-2.5 border-b border-border/80 pb-2.5 transition-colors focus-within:border-primary"
+        >
           <MagnifyingGlass
             className="size-4.5 shrink-0 text-muted-foreground"
             weight="light"
@@ -314,7 +317,10 @@ function DiscoverContent() {
         </div>
 
         {/* 1-Tap Free-From Sensitive Skin Filters */}
-        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5 md:flex-wrap">
+        <div
+          data-tour="discover-freefrom"
+          className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5 md:flex-wrap"
+        >
           <span className="shrink-0 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
             {isEn ? "Free from:" : "Lọc nhanh:"}
           </span>
@@ -353,7 +359,7 @@ function DiscoverContent() {
       {visibleEntries.length > 0 ? (
         <div className="space-y-8">
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {visibleEntries.map(({ product, assessment, goalMatch }) => {
+            {visibleEntries.map(({ product, assessment, goalMatch }, index) => {
               const isSaved = savedSet.has(product.id);
               const isCompared = compareIds.includes(product.id);
               const plainSummary = getProductPlainSummary(product, locale);
@@ -365,6 +371,7 @@ function DiscoverContent() {
               return (
                 <article
                   key={product.id}
+                  data-tour={index === 0 ? "discover-first-card" : undefined}
                   className={cn(
                     "group relative flex flex-col overflow-hidden rounded-[24px] border bg-card transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-16px_rgba(24,44,35,0.14)]",
                     isCompared

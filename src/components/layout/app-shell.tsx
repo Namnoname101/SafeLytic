@@ -5,6 +5,10 @@ import Link from "next/link";
 import { AtelierHeader } from "@/components/layout/atelier-header";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { BotanicalMonogram } from "@/components/shared/atelier-art";
+import {
+  FirstVisitGuide,
+  openBeginnerGuide,
+} from "@/components/shared/first-visit-guide";
 import { useT } from "@/lib/i18n/use-t";
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -44,6 +48,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+            <button
+              type="button"
+              onClick={() => openBeginnerGuide(0)}
+              className="text-left transition-colors hover:text-foreground"
+            >
+              {locale === "vi" ? "Hướng dẫn người mới" : "Beginner Guide"}
+            </button>
             <Link
               href="/onboarding"
               className="transition-colors hover:text-foreground"
@@ -71,6 +82,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </footer>
+
+      <FirstVisitGuide />
 
       <MobileBottomNav />
     </div>

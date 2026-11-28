@@ -173,7 +173,7 @@ export default function RoutinePage() {
             <CardDescription>{t("routine.subtitle")}</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-2 gap-3">
+            <div data-tour="routine-periods" className="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setActivePeriod("morning")}
@@ -245,7 +245,7 @@ export default function RoutinePage() {
       )}
 
       {/* Module 7: Real-Time Routine Conflict Checker Panel */}
-      <Card radius="default" soft>
+      <Card data-tour="routine-conflicts" radius="default" soft>
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle className="flex items-center gap-2 text-lg">

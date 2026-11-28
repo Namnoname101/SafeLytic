@@ -685,12 +685,14 @@ export default function ScanPage() {
             <CardDescription>{t("scanner.photoInstructions")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <ScannerViewfinder
-              inputId="photo-upload-input"
-              title={t("scanner.photoCaptureCta")}
-              subtitle={t("scanner.exifStrippedNote")}
-              onFileChange={handlePhotoFileChange}
-            />
+            <div data-tour="scan-viewfinder">
+              <ScannerViewfinder
+                inputId="photo-upload-input"
+                title={t("scanner.photoCaptureCta")}
+                subtitle={t("scanner.exifStrippedNote")}
+                onFileChange={handlePhotoFileChange}
+              />
+            </div>
 
             {/* Visual Capture Guides for Higher First-Try Accuracy */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

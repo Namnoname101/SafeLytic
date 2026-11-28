@@ -644,6 +644,14 @@ export const SafeLyticRepository = {
 
   async hardDeleteAllUserData(): Promise<void> {
     await idbClearAllStores();
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage.removeItem("safelytic_beginner_guide_v1");
+        window.dispatchEvent(new Event("safelytic:guide-sync"));
+      } catch {
+        // Ignore storage errors
+      }
+    }
     notifyListeners();
   },
 };

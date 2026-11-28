@@ -44,6 +44,7 @@ export function MobileBottomNav() {
               <Link
                 key={href}
                 href={href}
+                data-tour="mobile-nav-scan"
                 aria-current={active ? "page" : undefined}
                 className="flex flex-col items-center justify-center rounded-full py-0.5 text-[10px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
@@ -68,6 +69,9 @@ export function MobileBottomNav() {
             <Link
               key={href}
               href={href}
+              data-tour={
+                href === "/" ? "mobile-nav-home" : `mobile-nav-${href.slice(1)}`
+              }
               aria-current={active ? "page" : undefined}
               className={cn(
                 "relative flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[10px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
