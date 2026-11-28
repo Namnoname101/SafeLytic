@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { AlertTriangle, Home, RotateCcw } from "lucide-react";
+import { House as Home, ArrowsCounterClockwise as RotateCcw, Warning as AlertTriangle } from "@phosphor-icons/react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { useT } from "@/lib/i18n/use-t";

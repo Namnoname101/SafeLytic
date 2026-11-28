@@ -1,24 +1,26 @@
 "use client";
 
 import { use, useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  AlertTriangle,
-  Bookmark,
-  BookmarkCheck,
-  CheckCircle2,
-  ExternalLink,
+  WarningCircle as AlertTriangle,
+  BookmarkSimple as Bookmark,
+  BookmarkSimple as BookmarkCheck,
+  CheckCircle as CheckCircle2,
+  ArrowUpRight as ExternalLink,
   Flag,
-  Layers,
-  RefreshCw,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+  Stack as Layers,
+  ArrowsClockwise as RefreshCw,
+  Scales,
+  CheckCircle as ShieldCheck,
+  Leaf as Sparkles,
+} from "@phosphor-icons/react";
 import { CoverageRadialGauge } from "@/components/shared/coverage-radial-gauge";
 import { InciSpectrumBar } from "@/components/shared/inci-spectrum-bar";
 import { FadeInUp } from "@/components/shared/motion-primitives";
+import { ProductMiniThumb } from "@/components/shared/product-mini-thumb";
+import { SkinReactionLogger } from "@/components/shared/skin-reaction-logger";
 import { VerdictBadge } from "@/components/shared/verdict-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -305,19 +307,14 @@ export default function AnalysisDetailPage({
           </div>
 
           <div className="flex items-start gap-4">
-            {catalogProduct?.imageUrl && (
-              <div className="hidden sm:flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border bg-white p-1.5 shadow-xs">
-                <Image
-                  src={catalogProduct.imageUrl}
-                  alt={snapshot.productName}
-                  width={80}
-                  height={80}
-                  className="h-full w-full object-contain"
-                />
-              </div>
-            )}
+            <ProductMiniThumb
+              product={catalogProduct}
+              alt={snapshot.productName}
+              size="lg"
+              className="hidden sm:flex"
+            />
             <div className="min-w-0 space-y-1.5">
-              <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
+              <h1 className="font-display text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
                 {snapshot.productName}
               </h1>
               <p className="text-sm text-muted-foreground">
@@ -400,6 +397,16 @@ export default function AnalysisDetailPage({
               <RefreshCw className="size-4" aria-hidden="true" />
               <span>{t("analysis.actions.reanalyze")}</span>
             </Button>
+
+            {snapshot.productId && (
+              <Link
+                href={`/compare?a=${encodeURIComponent(snapshot.productId)}`}
+                className={cn(buttonVariants({ variant: "outline" }))}
+              >
+                <Scales className="size-4" weight="regular" aria-hidden="true" />
+                <span>{locale === "en" ? "Compare" : "So sánh lọ khác"}</span>
+              </Link>
+            )}
 
             <Button
               type="button"
@@ -678,6 +685,12 @@ export default function AnalysisDetailPage({
           </div>
         </CardContent>
       </Card>
+
+      <SkinReactionLogger
+        productId={snapshot.productId}
+        productName={snapshot.productName}
+        brand={snapshot.brand}
+      />
       </FadeInUp>
     </div>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
-import { AlertCircle } from "lucide-react";
+import { WarningCircle } from "@phosphor-icons/react";
 import { useT } from "@/lib/i18n/use-t";
 import { cn } from "@/lib/utils";
 
@@ -51,7 +51,7 @@ export function ErrorSummary({
       )}
     >
       <div className="flex items-start gap-2.5">
-        <AlertCircle className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+        <WarningCircle className="mt-0.5 size-5 shrink-0" weight="regular" aria-hidden="true" />
         <div className="min-w-0 flex-1 space-y-2">
           <h2 id={headingId} className="font-display text-sm font-semibold">
             {resolvedTitle}

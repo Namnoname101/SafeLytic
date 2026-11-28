@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FileQuestion, Home } from "lucide-react";
+import { Question as FileQuestion, House as Home } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";

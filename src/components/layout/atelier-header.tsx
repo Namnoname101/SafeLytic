@@ -1,0 +1,162 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  Aperture,
+  Flask,
+  Moon,
+  Sun,
+} from "@phosphor-icons/react";
+import { motion } from "motion/react";
+import { BotanicalMonogram } from "@/components/shared/atelier-art";
+import { useTheme } from "@/components/shared/theme-provider";
+import { useSafeLyticData } from "@/hooks/use-safelytic-data";
+import { useT } from "@/lib/i18n/use-t";
+import { formatSkinTypeLabel } from "@/lib/rules/skin-advisor";
+import { cn } from "@/lib/utils";
+
+const EASE_EDITORIAL: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
+export function AtelierHeader() {
+  const pathname = usePathname();
+  const { locale, setLocale, t } = useT();
+  const { theme, toggleTheme } = useTheme();
+  const { profile } = useSafeLyticData();
+  const isDark = theme === "dark";
+
+  const navItems = [
+    { href: "/discover", label: t("nav.discover") },
+    { href: "/ingredients", label: t("nav.ingredients") },
+    { href: "/routine", label: t("nav.routine") },
+    { href: "/profile", label: t("nav.profile") },
+  ];
+
+  const skinBadgeText = profile
+    ? formatSkinTypeLabel(profile.skinType, locale)
+    : locale === "vi"
+      ? "Khảo sát da"
+      : "Skin Quiz";
+
+  return (
+    <header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-8">
+        {/* Left: Botanical Wordmark */}
+        <Link
+          href="/"
+          className="group inline-flex min-h-11 items-center gap-2.5 rounded-full pr-2 text-foreground transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <span className="flex size-8 items-center justify-center rounded-full border border-border/80 bg-card text-primary transition-transform duration-300 group-hover:scale-105">
+            <BotanicalMonogram className="size-4.5" />
+          </span>
+          <span className="font-display text-lg font-medium tracking-tight text-foreground">
+            {t("common.appName")}
+          </span>
+        </Link>
+
+        {/* Center: Airy Editorial Navigation (Desktop) */}
+        <nav
+          aria-label={t("nav.mainNavLabel")}
+          className="hidden items-center gap-1 md:flex"
+        >
+          {navItems.map((item) => {
+            const active =
+              pathname === item.href ||
+              pathname.startsWith(`${item.href}/`);
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "relative inline-flex min-h-10 items-center px-3.5 py-2 text-[14px] font-medium transition-colors rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  active
+                    ? "text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <span>{item.label}</span>
+                {active && (
+                  <motion.span
+                    layoutId="atelier-nav-indicator"
+                    transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
+                    className="absolute inset-x-3.5 -bottom-[13px] h-[2px] rounded-full bg-primary"
+                  />
+                )}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Right: Minimal Action Cluster */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Mobile shortcut to Ingredients */}
+          <Link
+            href="/ingredients"
+            aria-label={t("nav.ingredients")}
+            className="inline-flex size-10 items-center justify-center rounded-full border border-border/70 bg-card/80 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+          >
+            <Flask className="size-4" weight="light" />
+          </Link>
+
+          {/* Compact Skin Profile Pill (Desktop) */}
+          <Link
+            href={profile ? "/profile" : "/onboarding"}
+            className="hidden lg:inline-flex min-h-9 items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span
+              className={cn(
+                "size-1.5 rounded-full",
+                profile ? "bg-primary" : "bg-amber-500/80",
+              )}
+            />
+            <span>{skinBadgeText}</span>
+          </Link>
+
+          {/* Subtle Optical Scan Pill */}
+          <Link
+            href="/scan"
+            className={cn(
+              "hidden md:inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              pathname === "/scan"
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "border border-primary/25 bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground",
+            )}
+          >
+            <Aperture className="size-3.5" weight="regular" />
+            <span>{t("nav.scan")}</span>
+          </Link>
+
+          {/* Minimal Theme Toggle */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={
+              isDark ? t("nav.themeToggleLight") : t("nav.themeToggleDark")
+            }
+            className="inline-flex size-9 items-center justify-center rounded-full border border-border/70 bg-card/70 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {isDark ? (
+              <Sun className="size-4" weight="light" />
+            ) : (
+              <Moon className="size-4" weight="light" />
+            )}
+          </button>
+
+          {/* Locale Toggle */}
+          <button
+            type="button"
+            onClick={() => setLocale(locale === "vi" ? "en" : "vi")}
+            aria-label={
+              locale === "vi" ? t("nav.switchToEn") : t("nav.switchToVi")
+            }
+            className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-full border border-border/70 bg-card/70 px-2.5 text-[11px] font-semibold tracking-wider text-foreground/80 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {locale.toUpperCase()}
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}

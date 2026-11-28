@@ -1,20 +1,20 @@
 "use client";
 
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import {
-  AlertTriangle,
-  HelpCircle,
-  ShieldAlert,
-  ShieldCheck,
-} from "lucide-react";
-import { useT, type VerdictKey } from "@/lib/i18n/use-t";
+  CheckCircle,
+  Prohibit,
+  Question,
+  WarningCircle,
+} from "@phosphor-icons/react";
+import { useT } from "@/lib/i18n/use-t";
 import { cn } from "@/lib/utils";
-
-export type Verdict = VerdictKey;
+import type { Verdict } from "@/types/domain";
 
 const VERDICT_CONFIG: Record<
   Verdict,
   {
-    Icon: typeof ShieldCheck;
+    Icon: PhosphorIcon;
     classes: string;
     translationKey:
       | "analysis.verdicts.compatible"
@@ -24,25 +24,25 @@ const VERDICT_CONFIG: Record<
   }
 > = {
   compatible: {
-    Icon: ShieldCheck,
+    Icon: CheckCircle,
     classes:
       "bg-verdict-compatible-bg text-verdict-compatible-fg border-verdict-compatible-border",
     translationKey: "analysis.verdicts.compatible",
   },
   caution: {
-    Icon: AlertTriangle,
+    Icon: WarningCircle,
     classes:
       "bg-verdict-caution-bg text-verdict-caution-fg border-verdict-caution-border",
     translationKey: "analysis.verdicts.caution",
   },
   avoid: {
-    Icon: ShieldAlert,
+    Icon: Prohibit,
     classes:
       "bg-verdict-avoid-bg text-verdict-avoid-fg border-verdict-avoid-border",
     translationKey: "analysis.verdicts.avoid",
   },
   unknown: {
-    Icon: HelpCircle,
+    Icon: Question,
     classes:
       "bg-verdict-unknown-bg text-verdict-unknown-fg border-verdict-unknown-border",
     translationKey: "analysis.verdicts.unknown",
@@ -50,16 +50,16 @@ const VERDICT_CONFIG: Record<
 };
 
 const SIZE_CLASSES = {
-  sm: "px-2.5 py-1 text-xs gap-1.5",
-  md: "px-3.5 py-1.5 text-xs sm:text-sm gap-2",
-  lg: "px-4 py-2 text-sm sm:text-base gap-2",
-} as const;
+  sm: "px-2.5 py-0.5 text-[11px] gap-1",
+  md: "px-3 py-1 text-xs gap-1.5",
+  lg: "px-4 py-1.5 text-sm gap-2",
+};
 
-const ICON_SIZES = {
-  sm: "size-3.5",
-  md: "size-4",
-  lg: "size-5",
-} as const;
+const ICON_SIZE_CLASSES = {
+  sm: "size-3.5 shrink-0",
+  md: "size-4 shrink-0",
+  lg: "size-4.5 shrink-0",
+};
 
 export interface VerdictBadgeProps {
   verdict: Verdict;
@@ -83,13 +83,17 @@ export function VerdictBadge({
       data-slot="verdict-badge"
       data-verdict={verdict}
       className={cn(
-        "inline-flex items-center rounded-full border font-display font-semibold whitespace-nowrap max-w-full",
+        "inline-flex items-center rounded-full border font-sans font-medium tracking-tight whitespace-nowrap max-w-full",
         classes,
         SIZE_CLASSES[size],
         className,
       )}
     >
-      <Icon className={cn("shrink-0", ICON_SIZES[size])} aria-hidden="true" />
+      <Icon
+        className={ICON_SIZE_CLASSES[size]}
+        weight="regular"
+        aria-hidden="true"
+      />
       <span>{label}</span>
     </span>
   );

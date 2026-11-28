@@ -5,17 +5,16 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   Barcode,
-  Camera,
-  CheckCircle2,
-  ClipboardPaste,
-  FileCheck2,
+  Aperture as Camera,
+  CheckCircle as CheckCircle2,
+  ClipboardText as ClipboardPaste,
+  FileText as FileCheck2,
   Globe,
-  Loader2,
-  Search,
-  Send,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+  SpinnerGap as Loader2,
+  MagnifyingGlass as Search,
+  PaperPlaneTilt as Send,
+  Leaf as Sparkles,
+} from "@phosphor-icons/react";
 import { InciSpectrumBar } from "@/components/shared/inci-spectrum-bar";
 import { FadeInUp } from "@/components/shared/motion-primitives";
 import { ProductSpecimenIcon } from "@/components/shared/product-specimen-icon";
@@ -590,19 +589,12 @@ export default function ScanPage() {
   return (
     <div className="space-y-6">
       <FadeInUp>
-        <Card radius="hero" className="bg-card/90 backdrop-blur-md">
-          <CardHeader className="space-y-2 pb-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="secondary">
-                <Camera className="size-3.5" aria-hidden="true" />
-                <span>Nhận diện mã vạch &amp; bảng thành phần</span>
-              </Badge>
-              <Badge variant="outline">
-                <ShieldCheck className="size-3.5" aria-hidden="true" />
-                <span>Chụp ảnh hoặc tải từ thư viện</span>
-              </Badge>
-            </div>
-            <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
+        <Card radius="hero" className="border-border/65 bg-card/80 backdrop-blur-sm">
+          <CardHeader className="space-y-1.5 pb-4">
+            <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+              Optical Studio · Barcode &amp; INCI
+            </p>
+            <h1 className="font-display text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
               {t("scanner.title")}
             </h1>
             <CardDescription>{t("scanner.subtitle")}</CardDescription>
@@ -700,6 +692,49 @@ export default function ScanPage() {
               onFileChange={handlePhotoFileChange}
             />
 
+            {/* Visual Capture Guides for Higher First-Try Accuracy */}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="flex items-center gap-3 rounded-2xl border border-border/70 bg-card/80 p-3">
+                <div className="relative size-14 shrink-0 overflow-hidden rounded-xl border border-border/60">
+                  <Image
+                    src="/images/atelier/scan-guide-barcode.jpg"
+                    alt="Minh họa chụp mã vạch rõ nét"
+                    width={96}
+                    height={96}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="min-w-0 space-y-0.5">
+                  <p className="text-xs font-semibold text-foreground">
+                    1. Chụp mã vạch EAN/UPC
+                  </p>
+                  <p className="text-[11px] leading-snug text-muted-foreground">
+                    Giữ vạch đen thẳng ngang, đủ sáng và tránh bóng lóa màng co.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 rounded-2xl border border-border/70 bg-card/80 p-3">
+                <div className="relative size-14 shrink-0 overflow-hidden rounded-xl border border-border/60">
+                  <Image
+                    src="/images/atelier/scan-guide-inci.jpg"
+                    alt="Minh họa chụp bảng thành phần INCI"
+                    width={96}
+                    height={96}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="min-w-0 space-y-0.5">
+                  <p className="text-xs font-semibold text-foreground">
+                    2. Chụp cận bảng INCI mặt sau
+                  </p>
+                  <p className="text-[11px] leading-snug text-muted-foreground">
+                    Lấy nét sát dòng Ingredients/Thành phần để OCR đọc chuẩn tên chất.
+                  </p>
+                </div>
+              </div>
+            </div>
+
             {photoStatus && (
               <p
                 role="status"
@@ -730,10 +765,9 @@ export default function ScanPage() {
                         rawInciText: preset.inci,
                       })
                     }
-                    className="flex min-h-11 items-center justify-between gap-2 rounded-2xl border border-border bg-card px-4 py-2.5 text-left text-xs font-semibold text-foreground transition-colors hover:border-primary cursor-pointer"
+                    className="flex min-h-10 items-center justify-between gap-2 rounded-full border border-border/80 bg-card/85 px-4 py-2 text-left text-xs font-medium text-foreground transition-colors hover:border-primary cursor-pointer"
                   >
                     <span>{preset.label}</span>
-                    <Sparkles className="size-4 text-primary shrink-0" aria-hidden="true" />
                   </button>
                 ))}
               </div>

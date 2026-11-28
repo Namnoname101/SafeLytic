@@ -4,13 +4,13 @@ import { use } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
-  Bookmark,
-  BookmarkCheck,
-  CheckCircle2,
-  FlaskConical,
-  ShieldAlert,
-  ShieldCheck,
-} from "lucide-react";
+  BookmarkSimple as Bookmark,
+  BookmarkSimple as BookmarkCheck,
+  CheckCircle as CheckCircle2,
+  Flask as FlaskConical,
+  Prohibit as ShieldAlert,
+  CheckCircle as ShieldCheck,
+} from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {

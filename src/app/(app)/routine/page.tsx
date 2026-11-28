@@ -3,22 +3,24 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  AlertTriangle,
-  CheckCircle2,
+  WarningCircle as AlertTriangle,
+  CheckCircle as CheckCircle2,
   Compass,
   Moon,
   Plus,
-  Search,
-  ShieldAlert,
-  ShieldCheck,
-  Sparkles,
+  MagnifyingGlass as Search,
+  Prohibit as ShieldAlert,
+  CheckCircle as ShieldCheck,
+  Leaf as Sparkles,
   Sun,
-  Trash2,
-} from "lucide-react";
+  Trash as Trash2,
+} from "@phosphor-icons/react";
 import {
   AnimatedStepPanel,
   FadeInUp,
 } from "@/components/shared/motion-primitives";
+import { ProductMiniThumb } from "@/components/shared/product-mini-thumb";
+import { REACTION_META } from "@/components/shared/skin-reaction-logger";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -54,8 +56,8 @@ const STEP_CATEGORIES: ProductCategory[] = [
 ];
 
 export default function RoutinePage() {
-  const { t } = useT();
-  const { routine, profile } = useSafeLyticData();
+  const { t, locale } = useT();
+  const { routine, profile, reactionLogs } = useSafeLyticData();
 
   const [activePeriod, setActivePeriod] = useState<RoutinePeriod>("morning");
   const [addMode, setAddMode] = useState<"catalog" | "custom">("catalog");
@@ -160,15 +162,12 @@ export default function RoutinePage() {
     <div className="space-y-6">
       {/* Header & Period Switcher */}
       <FadeInUp>
-        <Card radius="hero">
-          <CardHeader className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="secondary">
-                <Sparkles className="size-3.5" aria-hidden="true" />
-                <span>Chu trình Sáng / Tối &amp; Kiểm tra trùng hoạt chất</span>
-              </Badge>
-            </div>
-            <h1 className="font-display text-2xl font-bold text-foreground">
+        <Card radius="hero" className="border-border/65 bg-card/80 backdrop-blur-sm">
+          <CardHeader className="space-y-1.5">
+            <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+              Atelier Routine · AM / PM
+            </p>
+            <h1 className="font-display text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
               {t("routine.title")}
             </h1>
             <CardDescription>{t("routine.subtitle")}</CardDescription>
@@ -341,30 +340,52 @@ export default function RoutinePage() {
               const label = prod
                 ? `${prod.brand} — ${prod.name}`
                 : step.customProductName || "Sản phẩm tự nhập";
+              const matchedReaction = reactionLogs.find(
+                (entry) =>
+                  (step.productId && entry.productId === step.productId) ||
+                  entry.productName.toLowerCase() === label.toLowerCase(),
+              );
 
               return (
                 <div
                   key={step.id}
                   className="flex flex-col justify-between gap-3 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:items-center"
                 >
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="secondary">
-                        Bước #{step.stepOrder} •{" "}
-                        {t(`routine.categories.${step.category}`)}
-                      </Badge>
-                      <Badge variant="outline">
-                        {t(`routine.frequencies.${step.frequency}`)}
-                      </Badge>
-                      <Badge variant="outline">
-                        {step.applicationType === "rinse_off"
-                          ? t("common.rinseOff")
-                          : t("common.leaveOn")}
-                      </Badge>
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    <ProductMiniThumb
+                      product={prod}
+                      category={step.category}
+                      alt={label}
+                      size="md"
+                    />
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge variant="secondary">
+                          Bước #{step.stepOrder} •{" "}
+                          {t(`routine.categories.${step.category}`)}
+                        </Badge>
+                        <Badge variant="outline">
+                          {t(`routine.frequencies.${step.frequency}`)}
+                        </Badge>
+                        <Badge variant="outline">
+                          {step.applicationType === "rinse_off"
+                            ? t("common.rinseOff")
+                            : t("common.leaveOn")}
+                        </Badge>
+                        {matchedReaction && (
+                          <span
+                            className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${REACTION_META[matchedReaction.status].badgeClass}`}
+                          >
+                            {locale === "en"
+                              ? REACTION_META[matchedReaction.status].labelEn
+                              : REACTION_META[matchedReaction.status].labelVi}
+                          </span>
+                        )}
+                      </div>
+                      <p className="font-display text-sm font-bold text-foreground truncate">
+                        {label}
+                      </p>
                     </div>
-                    <p className="font-display text-sm font-bold text-foreground">
-                      {label}
-                    </p>
                   </div>
 
                   <div className="flex items-center gap-2">

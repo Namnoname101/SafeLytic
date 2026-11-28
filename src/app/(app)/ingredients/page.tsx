@@ -4,15 +4,13 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
-  Bookmark,
-  BookmarkCheck,
-  Database,
-  ExternalLink,
-  FlaskConical,
-  Search,
-  ShieldAlert,
-  ShieldCheck,
-} from "lucide-react";
+  BookmarkSimple as Bookmark,
+  BookmarkSimple as BookmarkCheck,
+  ArrowUpRight as ExternalLink,
+  MagnifyingGlass as Search,
+  Prohibit as ShieldAlert,
+  CheckCircle as ShieldCheck,
+} from "@phosphor-icons/react";
 import { FadeInUp } from "@/components/shared/motion-primitives";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -225,33 +223,26 @@ function IngredientsListContent() {
   return (
     <div className="space-y-6">
       <FadeInUp>
-        <Card radius="hero" className="bg-card/90 backdrop-blur-md">
+        <Card radius="hero" className="border-border/65 bg-card/80 backdrop-blur-sm">
           <CardHeader className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="secondary">
-                  <FlaskConical className="size-3.5" aria-hidden="true" />
-                  <span>{INGREDIENTS_KB.length} thành phần chuyên sâu</span>
-                </Badge>
-                <Badge variant="outline">
-                  <Database className="size-3.5" aria-hidden="true" />
-                  <span>
-                    {cosingTotalCount.toLocaleString("en-US")} dữ liệu EU CosIng
-                  </span>
-                </Badge>
-              </div>
+              <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+                INCI Monograph Library · {INGREDIENTS_KB.length} chuyên sâu ·{" "}
+                {cosingTotalCount.toLocaleString("en-US")} EU CosIng
+              </p>
               {!profile && (
                 <Link
                   href="/onboarding"
                   className={cn(
                     buttonVariants({ variant: "outline", size: "sm" }),
+                    "rounded-full",
                   )}
                 >
                   <span>Khảo sát da để xem chất hợp</span>
                 </Link>
               )}
             </div>
-            <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
+            <h1 className="font-display text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
               {t("ingredients.title")}
             </h1>
             <CardDescription>{t("ingredients.subtitle")}</CardDescription>

@@ -513,9 +513,11 @@ function renderSilhouette(product: Product, theme: BrandVisualTheme) {
 export function ProductStudioThumbnail({
   product,
   badgeSlot,
+  topLeftSlot,
 }: {
   product: Product;
   badgeSlot?: React.ReactNode;
+  topLeftSlot?: React.ReactNode;
 }) {
   const theme = PRODUCT_VISUAL_THEMES[product.id] ?? DEFAULT_THEME;
   const [imgFailed, setImgFailed] = useState(false);
@@ -523,14 +525,21 @@ export function ProductStudioThumbnail({
   const showRealPhoto = Boolean(resolvedImageUrl) && !imgFailed;
 
   return (
-    <div
-      className={`relative flex h-44 w-full items-center justify-center overflow-hidden border-b border-border/60 px-6 py-3 ${
-        showRealPhoto ? "bg-white" : "bg-muted/35"
-      }`}
-    >
-      {badgeSlot ? (
-        <div className="absolute right-3 top-3 z-10">{badgeSlot}</div>
-      ) : null}
+    <div className="relative w-full p-2.5 pb-0">
+      <div
+        className={`relative flex h-44 w-full items-center justify-center overflow-hidden rounded-[18px] border border-border/35 px-6 py-3 ${
+          showRealPhoto
+            ? "bg-white"
+            : "bg-gradient-to-b from-card-soft/80 to-muted/40"
+        }`}
+      >
+        {topLeftSlot ? (
+          <div className="absolute left-2.5 top-2.5 z-10">{topLeftSlot}</div>
+        ) : null}
+
+        {badgeSlot ? (
+          <div className="absolute right-2.5 top-2.5 z-10">{badgeSlot}</div>
+        ) : null}
 
       {/* Isolated studio packshot directly on seamless white stage */}
       {showRealPhoto ? (
@@ -560,6 +569,7 @@ export function ProductStudioThumbnail({
           {renderSilhouette(product, theme)}
         </svg>
       )}
+      </div>
     </div>
   );
 }

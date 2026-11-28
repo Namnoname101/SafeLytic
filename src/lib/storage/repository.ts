@@ -22,7 +22,9 @@ import {
   type ExportedUserDataBundle,
   type FeedbackReport,
   type Product,
+  type ProductReactionLog,
   type ProductSubmission,
+  type ReactionStatus,
   type RoutineState,
   type RoutineStep,
   type SavedProductEntry,
@@ -555,6 +557,49 @@ export const SafeLyticRepository = {
     return added;
   },
 
+  async getReactionLogs(): Promise<ProductReactionLog[]> {
+    const list = (await idbGetKv("reaction_logs")) ?? [];
+    return [...list].sort(
+      (a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt),
+    );
+  },
+
+  async saveReactionLog(input: {
+    productId?: string;
+    productName: string;
+    brand?: string;
+    status: ReactionStatus;
+    dayCount: number;
+    note?: string;
+  }): Promise<ProductReactionLog> {
+    const now = new Date().toISOString();
+    const record: ProductReactionLog = {
+      id: generateUuidV7(),
+      productId: input.productId,
+      productName: input.productName.trim(),
+      brand: input.brand?.trim() || undefined,
+      status: input.status,
+      dayCount: Math.max(1, Math.min(365, Math.round(input.dayCount))),
+      note: (input.note ?? "").trim(),
+      createdAt: now,
+      updatedAt: now,
+      syncStatus: "pending_push",
+    };
+    const existing = (await idbGetKv("reaction_logs")) ?? [];
+    await idbSetKv("reaction_logs", [record, ...existing]);
+    notifyListeners();
+    return record;
+  },
+
+  async deleteReactionLog(id: string): Promise<void> {
+    const existing = (await idbGetKv("reaction_logs")) ?? [];
+    await idbSetKv(
+      "reaction_logs",
+      existing.filter((item) => item.id !== id),
+    );
+    notifyListeners();
+  },
+
   async exportAllUserData(): Promise<ExportedUserDataBundle> {
     const [
       skinProfile,
@@ -566,6 +611,7 @@ export const SafeLyticRepository = {
       unknownStats,
       productSubmissions,
       communityProducts,
+      reactionLogs,
     ] = await Promise.all([
       this.getSkinProfile(),
       this.getConsents(),
@@ -576,6 +622,7 @@ export const SafeLyticRepository = {
       this.getUnknownIngredientStats(),
       this.getProductSubmissions(),
       this.getCommunityProducts(),
+      this.getReactionLogs(),
     ]);
 
     return {
@@ -591,6 +638,7 @@ export const SafeLyticRepository = {
       unknownStats,
       productSubmissions,
       communityProducts,
+      reactionLogs,
     };
   },
 

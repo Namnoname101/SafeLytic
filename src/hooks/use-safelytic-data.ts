@@ -9,6 +9,7 @@ import type {
   AnalysisSnapshot,
   FeedbackReport,
   Product,
+  ProductReactionLog,
   ProductSubmission,
   RoutineState,
   SavedProductEntry,
@@ -27,20 +28,23 @@ export function useSafeLyticData() {
     ProductSubmission[]
   >([]);
   const [communityProducts, setCommunityProducts] = useState<Product[]>([]);
+  const [reactionLogs, setReactionLogs] = useState<ProductReactionLog[]>([]);
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
     try {
-      const [prof, an, saved, rt, fb, unk, subs, comm] = await Promise.all([
-        SafeLyticRepository.getSkinProfile(),
-        SafeLyticRepository.getAnalyses(),
-        SafeLyticRepository.getSavedProducts(),
-        SafeLyticRepository.getRoutine(),
-        SafeLyticRepository.getFeedbackReports(),
-        SafeLyticRepository.getUnknownIngredientStats(),
-        SafeLyticRepository.getProductSubmissions(),
-        SafeLyticRepository.getCommunityProducts(),
-      ]);
+      const [prof, an, saved, rt, fb, unk, subs, comm, reacts] =
+        await Promise.all([
+          SafeLyticRepository.getSkinProfile(),
+          SafeLyticRepository.getAnalyses(),
+          SafeLyticRepository.getSavedProducts(),
+          SafeLyticRepository.getRoutine(),
+          SafeLyticRepository.getFeedbackReports(),
+          SafeLyticRepository.getUnknownIngredientStats(),
+          SafeLyticRepository.getProductSubmissions(),
+          SafeLyticRepository.getCommunityProducts(),
+          SafeLyticRepository.getReactionLogs(),
+        ]);
       setProfile(prof);
       setAnalyses(an);
       setSavedProducts(saved);
@@ -49,6 +53,7 @@ export function useSafeLyticData() {
       setUnknownStats(unk);
       setProductSubmissions(subs);
       setCommunityProducts(comm);
+      setReactionLogs(reacts);
     } finally {
       setLoading(false);
     }
@@ -71,6 +76,7 @@ export function useSafeLyticData() {
     unknownStats,
     productSubmissions,
     communityProducts,
+    reactionLogs,
     loading,
     refresh,
   };

@@ -3,88 +3,95 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  CalendarCheck2,
+  Aperture,
+  CalendarBlank,
   Compass,
-  Home,
-  ScanLine,
+  House,
   User,
-} from "lucide-react";
+} from "@phosphor-icons/react";
+import { motion } from "motion/react";
 import { useT } from "@/lib/i18n/use-t";
 import { cn } from "@/lib/utils";
 
-function isRouteActive(pathname: string, href: string): boolean {
-  if (href === "/") return pathname === "/";
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
+const EASE_EDITORIAL: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export function MobileBottomNav() {
   const pathname = usePathname();
   const { t } = useT();
 
   const items = [
-    { href: "/", label: t("nav.home"), Icon: Home, primary: false },
+    { href: "/", label: t("nav.home"), Icon: House, primary: false },
     { href: "/discover", label: t("nav.discover"), Icon: Compass, primary: false },
-    { href: "/scan", label: t("nav.scan"), Icon: ScanLine, primary: true },
-    { href: "/routine", label: t("nav.routine"), Icon: CalendarCheck2, primary: false },
+    { href: "/scan", label: t("nav.scan"), Icon: Aperture, primary: true },
+    { href: "/routine", label: t("nav.routine"), Icon: CalendarBlank, primary: false },
     { href: "/profile", label: t("nav.profile"), Icon: User, primary: false },
-  ] as const;
+  ];
 
   return (
     <nav
-      data-slot="mobile-bottom-nav"
       aria-label={t("nav.mobileNavLabel")}
-      className="md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/90 backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
+      className="fixed bottom-3 left-1/2 z-40 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 md:hidden"
     >
-      <ul className="grid grid-cols-5 items-end gap-0.5 px-1 pt-1.5 pb-1.5">
+      <div className="grid grid-cols-5 items-center rounded-full border border-border/80 bg-card/88 px-2 py-1.5 shadow-[0_12px_36px_-10px_rgba(20,40,30,0.18)] backdrop-blur-xl">
         {items.map(({ href, label, Icon, primary }) => {
-          const active = isRouteActive(pathname, href);
-          // M1: disable prefetch until M4 routes are created
-          const prefetch = href === "/" ? undefined : false;
+          const active =
+            href === "/"
+              ? pathname === "/"
+              : pathname === href || pathname.startsWith(`${href}/`);
 
           if (primary) {
             return (
-              <li key={href} className="flex justify-center">
-                <Link
-                  href={href}
-                  prefetch={prefetch}
-                  aria-current={active ? "page" : undefined}
-                  className="group -mt-5 flex min-h-12 min-w-12 flex-col items-center justify-center gap-1 rounded-2xl px-1 text-xs font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className="flex flex-col items-center justify-center rounded-full py-0.5 text-[10px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span
+                  className={cn(
+                    "flex size-10 items-center justify-center rounded-full shadow-sm transition-transform active:scale-95",
+                    active
+                      ? "bg-primary text-primary-foreground ring-4 ring-primary/15"
+                      : "bg-primary text-primary-foreground",
+                  )}
                 >
-                  <span
-                    className={cn(
-                      "flex min-h-14 min-w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-background transition-transform duration-150 group-active:scale-95",
-                      active && "ring-secondary",
-                    )}
-                  >
-                    <Icon className="size-6" aria-hidden="true" />
-                  </span>
-                  <span className="whitespace-nowrap">{label}</span>
-                </Link>
-              </li>
+                  <Icon className="size-4.5" weight="regular" />
+                </span>
+                <span className="mt-0.5 text-[10px] font-semibold text-primary">
+                  {label}
+                </span>
+              </Link>
             );
           }
 
           return (
-            <li key={href} className="flex justify-center">
-              <Link
-                href={href}
-                prefetch={prefetch}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex min-h-12 min-w-12 w-full flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1 text-xs font-medium transition-colors",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                  active
-                    ? "bg-secondary/70 text-foreground font-semibold"
-                    : "text-muted-foreground hover:bg-accent hover:text-foreground",
-                )}
-              >
-                <Icon className="size-5 shrink-0" aria-hidden="true" />
-                <span className="truncate max-w-full">{label}</span>
-              </Link>
-            </li>
+            <Link
+              key={href}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "relative flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[10px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                active
+                  ? "text-primary"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {active && (
+                <motion.span
+                  layoutId="atelier-mobile-pill"
+                  transition={{ duration: 0.3, ease: EASE_EDITORIAL }}
+                  className="absolute inset-x-1.5 inset-y-1 -z-10 rounded-full bg-primary/10"
+                />
+              )}
+              <Icon
+                className="size-4.5"
+                weight={active ? "fill" : "light"}
+              />
+              <span className="max-w-full truncate">{label}</span>
+            </Link>
           );
         })}
-      </ul>
+      </div>
     </nav>
   );
 }

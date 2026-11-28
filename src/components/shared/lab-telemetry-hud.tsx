@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, ShieldAlert, ShieldCheck, Sparkles } from "lucide-react";
+import { CheckCircle, Drop, Leaf, Prohibit } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { CoverageRadialGauge } from "@/components/shared/coverage-radial-gauge";
 import { useT } from "@/lib/i18n/use-t";
@@ -43,11 +43,11 @@ export function LabTelemetryHud({
       <div className="relative space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-hud-border bg-hud-fg/10 px-3 py-1 text-xs font-semibold text-hud-accent">
-            <Sparkles className="size-3.5" aria-hidden="true" />
+            <Leaf className="size-3.5" weight="regular" aria-hidden="true" />
             <span>{locale === "en" ? "Skin Companion" : "Trợ lý làn da"}</span>
           </span>
           <span className="inline-flex items-center gap-1.5 text-xs text-hud-muted">
-            <Activity className="size-3.5 text-hud-accent" aria-hidden="true" />
+            <Drop className="size-3.5 text-hud-accent" weight="light" aria-hidden="true" />
             <span>{locale === "en" ? "Ready" : "Sẵn sàng phân tích"}</span>
           </span>
         </div>
@@ -78,7 +78,7 @@ export function LabTelemetryHud({
               {locale === "en" ? "Avoided ingredients" : "Thành phần đang kiêng"}
             </p>
             <p className="mt-1 flex items-center gap-1.5 font-display text-base font-bold text-hud-fg">
-              <ShieldAlert className="size-4 text-hud-accent" aria-hidden="true" />
+              <Prohibit className="size-4 text-hud-accent" weight="regular" aria-hidden="true" />
               <span>{shieldCount} chất</span>
             </p>
           </div>
@@ -87,7 +87,7 @@ export function LabTelemetryHud({
               {locale === "en" ? "Skin profile" : "Loại da hiện tại"}
             </p>
             <p className="mt-1 flex items-center gap-1.5 font-display text-base font-bold text-hud-fg">
-              <ShieldCheck className="size-4 text-hud-accent" aria-hidden="true" />
+              <CheckCircle className="size-4 text-hud-accent" weight="regular" aria-hidden="true" />
               <span>
                 {profile
                   ? formatSkinTypeLabel(profile.skinType, locale)

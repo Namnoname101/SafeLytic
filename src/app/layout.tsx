@@ -1,20 +1,33 @@
 import type { Metadata, Viewport } from "next";
-import { Be_Vietnam_Pro, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { AppProviders } from "@/components/shared/app-providers";
 
-const beVietnamPro = Be_Vietnam_Pro({
-  subsets: ["vietnamese", "latin"],
-  weight: ["400", "500", "600", "700"],
+const beVietnam = localFont({
+  src: [
+    { path: "./fonts/BeVietnamPro-Regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/BeVietnamPro-Medium.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/BeVietnamPro-SemiBold.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/BeVietnamPro-Bold.woff2", weight: "700", style: "normal" },
+  ],
   display: "swap",
-  variable: "--font-be-vietnam-pro",
+  variable: "--font-be-vietnam",
 });
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["vietnamese", "latin"],
-  weight: ["400", "500", "600", "700"],
+const plusJakarta = localFont({
+  src: "./fonts/PlusJakartaSans-Variable.woff2",
+  weight: "200 800",
+  style: "normal",
   display: "swap",
-  variable: "--font-plus-jakarta-sans",
+  variable: "--font-jakarta",
+});
+
+const cormorantItalic = localFont({
+  src: "./fonts/CormorantGaramond-MediumItalic.woff2",
+  weight: "500",
+  style: "italic",
+  display: "swap",
+  variable: "--font-cormorant",
 });
 
 export const metadata: Metadata = {
@@ -81,7 +94,7 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${beVietnamPro.variable} ${plusJakartaSans.variable}`}
+      className={`${beVietnam.variable} ${plusJakarta.variable} ${cormorantItalic.variable}`}
       suppressHydrationWarning
     >
       <head>

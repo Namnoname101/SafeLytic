@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Home, RotateCcw, WifiOff } from "lucide-react";
+import { House as Home, ArrowsCounterClockwise as RotateCcw, WifiSlash as WifiOff } from "@phosphor-icons/react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { useT } from "@/lib/i18n/use-t";

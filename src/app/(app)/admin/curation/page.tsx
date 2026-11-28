@@ -2,15 +2,15 @@
 
 import { useState } from "react";
 import {
-  CheckCircle2,
-  ClipboardCheck,
+  CheckCircle as CheckCircle2,
+  ClipboardText as ClipboardCheck,
   Database,
-  FileSpreadsheet,
-  FlaskConical,
-  Sparkles,
-  Upload,
+  FileText as FileSpreadsheet,
+  Flask as FlaskConical,
+  Leaf as Sparkles,
+  UploadSimple as Upload,
   XCircle,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {

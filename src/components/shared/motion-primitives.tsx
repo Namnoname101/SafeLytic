@@ -3,10 +3,12 @@
 import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
+export const EASE_ATELIER: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
 export function FadeInUp({
   children,
   delay = 0,
-  className,
+  className = "",
 }: {
   children: ReactNode;
   delay?: number;
@@ -16,7 +18,7 @@ export function FadeInUp({
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.32, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.45, delay, ease: EASE_ATELIER }}
       className={className}
     >
       {children}
@@ -26,20 +28,22 @@ export function FadeInUp({
 
 export function StaggerGrid({
   children,
-  className,
+  className = "",
+  staggerDelay = 0.045,
 }: {
   children: ReactNode;
   className?: string;
+  staggerDelay?: number;
 }) {
   return (
     <motion.div
       initial="hidden"
-      animate="visible"
+      animate="show"
       variants={{
         hidden: {},
-        visible: {
+        show: {
           transition: {
-            staggerChildren: 0.045,
+            staggerChildren: staggerDelay,
           },
         },
       }}
@@ -52,7 +56,7 @@ export function StaggerGrid({
 
 export function StaggerItem({
   children,
-  className,
+  className = "",
 }: {
   children: ReactNode;
   className?: string;
@@ -60,11 +64,11 @@ export function StaggerItem({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 10 },
-        visible: {
+        hidden: { opacity: 0, y: 14 },
+        show: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.26, ease: [0.22, 1, 0.36, 1] },
+          transition: { duration: 0.42, ease: EASE_ATELIER },
         },
       }}
       className={className}
@@ -76,23 +80,21 @@ export function StaggerItem({
 
 export function AnimatedStepPanel({
   stepKey,
-  direction = 1,
   children,
-  className,
+  className = "",
 }: {
-  stepKey: string | number;
-  direction?: number;
+  stepKey: number | string;
   children: ReactNode;
   className?: string;
 }) {
   return (
-    <AnimatePresence mode="wait" initial={false}>
+    <AnimatePresence mode="wait">
       <motion.div
         key={stepKey}
-        initial={{ opacity: 0, x: direction >= 0 ? 18 : -18 }}
+        initial={{ opacity: 0, x: 16 }}
         animate={{ opacity: 1, x: 0 }}
-        exit={{ opacity: 0, x: direction >= 0 ? -18 : 18 }}
-        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+        exit={{ opacity: 0, x: -16 }}
+        transition={{ duration: 0.28, ease: EASE_ATELIER }}
         className={className}
       >
         {children}

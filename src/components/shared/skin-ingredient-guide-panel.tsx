@@ -1,22 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import {
-  AlertTriangle,
-  ArrowUpRight,
-  CheckCircle2,
-  ShieldAlert,
-  Sparkles,
-} from "lucide-react";
-import { StaggerGrid, StaggerItem } from "@/components/shared/motion-primitives";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Drop, Leaf, Prohibit } from "@phosphor-icons/react";
 import { useT } from "@/lib/i18n/use-t";
 import { buildSkinIngredientGuide } from "@/lib/rules/skin-advisor";
 import type { SkinProfile } from "@/types/domain";
@@ -39,125 +24,137 @@ export function SkinIngredientGuidePanel({
     {
       key: "seek",
       title:
-        locale === "en" ? "Ingredients to Look For" : "Hoạt chất nên ưu tiên tìm",
+        locale === "en" ? "Seek in formulas" : "Hoạt chất ưu tiên",
       subtitle:
         locale === "en"
-          ? "Supports your current skin goals safely"
-          : "Phù hợp trực tiếp với loại da & vấn đề bạn đang gặp",
+          ? "Supports your current skin balance"
+          : "Hỗ trợ tốt cho trạng thái da hiện tại",
       items: compact ? guide.seek.slice(0, 3) : guide.seek,
-      Icon: CheckCircle2,
-      borderClass: "border-verdict-compatible-border/60",
-      bgClass: "bg-verdict-compatible-bg/35",
-      badgeClass:
-        "border-verdict-compatible-border bg-verdict-compatible-bg text-verdict-compatible-fg",
+      Icon: Leaf,
+      tintClass:
+        "bg-verdict-compatible-bg/35 border-verdict-compatible-border/45",
+      chipClass:
+        "bg-verdict-compatible-bg/85 text-verdict-compatible-fg border-verdict-compatible-border/60",
     },
     {
       key: "caution",
       title:
-        locale === "en" ? "Use Slowly / Space Out" : "Nhóm cần dùng giãn cách",
+        locale === "en" ? "Pace slowly" : "Dùng giãn cách",
       subtitle:
         locale === "en"
-          ? "Effective actives — watch frequency & concentration"
-          : "Có ích cho mục tiêu da nhưng cần bắt đầu từ từ",
+          ? "Introduce gently & observe"
+          : "Bắt đầu tần suất thấp để da quen",
       items: compact ? guide.caution.slice(0, 2) : guide.caution,
-      Icon: AlertTriangle,
-      borderClass: "border-verdict-caution-border/60",
-      bgClass: "bg-verdict-caution-bg/35",
-      badgeClass:
-        "border-verdict-caution-border bg-verdict-caution-bg text-verdict-caution-fg",
+      Icon: Drop,
+      tintClass: "bg-verdict-caution-bg/35 border-verdict-caution-border/45",
+      chipClass:
+        "bg-verdict-caution-bg/85 text-verdict-caution-fg border-verdict-caution-border/60",
     },
     {
       key: "avoid",
-      title: locale === "en" ? "Best to Avoid" : "Thành phần nên tránh",
+      title: locale === "en" ? "Keep clear of" : "Nên tránh",
       subtitle:
         locale === "en"
-          ? "Flagged by your allergies or skin sensitivity"
-          : "Dựa theo dị ứng đã khai báo & ngưỡng chịu đựng của da",
+          ? "Matches your allergies or low threshold"
+          : "Không hợp ngưỡng chịu đựng hoặc dị ứng",
       items: compact ? guide.avoid.slice(0, 3) : guide.avoid,
-      Icon: ShieldAlert,
-      borderClass: "border-verdict-avoid-border/60",
-      bgClass: "bg-verdict-avoid-bg/35",
-      badgeClass:
-        "border-verdict-avoid-border bg-verdict-avoid-bg text-verdict-avoid-fg",
+      Icon: Prohibit,
+      tintClass: "bg-verdict-avoid-bg/35 border-verdict-avoid-border/45",
+      chipClass:
+        "bg-verdict-avoid-bg/85 text-verdict-avoid-fg border-verdict-avoid-border/60",
     },
   ].filter((col) => col.items.length > 0);
 
   return (
-    <Card radius="default" soft className="bg-card-soft/90 backdrop-blur-sm">
-      <CardHeader className="pb-3 space-y-1.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Badge variant="secondary">
-            <Sparkles className="size-3.5" aria-hidden="true" />
-            <span>
-              {locale === "en"
-                ? "Personalized Ingredient Map"
-                : "Bản đồ hoạt chất dành riêng cho bạn"}
-            </span>
-          </Badge>
-          <span className="text-xs font-medium text-muted-foreground">
+    <section
+      aria-label={
+        locale === "en"
+          ? "Personalized Ingredient Map"
+          : "Bản đồ hoạt chất cá nhân"
+      }
+      className="rounded-[26px] border border-border/70 bg-card/75 p-5 sm:p-7"
+    >
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+        <div>
+          <h2 className="font-display text-xl font-medium tracking-tight text-foreground sm:text-2xl">
+            {locale === "en"
+              ? "What suits your skin"
+              : "Hoạt chất hợp & nên tránh"}
+          </h2>
+          <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
             {guide.headline}
-          </span>
+          </p>
         </div>
-        <CardTitle className="text-lg">
-          {locale === "en"
-            ? "What suits your skin vs. what to skip"
-            : "Da bạn nên tìm chất gì & nên tránh chất gì"}
-        </CardTitle>
-        <CardDescription>
-          {locale === "en"
-            ? "Calculated directly from your skin survey, concerns, and allergy settings."
-            : "Tính toán tự động dựa trên tình trạng đổ dầu, mức độ nhạy cảm, mục tiêu da và chất bạn kiêng."}
-        </CardDescription>
-      </CardHeader>
+        <Link
+          href="/ingredients"
+          className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+        >
+          {locale === "en" ? "Open INCI library →" : "Tra cứu từ điển INCI →"}
+        </Link>
+      </div>
 
-      <CardContent>
-        <StaggerGrid className="grid grid-cols-1 gap-3.5 lg:grid-cols-3">
-          {columns.map(({ key, title, subtitle, items, Icon, borderClass, bgClass, badgeClass }) => (
-            <StaggerItem key={key}>
-              <div
-                className={`flex h-full flex-col gap-3 rounded-2xl border p-4 ${borderClass} ${bgClass}`}
-              >
-                <div className="space-y-1">
-                  <p className="flex items-center gap-1.5 font-display text-sm font-bold text-foreground">
-                    <Icon className="size-4 shrink-0" aria-hidden="true" />
-                    <span>{title}</span>
-                  </p>
-                  <p className="text-xs text-muted-foreground">{subtitle}</p>
-                </div>
+      <div className="mt-5 grid grid-cols-1 gap-3.5 lg:grid-cols-3">
+        {columns.map(({ key, title, subtitle, items, Icon, tintClass, chipClass }) => (
+          <div
+            key={key}
+            className={`min-w-0 rounded-2xl border p-4 transition-colors ${tintClass}`}
+          >
+            <div className="flex items-start gap-2.5">
+              <Icon
+                className="mt-0.5 size-4.5 shrink-0 text-foreground/75"
+                weight="light"
+                aria-hidden="true"
+              />
+              <div className="min-w-0">
+                <h3 className="text-sm font-semibold text-foreground">
+                  {title}
+                </h3>
+                <p className="text-xs text-muted-foreground">{subtitle}</p>
+              </div>
+            </div>
 
-                <div className="space-y-2">
-                  {items.map((item) => (
-                    <div
-                      key={`${key}-${item.id}`}
-                      className="rounded-xl border border-border/70 bg-card/90 p-2.5 space-y-1 transition-colors hover:border-primary/40"
-                    >
-                      <div className="flex items-center justify-between gap-2">
+            <div className="mt-3.5 space-y-2.5">
+              {items.map((item) => {
+                const showDistinctChip =
+                  item.shortLabel.trim().toLowerCase() !==
+                  item.inciName.trim().toLowerCase();
+
+                return (
+                  <div
+                    key={item.id}
+                    className="min-w-0 overflow-hidden rounded-xl bg-background/75 px-3 py-2.5"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-1.5 min-w-0">
+                      {item.slug ? (
+                        <Link
+                          href={`/ingredients/${item.slug}`}
+                          className="min-w-0 max-w-full break-words text-xs font-semibold text-foreground underline-offset-2 hover:underline"
+                        >
+                          {item.inciName}
+                        </Link>
+                      ) : (
+                        <span className="min-w-0 max-w-full break-words text-xs font-semibold text-foreground">
+                          {item.inciName}
+                        </span>
+                      )}
+                      {showDistinctChip && (
                         <span
-                          className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold ${badgeClass}`}
+                          className={`max-w-full rounded-full border px-2.5 py-0.5 text-[10px] font-medium leading-tight whitespace-normal break-words ${chipClass}`}
                         >
                           {item.shortLabel}
                         </span>
-                        {item.slug && (
-                          <Link
-                            href={`/ingredients/${item.slug}`}
-                            className="inline-flex items-center gap-0.5 text-xs font-semibold text-primary hover:underline"
-                          >
-                            <span>{locale === "en" ? "Details" : "Xem"}</span>
-                            <ArrowUpRight className="size-3" aria-hidden="true" />
-                          </Link>
-                        )}
-                      </div>
-                      <p className="text-xs leading-relaxed text-muted-foreground">
-                        {item.reason}
-                      </p>
+                      )}
                     </div>
-                  ))}
-                </div>
-              </div>
-            </StaggerItem>
-          ))}
-        </StaggerGrid>
-      </CardContent>
-    </Card>
+                    <p className="mt-1.5 break-words text-xs leading-relaxed text-muted-foreground">
+                      {item.reason}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }

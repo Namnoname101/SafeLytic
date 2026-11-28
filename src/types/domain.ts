@@ -358,6 +358,28 @@ export const UserConsentRecordSchema = z.object({
 });
 export type UserConsentRecord = z.infer<typeof UserConsentRecordSchema>;
 
+export const ReactionStatusSchema = z.enum([
+  "soothing",
+  "tingling",
+  "breakout",
+  "irritated",
+]);
+export type ReactionStatus = z.infer<typeof ReactionStatusSchema>;
+
+export const ProductReactionLogSchema = z.object({
+  id: z.string().min(1),
+  productId: z.string().optional(),
+  productName: z.string().min(1),
+  brand: z.string().optional(),
+  status: ReactionStatusSchema,
+  dayCount: z.number().int().min(1).max(365),
+  note: z.string(),
+  createdAt: z.string().min(1),
+  updatedAt: z.string().min(1),
+  syncStatus: SyncStatusSchema,
+});
+export type ProductReactionLog = z.infer<typeof ProductReactionLogSchema>;
+
 export interface ExportedUserDataBundle {
   exportedAt: string;
   appVersion: string;
@@ -371,4 +393,5 @@ export interface ExportedUserDataBundle {
   unknownStats: UnknownIngredientStat[];
   productSubmissions: ProductSubmission[];
   communityProducts: Product[];
+  reactionLogs?: ProductReactionLog[];
 }

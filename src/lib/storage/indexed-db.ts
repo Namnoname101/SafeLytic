@@ -3,6 +3,7 @@ import type {
   AnalysisSnapshot,
   FeedbackReport,
   Product,
+  ProductReactionLog,
   ProductSubmission,
   RoutineState,
   SavedProductEntry,
@@ -12,6 +13,7 @@ import type {
 } from "@/types/domain";
 
 export const SAFELYTIC_DB_NAME = "safelytic_local_db";
+// Keep v2 schema compatible with already-open tabs while storing reaction_logs inside kv
 export const SAFELYTIC_DB_VERSION = 2;
 
 export type StoreName =
@@ -27,9 +29,11 @@ export type StoreName =
 export interface KvRecordMap {
   skin_profile: SkinProfile;
   routine_state: RoutineState;
+  reaction_logs: ProductReactionLog[];
 }
 
 const memoryFallback = new Map<StoreName, Map<string, unknown>>();
+const DB_OPEN_TIMEOUT_MS = 1500;
 
 function getMemoryStore(store: StoreName): Map<string, unknown> {
   let map = memoryFallback.get(store);
@@ -40,7 +44,7 @@ function getMemoryStore(store: StoreName): Map<string, unknown> {
   return map;
 }
 
-let dbPromise: Promise<IDBPDatabase> | null = null;
+let dbPromise: Promise<IDBPDatabase | null> | null = null;
 
 function isIndexedDbSupported(): boolean {
   return (
@@ -50,45 +54,100 @@ function isIndexedDbSupported(): boolean {
   );
 }
 
+function ensureObjectStores(db: IDBPDatabase): void {
+  if (!db.objectStoreNames.contains("kv")) {
+    db.createObjectStore("kv");
+  }
+  if (!db.objectStoreNames.contains("analyses")) {
+    db.createObjectStore("analyses", { keyPath: "id" });
+  }
+  if (!db.objectStoreNames.contains("saved_products")) {
+    db.createObjectStore("saved_products", { keyPath: "id" });
+  }
+  if (!db.objectStoreNames.contains("consents")) {
+    db.createObjectStore("consents", { keyPath: "id" });
+  }
+  if (!db.objectStoreNames.contains("feedback_reports")) {
+    db.createObjectStore("feedback_reports", { keyPath: "id" });
+  }
+  if (!db.objectStoreNames.contains("unknown_stats")) {
+    db.createObjectStore("unknown_stats", { keyPath: "normalizedKey" });
+  }
+  if (!db.objectStoreNames.contains("product_submissions")) {
+    db.createObjectStore("product_submissions", { keyPath: "id" });
+  }
+  if (!db.objectStoreNames.contains("community_products")) {
+    db.createObjectStore("community_products", { keyPath: "id" });
+  }
+}
+
+async function openSafeDb(): Promise<IDBPDatabase | null> {
+  const tryOpen = (version?: number) =>
+    openDB(SAFELYTIC_DB_NAME, version, {
+      upgrade(db) {
+        ensureObjectStores(db);
+      },
+      blocking(_currentVersion, _blockedVersion, event) {
+        const target = event.target as IDBDatabase | null;
+        target?.close();
+        dbPromise = null;
+      },
+      terminated() {
+        dbPromise = null;
+      },
+    });
+
+  try {
+    return await tryOpen(SAFELYTIC_DB_VERSION);
+  } catch (err) {
+    if (err instanceof Error && err.name === "VersionError") {
+      return await tryOpen(undefined);
+    }
+    throw err;
+  }
+}
+
 async function getDb(): Promise<IDBPDatabase | null> {
   if (!isIndexedDbSupported()) {
     return null;
   }
 
   if (!dbPromise) {
-    dbPromise = openDB(SAFELYTIC_DB_NAME, SAFELYTIC_DB_VERSION, {
-      upgrade(db) {
-        if (!db.objectStoreNames.contains("kv")) {
-          db.createObjectStore("kv");
+    let settled = false;
+    let timerId: ReturnType<typeof setTimeout> | undefined;
+
+    const openPromise = openSafeDb()
+      .then((db) => {
+        settled = true;
+        if (timerId !== undefined) clearTimeout(timerId);
+        return db;
+      })
+      .catch(() => {
+        settled = true;
+        if (timerId !== undefined) clearTimeout(timerId);
+        dbPromise = null;
+        return null;
+      });
+
+    const timeoutPromise = new Promise<null>((resolve) => {
+      timerId = setTimeout(() => {
+        if (!settled) {
+          dbPromise = null;
+          resolve(null);
         }
-        if (!db.objectStoreNames.contains("analyses")) {
-          db.createObjectStore("analyses", { keyPath: "id" });
-        }
-        if (!db.objectStoreNames.contains("saved_products")) {
-          db.createObjectStore("saved_products", { keyPath: "id" });
-        }
-        if (!db.objectStoreNames.contains("consents")) {
-          db.createObjectStore("consents", { keyPath: "id" });
-        }
-        if (!db.objectStoreNames.contains("feedback_reports")) {
-          db.createObjectStore("feedback_reports", { keyPath: "id" });
-        }
-        if (!db.objectStoreNames.contains("unknown_stats")) {
-          db.createObjectStore("unknown_stats", { keyPath: "normalizedKey" });
-        }
-        if (!db.objectStoreNames.contains("product_submissions")) {
-          db.createObjectStore("product_submissions", { keyPath: "id" });
-        }
-        if (!db.objectStoreNames.contains("community_products")) {
-          db.createObjectStore("community_products", { keyPath: "id" });
-        }
-      },
+      }, DB_OPEN_TIMEOUT_MS);
     });
+
+    dbPromise = Promise.race<IDBPDatabase | null>([
+      openPromise,
+      timeoutPromise,
+    ]);
   }
 
   try {
     return await dbPromise;
   } catch {
+    dbPromise = null;
     return null;
   }
 }
@@ -177,7 +236,12 @@ export async function idbClearAllStores(): Promise<void> {
       "community_products",
     ];
     for (const s of stores) {
-      await db.clear(s);
+      if (db.objectStoreNames.contains(s)) {
+        await db.clear(s);
+      }
+    }
+    if (db.objectStoreNames.contains("reaction_logs")) {
+      await db.clear("reaction_logs");
     }
   }
   if (typeof globalThis.localStorage !== "undefined") {
@@ -193,6 +257,7 @@ export type {
   AnalysisSnapshot,
   FeedbackReport,
   Product,
+  ProductReactionLog,
   ProductSubmission,
   RoutineState,
   SavedProductEntry,

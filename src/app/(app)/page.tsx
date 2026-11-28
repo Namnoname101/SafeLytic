@@ -1,45 +1,30 @@
 "use client";
 
+import { useState, type FormEvent } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  AlertTriangle,
+  Aperture,
   ArrowRight,
+  ArrowsClockwise,
+  ArrowUpRight,
   Compass,
-  FlaskConical,
-  Layers,
-  RefreshCw,
-  ScanLine,
-  ShieldCheck,
-  Sparkles,
-  UserCheck,
-} from "lucide-react";
-import { LabTelemetryHud } from "@/components/shared/lab-telemetry-hud";
-import {
-  FadeInUp,
-  StaggerGrid,
-  StaggerItem,
-} from "@/components/shared/motion-primitives";
+  Drop,
+  Leaf,
+  MagnifyingGlass,
+  WarningCircle,
+} from "@phosphor-icons/react";
+import { FadeInUp, StaggerGrid, StaggerItem } from "@/components/shared/motion-primitives";
 import { SkinIngredientGuidePanel } from "@/components/shared/skin-ingredient-guide-panel";
 import { VerdictBadge } from "@/components/shared/verdict-badge";
-import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import { useSafeLyticData } from "@/hooks/use-safelytic-data";
 import { SAMPLE_PERSONAS } from "@/lib/data/personas";
 import { PRODUCT_BY_ID } from "@/lib/data/products";
 import { useT } from "@/lib/i18n/use-t";
-import {
-  evaluateCompatibility,
-  isAnalysisStale,
-} from "@/lib/rules/compatibility-engine";
+import { evaluateCompatibility, isAnalysisStale } from "@/lib/rules/compatibility-engine";
+import { formatSkinTypeLabel } from "@/lib/rules/skin-advisor";
 import { SafeLyticRepository } from "@/lib/storage/repository";
 import { cn } from "@/lib/utils";
 import type { AnalysisSnapshot } from "@/types/domain";
@@ -48,6 +33,8 @@ export default function HomePage() {
   const { t, locale } = useT();
   const router = useRouter();
   const { profile, analyses, routine, loading } = useSafeLyticData();
+  const [quickQuery, setQuickQuery] = useState("");
+  const isEn = locale === "en";
 
   const todayIso = new Date().toISOString().slice(0, 10);
   const allSteps = routine ? [...routine.morning, ...routine.evening] : [];
@@ -58,11 +45,6 @@ export default function HomePage() {
     allSteps.length > 0
       ? Math.round((completedStepsCount / allSteps.length) * 100)
       : 0;
-
-  const routineProgressText = t("dashboard.routineProgressLabel", {
-    done: completedStepsCount,
-    total: allSteps.length,
-  });
 
   const recentScans = analyses.slice(0, 4);
   const staleSnapshots = recentScans.filter((snap) => {
@@ -89,411 +71,424 @@ export default function HomePage() {
     router.push(`/analysis/${fresh.id}`);
   };
 
+  const handleQuickSearch = (e: FormEvent) => {
+    e.preventDefault();
+    const trimmed = quickQuery.trim();
+    router.push(trimmed ? `/discover?q=${encodeURIComponent(trimmed)}` : "/discover");
+  };
+
   const hasProfile = Boolean(profile);
 
   return (
-    <div className="space-y-6">
-      {/* Asymmetric 12-Col Hero */}
+    <div className="space-y-12">
+      {/* Editorial Asymmetric Hero */}
       <FadeInUp>
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch">
-          <Card
-            radius="hero"
-            className="lg:col-span-7 flex flex-col justify-between overflow-hidden border-primary/15 bg-card/90 backdrop-blur-md"
-          >
-            <CardHeader className="space-y-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="secondary">
-                  <ShieldCheck className="size-3.5" aria-hidden="true" />
-                  <span>{t("common.phaseALocalBadge")}</span>
-                </Badge>
-                {profile?.displayName && (
-                  <Badge variant="outline">
-                    <UserCheck className="size-3.5" aria-hidden="true" />
-                    <span>{profile.displayName}</span>
-                  </Badge>
-                )}
-              </div>
+        <section className="grid grid-cols-1 items-center gap-8 pt-2 lg:grid-cols-12 lg:gap-10">
+          <div className="space-y-6 lg:col-span-7">
+            <p className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-primary">
+              <Leaf className="size-3.5" weight="light" aria-hidden="true" />
+              <span>
+                {isEn
+                  ? "Independent Cosmetic Atelier · EU CosIng"
+                  : "Atelier Thành Phần Độc Lập · EU CosIng"}
+              </span>
+            </p>
 
-              <h1 className="font-display text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-3xl">
-                {!loading && !hasProfile
-                  ? locale === "en"
-                    ? "Start with a 60s skin survey to personalize your ingredients"
-                    : "Bắt đầu bằng khảo sát 60 giây để biết da bạn hợp & kỵ chất gì"
-                  : t("dashboard.greeting")}
-              </h1>
-              <p className="max-w-prose text-sm leading-relaxed text-muted-foreground sm:text-base">
-                {t("disclaimer.medicalFull")}
-              </p>
-            </CardHeader>
-
-            <CardContent className="space-y-4">
-              {!loading && !hasProfile ? (
-                /* Brand-new user flow: Prioritize Skin Survey first */
+            <h1 className="font-display text-3xl font-semibold leading-[1.15] tracking-tight text-foreground sm:text-5xl">
+              {hasProfile && profile ? (
+                isEn ? (
+                  <>
+                    Hello{" "}
+                    <span className="font-editorial text-[1.14em] text-primary">
+                      {profile.displayName}
+                    </span>
+                    , curated care for{" "}
+                    {formatSkinTypeLabel(profile.skinType, locale).toLowerCase()}.
+                  </>
+                ) : (
+                  <>
+                    Chào{" "}
+                    <span className="font-editorial text-[1.14em] text-primary">
+                      {profile.displayName}
+                    </span>
+                    , hôm nay chăm{" "}
+                    {formatSkinTypeLabel(profile.skinType, locale).toLowerCase()}{" "}
+                    thế nào?
+                  </>
+                )
+              ) : isEn ? (
                 <>
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <Link
-                      href="/onboarding"
-                      className={cn(
-                        buttonVariants({ variant: "default", size: "lg" }),
-                      )}
-                    >
-                      <Sparkles className="size-5" aria-hidden="true" />
-                      <span>{t("dashboard.noProfileCta")}</span>
-                    </Link>
-                    <Link
-                      href="/scan"
-                      className={cn(
-                        buttonVariants({ variant: "secondary", size: "default" }),
-                      )}
-                    >
-                      <ScanLine className="size-4" aria-hidden="true" />
-                      <span>{t("dashboard.primaryScanCta")}</span>
-                    </Link>
-                    <Link
-                      href="/discover"
-                      className={cn(
-                        buttonVariants({ variant: "outline", size: "default" }),
-                      )}
-                    >
-                      <Compass className="size-4" aria-hidden="true" />
-                      <span>{t("nav.discover")}</span>
-                    </Link>
-                  </div>
-
-                  {/* Quick 3-step visual roadmap for newcomers */}
-                  <div className="grid grid-cols-1 gap-2 rounded-2xl border border-border/80 bg-card-soft/80 p-3 sm:grid-cols-3">
-                    <div className="space-y-0.5">
-                      <p className="text-xs font-bold text-primary">
-                        1. Làm khảo sát 60s
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        Trả lời tình trạng đổ dầu & độ nhạy cảm.
-                      </p>
-                    </div>
-                    <div className="space-y-0.5">
-                      <p className="text-xs font-bold text-primary">
-                        2. Nhận bản đồ chất hợp
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        Biết rõ hoạt chất nên tìm & nên né.
-                      </p>
-                    </div>
-                    <div className="space-y-0.5">
-                      <p className="text-xs font-bold text-primary">
-                        3. Quét & Lọc sản phẩm
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        Chụp mã vạch, bao bì hoặc lọc 185+ sản phẩm.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="rounded-2xl border border-border/70 bg-muted/40 p-3">
-                    <p className="text-xs font-semibold text-muted-foreground mb-2">
-                      {t("onboarding.personaQuickTitle")} ({t("onboarding.personaQuickHint")}):
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {SAMPLE_PERSONAS.map((persona) => (
-                        <Button
-                          key={persona.id}
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleQuickPersona(persona.id)}
-                        >
-                          <span>
-                            {locale === "vi" ? persona.badgeVi : persona.badgeEn}
-                          </span>
-                        </Button>
-                      ))}
-                    </div>
-                  </div>
+                  Understand every bottle{" "}
+                  <span className="font-editorial text-[1.14em] text-primary">
+                    before
+                  </span>{" "}
+                  it touches your skin.
                 </>
               ) : (
-                /* Profiled user flow: Scan & Discover matched products front-and-center */
-                <div className="flex flex-wrap items-center gap-2.5">
+                <>
+                  Hiểu từng bảng thành phần{" "}
+                  <span className="font-editorial text-[1.14em] text-primary">
+                    trước khi
+                  </span>{" "}
+                  chạm lên da.
+                </>
+              )}
+            </h1>
+
+            <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+              {isEn
+                ? "Zero sponsored ratings. Answer 4 quick taps about your skin or capture any bottle label to see what truly fits."
+                : "Không quảng cáo tài trợ, không chấm điểm cảm tính. Chỉ cần 4 chạm để lập hồ sơ da hoặc chụp ảnh lọ mỹ phẩm bạn đang cầm trên tay."}
+            </p>
+
+            {/* Primary Minimal CTA Row */}
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              {!hasProfile ? (
+                <>
+                  <Link
+                    href="/onboarding"
+                    className={cn(
+                      buttonVariants({ size: "lg" }),
+                      "rounded-full px-6 shadow-sm",
+                    )}
+                  >
+                    <span>
+                      {isEn ? "4-Tap Skin Profile" : "Khảo sát da · 4 chạm"}
+                    </span>
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </Link>
                   <Link
                     href="/scan"
                     className={cn(
-                      buttonVariants({ variant: "default", size: "lg" }),
+                      buttonVariants({ variant: "outline", size: "lg" }),
+                      "rounded-full bg-card/70 px-6",
                     )}
                   >
-                    <ScanLine className="size-5" aria-hidden="true" />
-                    <span>{t("dashboard.primaryScanCta")}</span>
+                    <Aperture className="size-4" weight="regular" aria-hidden="true" />
+                    <span>{t("nav.scan")}</span>
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/scan"
+                    className={cn(
+                      buttonVariants({ size: "lg" }),
+                      "rounded-full px-6 shadow-sm",
+                    )}
+                  >
+                    <Aperture className="size-4" weight="regular" aria-hidden="true" />
+                    <span>
+                      {isEn ? "Scan a Product" : "Quét sản phẩm mới"}
+                    </span>
                   </Link>
                   <Link
                     href="/discover?fit=compatible"
                     className={cn(
-                      buttonVariants({ variant: "secondary", size: "default" }),
+                      buttonVariants({ variant: "outline", size: "lg" }),
+                      "rounded-full bg-card/70 px-6",
                     )}
                   >
-                    <Compass className="size-4" aria-hidden="true" />
-                    <span>Sản phẩm hợp da bạn</span>
+                    <Compass className="size-4" weight="light" aria-hidden="true" />
+                    <span>
+                      {isEn ? "Curated for You" : "Gợi ý hợp da bạn"}
+                    </span>
                   </Link>
-                  <Link
-                    href="/onboarding"
-                    className={cn(
-                      buttonVariants({ variant: "outline", size: "default" }),
-                    )}
+                </>
+              )}
+            </div>
+
+            {/* Quiet Underline Quick Search */}
+            <form
+              onSubmit={handleQuickSearch}
+              className="flex max-w-md items-center gap-2 border-b border-border/80 pb-2 pt-2 transition-colors focus-within:border-primary"
+            >
+              <MagnifyingGlass
+                className="size-4 shrink-0 text-muted-foreground"
+                weight="light"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={quickQuery}
+                onChange={(e) => setQuickQuery(e.target.value)}
+                placeholder={
+                  isEn
+                    ? "Find a cleanser, serum, sunscreen..."
+                    : "Tìm tên sản phẩm, thương hiệu hoặc hoạt chất..."
+                }
+                aria-label={
+                  isEn ? "Quick product search" : "Tìm nhanh sản phẩm"
+                }
+                className="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground/75 focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full px-2 py-1"
+              >
+                {isEn ? "Search" : "Tìm"}
+              </button>
+            </form>
+
+            {/* Discreet Sample Personas for First-Time Visitors */}
+            {!hasProfile && !loading && (
+              <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-muted-foreground">
+                <span>
+                  {isEn ? "Or preview with:" : "Hoặc thử nhanh mẫu da:"}
+                </span>
+                {SAMPLE_PERSONAS.map((persona) => (
+                  <button
+                    key={persona.id}
+                    type="button"
+                    onClick={() => handleQuickPersona(persona.id)}
+                    className="rounded-full border border-border/80 bg-card/65 px-3 py-1 text-xs font-medium text-foreground/85 transition-colors hover:border-primary/45 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <Sparkles className="size-4" aria-hidden="true" />
-                    <span>{t("profile.editProfileCta")}</span>
-                  </Link>
+                    {persona.profile.displayName}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Right Column: Art-Directed Botanical Studio Still-Life */}
+          <div className="relative flex items-center justify-center lg:col-span-5">
+            <div className="relative w-full max-w-[320px] sm:max-w-[360px]">
+              <div
+                aria-hidden="true"
+                className="absolute -inset-4 rounded-full bg-primary/10 blur-3xl"
+              />
+              <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[150px_150px_28px_28px] border border-border/70 bg-card shadow-[0_24px_60px_-20px_rgba(24,44,35,0.2)]">
+                <Image
+                  src="/images/atelier/hero-botanical-studio.jpg"
+                  alt={
+                    isEn
+                      ? "Botanical serum dropper bottle on warm travertine stone"
+                      : "Chai tinh chất thảo mộc tối giản trên đá tự nhiên"
+                  }
+                  fill
+                  sizes="(max-width: 1024px) 320px, 360px"
+                  priority
+                  className="object-cover transition-transform duration-700 hover:scale-[1.03]"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/25 via-transparent to-transparent"
+                />
+              </div>
+
+              {hasProfile && profile && (
+                <div className="absolute -bottom-2 -right-2 z-20 rounded-2xl border border-border/80 bg-card/92 px-4 py-2.5 shadow-lg backdrop-blur-md">
+                  <div className="flex items-center gap-2 text-xs font-medium text-foreground">
+                    <Drop className="size-3.5 text-primary" weight="regular" aria-hidden="true" />
+                    <span>
+                      {formatSkinTypeLabel(profile.skinType, locale)}
+                    </span>
+                    {allSteps.length > 0 && (
+                      <>
+                        <span className="text-border">·</span>
+                        <span className="text-muted-foreground">
+                          {completedStepsCount}/{allSteps.length}{" "}
+                          {isEn ? "routine" : "bước"}
+                        </span>
+                      </>
+                    )}
+                  </div>
                 </div>
               )}
-            </CardContent>
-          </Card>
-
-          <div className="lg:col-span-5 flex flex-col justify-between">
-            <LabTelemetryHud
-              profile={profile}
-              routinePercent={routinePercent}
-              completedSteps={completedStepsCount}
-              totalSteps={allSteps.length}
-              totalScans={analyses.length}
-            />
+            </div>
           </div>
-        </div>
+        </section>
       </FadeInUp>
 
-      {/* Personalized Ingredient Blueprint when profile exists */}
-      {!loading && profile && (
+      {/* Slim Stale Analysis Strip */}
+      {staleSnapshots.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-verdict-caution-border/70 bg-verdict-caution-bg/45 px-5 py-3.5 text-sm">
+          <div className="flex items-center gap-2.5 text-verdict-caution-fg">
+            <WarningCircle className="size-4.5 shrink-0" weight="regular" aria-hidden="true" />
+            <span>{t("dashboard.staleAlertTitle")}</span>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            className="rounded-full"
+            onClick={() => handleReanalyze(staleSnapshots[0])}
+          >
+            <ArrowsClockwise className="size-3.5" aria-hidden="true" />
+            <span>{t("dashboard.reanalyzeCta")}</span>
+          </Button>
+        </div>
+      )}
+
+      {/* Compact Personalized Ingredient Map */}
+      {hasProfile && profile && (
         <FadeInUp delay={0.05}>
           <SkinIngredientGuidePanel profile={profile} compact />
         </FadeInUp>
       )}
 
-      {/* Stale Analysis Alert if profile or formula changed */}
-      {staleSnapshots.length > 0 && (
-        <Card
-          radius="default"
-          className="border-verdict-caution-border bg-verdict-caution-bg/50"
-        >
-          <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-base text-verdict-caution-fg">
-              <AlertTriangle className="size-5 shrink-0" aria-hidden="true" />
-              <span>{t("dashboard.staleAlertTitle")}</span>
-            </CardTitle>
-            <CardDescription className="text-verdict-caution-fg/90">
-              {t("dashboard.staleAlertDesc")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              onClick={() => handleReanalyze(staleSnapshots[0])}
-            >
-              <RefreshCw className="size-4" aria-hidden="true" />
-              <span>
-                {t("dashboard.reanalyzeCta")}: {staleSnapshots[0].productName}
-              </span>
-            </Button>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Bento Grid: Skin Profile Summary & Today's Routine */}
-      <StaggerGrid className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      {/* Calm Two-Column Workspace Snapshot */}
+      <StaggerGrid className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        {/* Recent Analyses */}
         <StaggerItem>
-          <Card radius="default" soft className="h-full bg-card-soft/90 backdrop-blur-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center justify-between text-lg">
-                <span>{t("dashboard.profileSummaryTitle")}</span>
+          <section className="flex h-full flex-col justify-between rounded-[26px] border border-border/70 bg-card/75 p-6">
+            <div>
+              <div className="flex items-baseline justify-between gap-2">
+                <h2 className="font-display text-xl font-medium tracking-tight text-foreground">
+                  {t("dashboard.recentScansTitle")}
+                </h2>
                 <Link
-                  href="/onboarding"
-                  className="text-xs font-semibold text-primary underline-offset-4 hover:underline"
+                  href="/scan"
+                  className="text-xs font-medium text-primary hover:underline"
                 >
-                  {profile ? t("common.edit") : t("nav.onboarding")}
-                </Link>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {!loading && profile ? (
-                <div className="space-y-3 text-sm">
-                  <div className="flex flex-wrap gap-2">
-                    <Badge variant="secondary">
-                      {t(`onboarding.skinTypes.${profile.skinType}`)}
-                    </Badge>
-                    <Badge variant="outline">
-                      {t(
-                        `onboarding.sensitivityLevels.${profile.sensitivityLevel}`,
-                      )}
-                    </Badge>
-                    <Badge variant="outline">
-                      {t(
-                        `onboarding.experienceLevels.${profile.experienceLevel}`,
-                      )}
-                    </Badge>
-                  </div>
-                  <p className="text-muted-foreground">
-                    <strong>Mối quan tâm:</strong>{" "}
-                    {profile.concerns.length > 0
-                      ? profile.concerns
-                          .map((c) => t(`onboarding.concerns.${c}`))
-                          .join(", ")
-                      : "Chưa chọn"}
-                  </p>
-                  <p className="text-muted-foreground">
-                    <strong>Dị ứng đã ghi nhận:</strong>{" "}
-                    {profile.allergies.length > 0
-                      ? profile.allergies
-                          .map(
-                            (a) =>
-                              `${a.ingredientName} (${a.certainty === "confirmed" ? "Tránh tuyệt đối" : "Nhạy cảm"})`,
-                          )
-                          .join(", ")
-                      : "Chưa ghi nhận"}
-                  </p>
-                  <p className="text-muted-foreground">
-                    <strong>Thành phần đang kiêng:</strong>{" "}
-                    <span className="font-semibold text-foreground">
-                      {profile.watchlistIngredientIds.length} chất
-                    </span>
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  <p className="text-sm text-muted-foreground">
-                    {t("dashboard.noProfileTitle")}
-                  </p>
-                  <Link
-                    href="/onboarding"
-                    className={cn(
-                      buttonVariants({ variant: "default", size: "sm" }),
-                    )}
-                  >
-                    <span>{t("dashboard.noProfileCta")}</span>
-                    <ArrowRight className="size-4" aria-hidden="true" />
-                  </Link>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </StaggerItem>
-
-        <StaggerItem>
-          <Card radius="default" soft className="h-full bg-card-soft/90 backdrop-blur-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center justify-between text-lg">
-                <span>{t("dashboard.routineTodayTitle")}</span>
-                <Link
-                  href="/routine"
-                  className="text-xs font-semibold text-primary underline-offset-4 hover:underline"
-                >
-                  {t("common.viewDetail")}
-                </Link>
-              </CardTitle>
-              <CardDescription className="text-xs">
-                {allSteps.length > 0
-                  ? `${routineProgressText} (${routinePercent}%)`
-                  : "Chưa có bước nào trong routine — bạn có thể thêm sản phẩm hoặc nạp gợi ý mẫu."}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <Progress
-                value={routinePercent}
-                aria-label={`${routineProgressText} (${routinePercent}%)`}
-              />
-              <div className="flex flex-wrap gap-2">
-                <Link
-                  href="/routine"
-                  className={cn(
-                    buttonVariants({ variant: "secondary", size: "sm" }),
-                  )}
-                >
-                  <Layers className="size-4" aria-hidden="true" />
-                  <span>{allSteps.length > 0 ? t("nav.routine") : "Tạo Routine ngay"}</span>
-                </Link>
-                <Link
-                  href="/ingredients"
-                  className={cn(
-                    buttonVariants({ variant: "outline", size: "sm" }),
-                  )}
-                >
-                  <FlaskConical className="size-4" aria-hidden="true" />
-                  <span>{t("nav.ingredients")}</span>
+                  {isEn ? "Scan label →" : "Quét thêm →"}
                 </Link>
               </div>
-            </CardContent>
-          </Card>
-        </StaggerItem>
-      </StaggerGrid>
 
-      {/* Recent Scans & Verdict Badges */}
-      <FadeInUp delay={0.1}>
-        <Card radius="default" soft className="bg-card-soft/90 backdrop-blur-sm">
-          <CardHeader>
-            <CardTitle className="flex items-center justify-between text-lg">
-              <span>{t("dashboard.recentScansTitle")}</span>
-              <Link
-                href="/scan"
-                className="text-xs font-semibold text-primary underline-offset-4 hover:underline"
-              >
-                + {t("nav.scan")}
-              </Link>
-            </CardTitle>
-            <CardDescription>{t("analysis.confidenceDisclaimer")}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {recentScans.length > 0 ? (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {recentScans.map((scan) => {
-                  const prod = scan.productId
-                    ? PRODUCT_BY_ID.get(scan.productId)
-                    : undefined;
-                  const staleInfo = isAnalysisStale(
-                    scan,
-                    profile,
-                    prod?.formulaVersion,
-                  );
-                  return (
-                    <Link
-                      key={scan.id}
-                      href={`/analysis/${scan.id}`}
-                      className="group flex flex-col justify-between gap-2 rounded-2xl border border-border bg-card p-4 transition-all hover:border-primary/40 hover:shadow-sm"
-                    >
-                      <div className="flex items-start justify-between gap-2">
+              {recentScans.length > 0 ? (
+                <ul className="mt-4 divide-y divide-border/50">
+                  {recentScans.map((scan) => (
+                    <li key={scan.id}>
+                      <Link
+                        href={`/analysis/${scan.id}`}
+                        className="group flex min-h-12 items-center justify-between gap-3 py-3 transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
+                      >
                         <div className="min-w-0">
-                          <p className="font-display font-semibold text-foreground group-hover:text-primary">
+                          <p className="truncate text-sm font-medium text-foreground group-hover:text-primary">
                             {scan.productName}
                           </p>
-                          <p className="text-xs text-muted-foreground">
-                            {scan.applicationType === "rinse_off"
-                              ? t("common.rinseOff")
-                              : t("common.leaveOn")}{" "}
-                            • Nhận diện {Math.round(scan.coverageRatio * 100)}% bảng thành phần
+                          <p className="truncate text-xs text-muted-foreground">
+                            {scan.brand ?? (isEn ? "Manual formula" : "Công thức tự nhập")}
                           </p>
                         </div>
-                        <VerdictBadge verdict={scan.verdict} size="sm" />
-                      </div>
-                      {staleInfo.isStale && (
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-verdict-caution-fg">
-                          <AlertTriangle className="size-3.5" aria-hidden="true" />
-                          <span>Cần phân tích lại theo hồ sơ mới</span>
-                        </span>
-                      )}
-                    </Link>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="rounded-2xl border border-dashed border-border p-6 text-center space-y-3">
-                <p className="text-sm text-muted-foreground">
-                  {t("dashboard.emptyScans")}
+                        <div className="flex shrink-0 items-center gap-2">
+                          <VerdictBadge verdict={scan.verdict} size="sm" />
+                          <ArrowUpRight
+                            className="size-4 text-muted-foreground/70 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                            weight="light"
+                            aria-hidden="true"
+                          />
+                        </div>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+                  {isEn
+                    ? "No products analyzed yet. Browse the catalog or snap any label."
+                    : "Chưa có sản phẩm nào được kiểm tra. Chọn từ 185 sản phẩm có sẵn hoặc chụp ảnh nhãn."}
                 </p>
-                <div className="flex flex-wrap justify-center gap-2">
-                  <VerdictBadge verdict="compatible" size="sm" />
-                  <VerdictBadge verdict="caution" size="sm" />
-                  <VerdictBadge verdict="avoid" size="sm" />
-                  <VerdictBadge verdict="unknown" size="sm" />
-                </div>
+              )}
+            </div>
+
+            {recentScans.length === 0 && (
+              <div className="mt-5">
+                <Link
+                  href="/discover"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+                >
+                  <span>
+                    {isEn ? "Open cosmetic gallery" : "Mở thư viện mỹ phẩm"}
+                  </span>
+                  <ArrowRight className="size-3.5" aria-hidden="true" />
+                </Link>
               </div>
             )}
-          </CardContent>
-        </Card>
-      </FadeInUp>
+          </section>
+        </StaggerItem>
+
+        {/* Today's Routine */}
+        <StaggerItem>
+          <section className="flex h-full flex-col justify-between rounded-[26px] border border-border/70 bg-card/75 p-6">
+            <div>
+              <div className="flex items-baseline justify-between gap-2">
+                <h2 className="font-display text-xl font-medium tracking-tight text-foreground">
+                  {t("dashboard.routineTodayTitle")}
+                </h2>
+                <Link
+                  href="/routine"
+                  className="text-xs font-medium text-primary hover:underline"
+                >
+                  {isEn ? "Open routine →" : "Quản lý chu trình →"}
+                </Link>
+              </div>
+
+              {allSteps.length > 0 ? (
+                <div className="mt-4 space-y-4">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                      <span>
+                        {completedStepsCount}/{allSteps.length}{" "}
+                        {isEn ? "steps checked today" : "bước hoàn thành hôm nay"}
+                      </span>
+                      <span className="font-medium text-foreground">
+                        {routinePercent}%
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                      <div
+                        className="h-full rounded-full bg-primary transition-all duration-500"
+                        style={{ width: `${routinePercent}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {allSteps.slice(0, 5).map((step) => {
+                      const done = step.completedDates.includes(todayIso);
+                      const stepProduct = step.productId
+                        ? PRODUCT_BY_ID.get(step.productId)
+                        : undefined;
+                      const stepLabel =
+                        stepProduct?.name ??
+                        step.customProductName ??
+                        t(`routine.categories.${step.category}`);
+                      return (
+                        <span
+                          key={step.id}
+                          className={cn(
+                            "rounded-full border px-3 py-1 text-xs",
+                            done
+                              ? "border-primary/35 bg-primary/10 text-primary font-medium"
+                              : "border-border/80 bg-background/70 text-muted-foreground",
+                          )}
+                        >
+                          {stepLabel}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : (
+                <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+                  {isEn
+                    ? "Track your AM/PM lineup and let SafeLytic spot strong active conflicts."
+                    : "Sắp xếp các bước sáng/tối để phát hiện sớm xung đột giữa BHA, Retinol hay Vitamin C."}
+                </p>
+              )}
+            </div>
+
+            <div className="mt-5">
+              <Link
+                href="/routine"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+              >
+                <span>
+                  {allSteps.length > 0
+                    ? isEn
+                      ? "Check off today's steps"
+                      : "Cập nhật tick hôm nay"
+                    : isEn
+                      ? "Build your AM/PM routine"
+                      : "Thiết lập chu trình sáng / tối"}
+                </span>
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </section>
+        </StaggerItem>
+      </StaggerGrid>
     </div>
   );
 }

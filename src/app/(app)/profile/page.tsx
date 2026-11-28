@@ -3,21 +3,20 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  CheckCircle2,
-  Download,
-  Languages,
+  CheckCircle as CheckCircle2,
+  DownloadSimple as Download,
+  Translate as Languages,
   Moon,
   Plus,
-  Search,
-  ShieldAlert,
-  ShieldCheck,
-  Sparkles,
+  MagnifyingGlass as Search,
+  Prohibit as ShieldAlert,
+  CheckCircle as ShieldCheck,
   Sun,
-  Trash2,
-  UserCheck,
-} from "lucide-react";
+  Trash as Trash2,
+} from "@phosphor-icons/react";
 import { FadeInUp } from "@/components/shared/motion-primitives";
 import { SkinIngredientGuidePanel } from "@/components/shared/skin-ingredient-guide-panel";
+import { REACTION_META } from "@/components/shared/skin-reaction-logger";
 import { useTheme } from "@/components/shared/theme-provider";
 import { VerdictBadge } from "@/components/shared/verdict-badge";
 import { Badge } from "@/components/ui/badge";
@@ -53,7 +52,7 @@ import type { AllergyCertainty, AllergyEntry } from "@/types/domain";
 export default function ProfilePage() {
   const { t, locale, setLocale } = useT();
   const { theme, toggleTheme } = useTheme();
-  const { profile, analyses, savedProducts } = useSafeLyticData();
+  const { profile, analyses, savedProducts, reactionLogs } = useSafeLyticData();
 
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState<boolean>(false);
   const [notice, setNotice] = useState<string>("");
@@ -149,20 +148,17 @@ export default function ProfilePage() {
         <Card radius="hero">
           <CardHeader className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Badge variant="secondary">
-                <UserCheck className="size-3.5" aria-hidden="true" />
-                <span>
-                  {profile?.displayName ??
-                    (locale === "en" ? "New Member" : "Khách chưa lập hồ sơ")}
-                </span>
-              </Badge>
+              <p className="text-xs font-medium uppercase tracking-[0.16em] text-primary">
+                {profile?.displayName ??
+                  (locale === "en" ? "New Member" : "Khách chưa lập hồ sơ")}
+              </p>
               <Link
                 href="/onboarding"
                 className={cn(
                   buttonVariants({ variant: "default", size: "sm" }),
+                  "rounded-full px-4",
                 )}
               >
-                <Sparkles className="size-3.5" aria-hidden="true" />
                 <span>
                   {profile
                     ? t("profile.editProfileCta")
@@ -170,7 +166,7 @@ export default function ProfilePage() {
                 </span>
               </Link>
             </div>
-            <h1 className="font-display text-2xl font-bold text-foreground">
+            <h1 className="font-display text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
               {t("profile.title")}
             </h1>
             <CardDescription>{t("profile.subtitle")}</CardDescription>
@@ -312,7 +308,7 @@ export default function ProfilePage() {
                 {profile.allergies.map((al) => (
                   <span
                     key={al.id}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-verdict-avoid-border bg-verdict-avoid-bg px-3 py-1 text-xs font-semibold text-verdict-avoid-fg"
+                    className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-verdict-avoid-border bg-verdict-avoid-bg px-3 py-1 text-xs font-semibold text-verdict-avoid-fg break-words"
                   >
                     <ShieldAlert className="size-3.5" aria-hidden="true" />
                     <span>
@@ -460,6 +456,71 @@ export default function ProfilePage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Real-world Skin Reaction Journal */}
+      <Card radius="default" soft>
+        <CardHeader>
+          <CardTitle className="text-lg">
+            {locale === "en"
+              ? `Skin Reaction Journal (${reactionLogs.length})`
+              : `Nhật ký phản ứng thực tế (${reactionLogs.length})`}
+          </CardTitle>
+          <CardDescription>
+            {locale === "en"
+              ? "Your logged notes after real usage (days 1–30)."
+              : "Các ghi nhận cảm nhận thực tế sau khi bôi thử (ngày 1–30)."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-2.5">
+          {reactionLogs.length > 0 ? (
+            reactionLogs.slice(0, 8).map((entry) => {
+              const meta = REACTION_META[entry.status];
+              return (
+                <div
+                  key={entry.id}
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-display text-sm font-semibold text-foreground truncate">
+                        {entry.productName}
+                      </p>
+                      <span
+                        className={cn(
+                          "rounded-full border px-2.5 py-0.5 text-[11px] font-medium",
+                          meta.badgeClass,
+                        )}
+                      >
+                        {locale === "en" ? meta.labelEn : meta.labelVi}
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      {locale === "en" ? `Day ${entry.dayCount}` : `Ngày ${entry.dayCount}`}{" "}
+                      · {entry.createdAt.slice(0, 10)}
+                      {entry.note ? ` — ${entry.note}` : ""}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    aria-label={`Delete log ${entry.productName}`}
+                    onClick={() => void SafeLyticRepository.deleteReactionLog(entry.id)}
+                  >
+                    <Trash2 className="size-3.5" aria-hidden="true" />
+                  </Button>
+                </div>
+              );
+            })
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              {locale === "en"
+                ? "No reaction logs yet. Open any product analysis to record how your skin responded."
+                : "Chưa có nhật ký phản ứng nào. Mở trang phân tích một sản phẩm để ghi lại cảm nhận sau khi dùng."}
+            </p>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Preferences & Persona Switcher */}
       <Card radius="default" soft>

@@ -1,41 +1,24 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
   Check,
-  CheckCircle2,
-  Compass,
+  MagnifyingGlass,
   Plus,
-  RotateCcw,
-  ScanLine,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  Trash2,
-  UserCheck,
-} from "lucide-react";
-import { motion } from "motion/react";
+  X,
+} from "@phosphor-icons/react";
+import { SkinTraitGlyph } from "@/components/shared/atelier-art";
 import {
   ErrorSummary,
   type ErrorSummaryItem,
 } from "@/components/shared/error-summary";
-import {
-  AnimatedStepPanel,
-  FadeInUp,
-} from "@/components/shared/motion-primitives";
+import { AnimatedStepPanel } from "@/components/shared/motion-primitives";
 import { SkinIngredientGuidePanel } from "@/components/shared/skin-ingredient-guide-panel";
-import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -61,7 +44,6 @@ import { SafeLyticRepository } from "@/lib/storage/repository";
 import { generateUuidV7 } from "@/lib/storage/sync-engine";
 import { cn } from "@/lib/utils";
 import type {
-  AllergyCertainty,
   AllergyEntry,
   ExperienceLevel,
   SensitivityLevel,
@@ -77,82 +59,43 @@ const EXPERIENCE_LEVELS: ExperienceLevel[] = [
   "intermediate",
   "enthusiast",
 ];
-const ALL_CONCERNS: Array<{ key: SkinConcern; hintVi: string; hintEn: string }> = [
-  { key: "acne", hintVi: "Mụn ẩn, mụn sưng, đầu đen", hintEn: "Breakouts, blackheads, clogged pores" },
-  { key: "pores", hintVi: "Đổ dầu chữ T, lỗ chân lông rõ", hintEn: "Oily T-zone & enlarged pores" },
-  { key: "dehydration", hintVi: "Khô căng, thiếu nước bề mặt", hintEn: "Tightness & surface dehydration" },
-  { key: "redness", hintVi: "Dễ ửng đỏ, châm chích khi đổi đồ", hintEn: "Flushing & stinging sensitivity" },
-  { key: "hyperpigmentation", hintVi: "Thâm sau mụn, đốm nâu", hintEn: "Post-acne marks & uneven tone" },
-  { key: "dullness", hintVi: "Thiếu sức sống, kém rạng rỡ", hintEn: "Tired & dull complexion" },
-  { key: "barrier_damage", hintVi: "Đang bong tróc, rát sau treatment", hintEn: "Flaking or over-exfoliated barrier" },
-  { key: "aging", hintVi: "Nếp nhăn mảnh, kém đàn hồi", hintEn: "Fine lines & early elasticity loss" },
+
+const ALL_CONCERNS: Array<{ key: SkinConcern; vi: string; en: string }> = [
+  { key: "acne", vi: "Mụn & bít tắc", en: "Breakouts & pores" },
+  { key: "pores", vi: "Đổ dầu & lỗ chân lông", en: "Oiliness & pores" },
+  { key: "dehydration", vi: "Khô căng thiếu nước", en: "Dehydration" },
+  { key: "redness", vi: "Dễ ửng đỏ / kích ứng", en: "Redness & stinging" },
+  { key: "hyperpigmentation", vi: "Thâm mụn & đốm nâu", en: "Dark marks" },
+  { key: "dullness", vi: "Kém rạng rỡ", en: "Dullness" },
+  { key: "barrier_damage", vi: "Hàng rào da đang yếu", en: "Compromised barrier" },
+  { key: "aging", vi: "Nếp nhăn & đàn hồi", en: "Fine lines & firmness" },
 ];
 
-const FRIENDLY_WATCHLIST_PRESETS: Array<{
-  id: string;
-  titleVi: string;
-  titleEn: string;
-  descVi: string;
-  descEn: string;
-}> = [
-  {
-    id: "ing-parfum",
-    titleVi: "Hương liệu (Parfum / Fragrance)",
-    titleEn: "Fragrance (Parfum)",
-    descVi: "Dễ gây đỏ rát, châm chích da nhạy cảm",
-    descEn: "Common trigger for sensitive skin",
-  },
-  {
-    id: "ing-alcohol-denat",
-    titleVi: "Cồn khô (Alcohol Denat.)",
-    titleEn: "Drying Alcohol (Alcohol Denat.)",
-    descVi: "Dễ làm khô căng khi đứng đầu bảng",
-    descEn: "Can strip moisture in high amounts",
-  },
-  {
-    id: "ing-sodium-lauryl-sulfate",
-    titleVi: "Chất tạo bọt mạnh (SLS)",
-    titleEn: "Harsh Surfactant (SLS)",
-    descVi: "Có thể gây khô rít sau khi rửa mặt",
-    descEn: "Harsh foaming cleanser agent",
-  },
-  {
-    id: "ing-methylisothiazolinone",
-    titleVi: "Chất bảo quản MIT",
-    titleEn: "Preservative MIT",
-    descVi: "Nguy cơ cao gây viêm da tiếp xúc",
-    descEn: "High contact dermatitis risk",
-  },
-  {
-    id: "ing-cocos-nucifera-oil",
-    titleVi: "Dầu dừa (Cocos Nucifera Oil)",
-    titleEn: "Coconut Oil",
-    descVi: "Dễ bít tắc lỗ chân lông với da dầu mụn",
-    descEn: "Comedogenic for oily, acne skin",
-  },
-  {
-    id: "ing-isopropyl-myristate",
-    titleVi: "Isopropyl Myristate",
-    titleEn: "Isopropyl Myristate",
-    descVi: "Chỉ số sinh nhân mụn cao (5/5)",
-    descEn: "High comedogenic rating (5/5)",
-  },
+const QUICK_AVOID_PRESETS = [
+  { id: "ing-parfum", vi: "Hương liệu", en: "Fragrance (Parfum)" },
+  { id: "ing-alcohol-denat", vi: "Cồn khô", en: "Alcohol Denat." },
+  { id: "ing-sodium-lauryl-sulfate", vi: "SLS tạo bọt mạnh", en: "Harsh SLS" },
+  { id: "ing-cocos-nucifera-oil", vi: "Dầu dừa (dễ bí)", en: "Coconut Oil" },
+  { id: "ing-methylisothiazolinone", vi: "Bảo quản MIT", en: "MIT Preservative" },
 ];
 
 export default function OnboardingPage() {
   const { t, locale } = useT();
   const { profile } = useSafeLyticData();
   const topRef = useRef<HTMLDivElement>(null);
+  const autoAdvanceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isEn = locale === "en";
 
+  // Steps 1..4 = quick quiz; Step 5 = result reveal
   const [step, setStep] = useState<number>(1);
-  const [direction, setDirection] = useState<number>(1);
   const [displayName, setDisplayName] = useState<string>("");
 
-  // Step 1 diagnostic quiz state
-  const [oilResponse, setOilResponse] = useState<OilResponseAnswer>("shine_tzone");
-  const [reactivity, setReactivity] = useState<ReactivityAnswer>("occasional_active");
-  const [activesHabit, setActivesHabit] = useState<ActivesHabitAnswer>("basic_only");
-  const [manualOverrideOpen, setManualOverrideOpen] = useState<boolean>(false);
+  const [oilResponse, setOilResponse] =
+    useState<OilResponseAnswer>("shine_tzone");
+  const [reactivity, setReactivity] =
+    useState<ReactivityAnswer>("occasional_active");
+  const [activesHabit, setActivesHabit] =
+    useState<ActivesHabitAnswer>("basic_only");
 
   const [skinType, setSkinType] = useState<SkinType>("combination");
   const [sensitivityLevel, setSensitivityLevel] =
@@ -163,14 +106,13 @@ export default function OnboardingPage() {
   const [concerns, setConcerns] = useState<SkinConcern[]>([]);
   const [allergies, setAllergies] = useState<AllergyEntry[]>([]);
   const [newAllergyName, setNewAllergyName] = useState<string>("");
-  const [newAllergyCertainty, setNewAllergyCertainty] =
-    useState<AllergyCertainty>("confirmed");
   const [watchlistIds, setWatchlistIds] = useState<string[]>([]);
-  const [consentChecked, setConsentChecked] = useState<boolean>(false);
+  const [consentChecked, setConsentChecked] = useState<boolean>(true);
   const [errors, setErrors] = useState<ErrorSummaryItem[]>([]);
   const [focusTrigger, setFocusTrigger] = useState<number>(0);
-  const [savedNotice, setSavedNotice] = useState<string>("");
-  const [completedProfile, setCompletedProfile] = useState<SkinProfile | null>(null);
+  const [completedProfile, setCompletedProfile] = useState<SkinProfile | null>(
+    null,
+  );
 
   useEffect(() => {
     let active = true;
@@ -191,29 +133,41 @@ export default function OnboardingPage() {
     });
     return () => {
       active = false;
+      if (autoAdvanceRef.current) clearTimeout(autoAdvanceRef.current);
     };
   }, []);
 
-  const goToStep = (nextStep: number) => {
-    setDirection(nextStep >= step ? 1 : -1);
-    setStep(nextStep);
-    setErrors([]);
-    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const clearPendingAdvance = () => {
+    if (autoAdvanceRef.current) {
+      clearTimeout(autoAdvanceRef.current);
+      autoAdvanceRef.current = null;
+    }
   };
 
-  const applyQuizTraitChange = (
+  const goToStep = (next: number) => {
+    clearPendingAdvance();
+    setStep(Math.max(1, Math.min(5, next)));
+  };
+
+  const syncTraitsAndAdvance = (
     nextOil: OilResponseAnswer,
-    nextReact: ReactivityAnswer,
+    nextReactivity: ReactivityAnswer,
     nextHabit: ActivesHabitAnswer,
+    nextStep: number,
   ) => {
     const derived = deriveSkinTraitsFromQuiz({
       oilResponse: nextOil,
-      reactivity: nextReact,
+      reactivity: nextReactivity,
       activesHabit: nextHabit,
     });
     setSkinType(derived.skinType);
     setSensitivityLevel(derived.sensitivityLevel);
     setExperienceLevel(derived.experienceLevel);
+
+    clearPendingAdvance();
+    autoAdvanceRef.current = setTimeout(() => {
+      setStep(nextStep);
+    }, 240);
   };
 
   const handleLoadPersona = async (personaId: string) => {
@@ -232,11 +186,7 @@ export default function OnboardingPage() {
       setWatchlistIds(applied.watchlistIngredientIds);
       setConsentChecked(true);
       setErrors([]);
-      setSavedNotice(
-        `Đã nạp hồ sơ mẫu: ${applied.displayName ?? personaId}`,
-      );
       setCompletedProfile(applied);
-      setDirection(1);
       setStep(5);
     }
   };
@@ -258,6 +208,7 @@ export default function OnboardingPage() {
   const handleAddAllergy = (customName?: string, customId?: string) => {
     const trimmed = (customName ?? newAllergyName).trim();
     if (!trimmed) return;
+
     const resolved = customId
       ? { ingredient: { id: customId, inciName: trimmed } }
       : resolveSingleIngredient(trimmed);
@@ -279,8 +230,9 @@ export default function OnboardingPage() {
       id: generateUuidV7(),
       ingredientName: finalName,
       matchedIngredientId: finalId,
-      certainty: newAllergyCertainty,
+      certainty: "confirmed",
     };
+
     setAllergies((prev) => [...prev, entry]);
     setNewAllergyName("");
   };
@@ -288,11 +240,6 @@ export default function OnboardingPage() {
   const handleRemoveAllergy = (id: string) => {
     setAllergies((prev) => prev.filter((a) => a.id !== id));
   };
-
-  const autocompleteMatches =
-    newAllergyName.trim().length >= 2
-      ? searchQuickIngredientsVi(newAllergyName, 6)
-      : [];
 
   const handleFinalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -324,7 +271,7 @@ export default function OnboardingPage() {
       id: profile?.id ?? generateUuidV7(),
       personaId: undefined,
       displayName:
-        displayName.trim() || (locale === "en" ? "SafeLytic Member" : "Hồ sơ của tôi"),
+        displayName.trim() || (isEn ? "My Skin Profile" : "Hồ sơ của tôi"),
       skinType,
       sensitivityLevel,
       concerns,
@@ -338,755 +285,607 @@ export default function OnboardingPage() {
     });
 
     setCompletedProfile(saved);
-    setDirection(1);
     setStep(5);
     topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const quickAllergySuggestions = newAllergyName.trim()
+    ? searchQuickIngredientsVi(newAllergyName, 4)
+    : [];
+
+  const activeProfile = completedProfile ?? profile;
   const progressPct = step >= 5 ? 100 : step * 25;
 
   return (
-    <div ref={topRef} className="space-y-5">
-      {/* Header + Animated Progress Bar */}
-      <FadeInUp>
-        <Card radius="hero" className="bg-card/95 backdrop-blur-md">
-          <CardHeader className="space-y-3 pb-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <Badge variant="secondary">
-                <Sparkles className="size-3.5" aria-hidden="true" />
-                <span>
-                  {step >= 5
-                    ? locale === "en"
-                      ? "Survey Complete"
-                      : "Hoàn tất khảo sát"
-                    : t("onboarding.stepCounter", { current: step, total: 4 })}
-                </span>
-              </Badge>
-              <Badge variant="outline">
-                {locale === "en" ? "Under 60 seconds" : "Khoảng 60 giây"}
-              </Badge>
-            </div>
-
-            <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
-              {step >= 5
-                ? locale === "en"
-                  ? "Your Personalized Skin Blueprint"
-                  : "Kết quả khảo sát làn da của bạn"
-                : t("onboarding.title")}
-            </h1>
-            <CardDescription>
-              {step >= 5
-                ? locale === "en"
-                  ? "Your device profile is saved. Below are ingredients matched to your skin."
-                  : "Hồ sơ da đã được lưu trên thiết bị. Dưới đây là gợi ý thành phần nên tìm và nên tránh dành riêng cho bạn."
-                : t("onboarding.subtitle")}
-            </CardDescription>
-
-            {/* Animated Progress Bar */}
-            <div className="space-y-1.5 pt-1">
-              <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-                <motion.div
-                  className="h-full rounded-full bg-primary"
-                  initial={{ width: 0 }}
-                  animate={{ width: `${progressPct}%` }}
-                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                />
-              </div>
-            </div>
-          </CardHeader>
-
-          {step === 1 && (
-            <CardContent className="pt-0 space-y-2.5">
-              <div className="rounded-2xl border border-border/80 bg-card-soft/75 p-3">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    {t("onboarding.personaQuickTitle")}:
-                  </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {SAMPLE_PERSONAS.map((p) => (
-                      <Button
-                        key={p.id}
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleLoadPersona(p.id)}
-                        className="h-8 text-xs"
-                      >
-                        <UserCheck className="size-3.5 text-primary" aria-hidden="true" />
-                        <span>{locale === "vi" ? p.badgeVi : p.badgeEn}</span>
-                      </Button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-              {savedNotice && (
-                <p
-                  role="status"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-verdict-compatible-fg"
-                >
-                  <CheckCircle2 className="size-4" aria-hidden="true" />
-                  <span>{savedNotice}</span>
-                </p>
-              )}
-            </CardContent>
-          )}
-        </Card>
-      </FadeInUp>
-
-      <ErrorSummary errors={errors} focusTrigger={focusTrigger} />
-
-      {/* Compact Single-Line Step Indicator Tabs (hidden on final result view) */}
+    <div ref={topRef} className="mx-auto max-w-2xl space-y-6 pb-8">
+      {/* Slim Editorial Progress Bar */}
       {step <= 4 && (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {[
-            { num: 1, label: t("onboarding.steps.skinTypeTitle") },
-            { num: 2, label: t("onboarding.steps.concernsTitle") },
-            { num: 3, label: t("onboarding.steps.allergiesTitle") },
-            { num: 4, label: t("onboarding.steps.consentTitle") },
-          ].map((item) => {
-            const active = step === item.num;
-            const done = step > item.num;
-            return (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
+            {step > 1 ? (
               <button
-                key={item.num}
                 type="button"
-                onClick={() => goToStep(item.num)}
-                className={`relative flex min-h-11 items-center gap-2 rounded-2xl border px-3 py-2 text-left text-xs font-semibold transition-all cursor-pointer ${
-                  active
-                    ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                    : done
-                      ? "border-verdict-compatible-border/60 bg-verdict-compatible-bg/40 text-verdict-compatible-fg"
-                      : "border-border bg-card text-foreground hover:bg-accent"
-                }`}
+                onClick={() => goToStep(step - 1)}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-2.5 text-foreground/80 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-background/20 font-mono text-xs">
-                  {done ? <Check className="size-3.5" aria-hidden="true" /> : item.num}
-                </span>
-                <span className="truncate">{item.label}</span>
+                <ArrowLeft className="size-3.5" aria-hidden="true" />
+                <span>{isEn ? "Back" : "Quay lại"}</span>
               </button>
-            );
-          })}
+            ) : (
+              <span className="font-medium uppercase tracking-[0.18em] text-primary">
+                {isEn ? "Skin Studio · 4 Taps" : "Khảo sát da · 4 chạm"}
+              </span>
+            )}
+            <span className="font-mono text-xs tabular-nums">
+              0{step} / 04
+            </span>
+          </div>
+
+          <div className="h-1 w-full overflow-hidden rounded-full bg-border/60">
+            <div
+              className="h-full rounded-full bg-primary transition-all duration-300 ease-out"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
         </div>
       )}
 
-      {/* Animated Multi-Step Survey + Result Screen */}
-      {step <= 4 ? (
-        <form onSubmit={handleFinalSubmit} noValidate>
-          <AnimatedStepPanel stepKey={step} direction={direction}>
-            {/* Step 1: Natural Behavioral Questions -> Auto Skin Classification */}
-            {step === 1 && (
-              <Card radius="default" soft>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-lg">
-                    {locale === "en"
-                      ? "How does your skin behave day-to-day?"
-                      : "Làn da của bạn thường phản ứng thế nào?"}
-                  </CardTitle>
-                  <CardDescription>
-                    {locale === "en"
-                      ? "Answer based on how your face feels — SafeLytic calculates your skin type automatically."
-                      : "Chọn theo cảm nhận thực tế, hệ thống sẽ tự phân loại da cho bạn (không cần tự đoán)."}
-                  </CardDescription>
-                </CardHeader>
+      <ErrorSummary errors={errors} focusTrigger={focusTrigger} />
 
-                <CardContent className="space-y-6">
-                  <div className="space-y-2">
-                    <Label htmlFor="field-display-name">
-                      {locale === "en"
-                        ? "Your name or nickname (optional)"
-                        : "Tên gọi của bạn (tùy chọn)"}
+      <form onSubmit={handleFinalSubmit} noValidate>
+        <AnimatedStepPanel stepKey={step}>
+          {/* SLIDE 1: Oil & Hydration Response */}
+          {step === 1 && (
+            <div className="space-y-6 pt-2">
+              <div className="space-y-2">
+                <h1 className="font-display text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
+                  {isEn
+                    ? "How does your skin feel 2 hours after cleansing?"
+                    : "Sau khi rửa mặt 2 tiếng (chưa bôi kem), da bạn thấy thế nào?"}
+                </h1>
+                <p className="text-sm text-muted-foreground">
+                  {isEn
+                    ? "Tap one card to continue automatically."
+                    : "Chạm chọn 1 đáp án — hệ thống tự chuyển tiếp."}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {OIL_RESPONSE_OPTIONS.map((opt) => {
+                  const selected = oilResponse === opt.value;
+                  const swatchSrc =
+                    opt.value === "shine_all"
+                      ? "/images/atelier/skin-oily.jpg"
+                      : opt.value === "shine_tzone"
+                        ? "/images/atelier/skin-tzone.jpg"
+                        : opt.value === "tight_dry"
+                          ? "/images/atelier/skin-dry.jpg"
+                          : "/images/atelier/skin-balanced.jpg";
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        setOilResponse(opt.value);
+                        syncTraitsAndAdvance(
+                          opt.value,
+                          reactivity,
+                          activesHabit,
+                          2,
+                        );
+                      }}
+                      className={cn(
+                        "group flex min-h-32 flex-col justify-between rounded-[22px] border p-4 text-left transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        selected
+                          ? "border-primary bg-primary/8 shadow-sm ring-1 ring-primary/30"
+                          : "border-border/80 bg-card/85 hover:border-primary/45",
+                      )}
+                    >
+                      <div className="flex w-full items-start justify-between gap-2">
+                        <div className="relative size-12 overflow-hidden rounded-xl border border-border/70 bg-muted">
+                          <Image
+                            src={swatchSrc}
+                            alt={isEn ? opt.titleEn : opt.titleVi}
+                            width={96}
+                            height={96}
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                        </div>
+                        {selected && (
+                          <span className="flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                            <Check className="size-3" weight="bold" />
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-3 space-y-1">
+                        <p className="text-sm font-semibold text-foreground">
+                          {isEn ? opt.titleEn : opt.titleVi}
+                        </p>
+                        <p className="text-xs leading-relaxed text-muted-foreground">
+                          {isEn ? opt.descEn : opt.descVi}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Quiet shortcut for testing with persona */}
+              <div className="flex flex-wrap items-center gap-2 pt-2 text-xs text-muted-foreground">
+                <span>
+                  {isEn ? "Or load a sample profile:" : "Hoặc dùng nhanh mẫu có sẵn:"}
+                </span>
+                {SAMPLE_PERSONAS.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => handleLoadPersona(p.id)}
+                    className="rounded-full border border-border/75 bg-card/65 px-3 py-1 text-xs font-medium text-foreground/85 hover:border-primary/45"
+                  >
+                    {p.profile.displayName}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* SLIDE 2: Reactivity */}
+          {step === 2 && (
+            <div className="space-y-6 pt-2">
+              <div className="space-y-2">
+                <h1 className="font-display text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
+                  {isEn
+                    ? "How easily does your skin flush or sting with new products?"
+                    : "Khi đổi mỹ phẩm mới hoặc đi nắng, da phản ứng ra sao?"}
+                </h1>
+                <p className="text-sm text-muted-foreground">
+                  {isEn
+                    ? "Helps calibrate concentration and fragrance caution."
+                    : "Giúp SafeLytic điều chỉnh ngưỡng cảnh báo hương liệu & acid."}
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                {REACTIVITY_OPTIONS.map((opt) => {
+                  const selected = reactivity === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        setReactivity(opt.value);
+                        syncTraitsAndAdvance(
+                          oilResponse,
+                          opt.value,
+                          activesHabit,
+                          3,
+                        );
+                      }}
+                      className={cn(
+                        "flex w-full items-center justify-between gap-4 rounded-[22px] border p-5 text-left transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        selected
+                          ? "border-primary bg-primary/8 shadow-sm ring-1 ring-primary/30"
+                          : "border-border/80 bg-card/85 hover:border-primary/45",
+                      )}
+                    >
+                      <div className="flex items-start gap-3.5">
+                        <SkinTraitGlyph
+                          kind={opt.value}
+                          className="mt-0.5 size-8 shrink-0 text-primary"
+                        />
+                        <div className="space-y-1">
+                          <p className="text-sm font-semibold text-foreground">
+                            {isEn ? opt.titleEn : opt.titleVi}
+                          </p>
+                          <p className="text-xs leading-relaxed text-muted-foreground">
+                            {isEn ? opt.descEn : opt.descVi}
+                          </p>
+                        </div>
+                      </div>
+                      {selected && (
+                        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                          <Check className="size-3.5" weight="bold" />
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* SLIDE 3: Actives Habit */}
+          {step === 3 && (
+            <div className="space-y-6 pt-2">
+              <div className="space-y-2">
+                <h1 className="font-display text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
+                  {isEn
+                    ? "How familiar are you with active treatments?"
+                    : "Bạn đã quen dùng hoạt chất mạnh (BHA, Retinol, Vitamin C) chưa?"}
+                </h1>
+                <p className="text-sm text-muted-foreground">
+                  {isEn
+                    ? "Prevents recommending overly harsh formulas too soon."
+                    : "Tránh gợi ý các sản phẩm treatment nồng độ cao vượt ngưỡng da."}
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                {ACTIVES_HABIT_OPTIONS.map((opt) => {
+                  const selected = activesHabit === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        setActivesHabit(opt.value);
+                        syncTraitsAndAdvance(
+                          oilResponse,
+                          reactivity,
+                          opt.value,
+                          4,
+                        );
+                      }}
+                      className={cn(
+                        "flex w-full items-center justify-between gap-4 rounded-[22px] border p-5 text-left transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        selected
+                          ? "border-primary bg-primary/8 shadow-sm ring-1 ring-primary/30"
+                          : "border-border/80 bg-card/85 hover:border-primary/45",
+                      )}
+                    >
+                      <div className="space-y-1">
+                        <p className="text-sm font-semibold text-foreground">
+                          {isEn ? opt.titleEn : opt.titleVi}
+                        </p>
+                        <p className="text-xs leading-relaxed text-muted-foreground">
+                          {isEn ? opt.descEn : opt.descVi}
+                        </p>
+                      </div>
+                      {selected && (
+                        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                          <Check className="size-3.5" weight="bold" />
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* SLIDE 4: Concerns, Quick Avoid & 1-Tap Save */}
+          {step === 4 && (
+            <div className="space-y-7 pt-2">
+              <div className="space-y-2">
+                <p className="text-xs font-medium text-primary">
+                  {formatSkinTypeLabel(skinType, locale)} ·{" "}
+                  {formatSensitivityLabel(sensitivityLevel, locale)} ·{" "}
+                  {formatExperienceLabel(experienceLevel, locale)}
+                </p>
+                <h1 className="font-display text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
+                  {isEn
+                    ? "Anything you want to focus on or skip?"
+                    : "Chạm chọn điều bạn quan tâm & chất muốn kiêng"}
+                </h1>
+              </div>
+
+              {/* Skin Concerns Pills */}
+              <div className="space-y-2.5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  {isEn ? "Current skin priorities" : "Mục tiêu chăm da"}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {ALL_CONCERNS.map((c) => {
+                    const active = concerns.includes(c.key);
+                    return (
+                      <button
+                        key={c.key}
+                        type="button"
+                        onClick={() => toggleConcern(c.key)}
+                        className={cn(
+                          "min-h-10 rounded-full border px-4 py-1.5 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          active
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border/80 bg-card/80 text-foreground/85 hover:border-primary/45",
+                        )}
+                      >
+                        {isEn ? c.en : c.vi}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Quick Avoid & Custom Allergy Search */}
+              <div className="space-y-3">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  {isEn
+                    ? "Quick skip list (optional)"
+                    : "Muốn né nhanh (tuỳ chọn)"}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {QUICK_AVOID_PRESETS.map((item) => {
+                    const active = watchlistIds.includes(item.id);
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => toggleWatchlist(item.id)}
+                        className={cn(
+                          "min-h-9 rounded-full border px-3.5 py-1 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          active
+                            ? "border-verdict-avoid-border bg-verdict-avoid-bg text-verdict-avoid-fg"
+                            : "border-border/80 bg-card/75 text-muted-foreground hover:text-foreground",
+                        )}
+                      >
+                        {isEn ? item.en : item.vi}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Inline Allergy Input */}
+                <div className="flex items-center gap-2 pt-1">
+                  <div className="relative flex-1">
+                    <MagnifyingGlass
+                      className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
+                      weight="light"
+                    />
+                    <Input
+                      id="allergy-input"
+                      value={newAllergyName}
+                      onChange={(e) => setNewAllergyName(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          handleAddAllergy();
+                        }
+                      }}
+                      placeholder={
+                        isEn
+                          ? "Add specific ingredient allergy..."
+                          : "Thêm hoạt chất bạn từng bị dị ứng..."
+                      }
+                      className="rounded-full pl-9 text-xs"
+                    />
+                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="rounded-full"
+                    onClick={() => handleAddAllergy()}
+                  >
+                    <Plus className="size-3.5" />
+                    <span>{isEn ? "Add" : "Thêm"}</span>
+                  </Button>
+                </div>
+
+                {quickAllergySuggestions.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {quickAllergySuggestions.map((ing) => (
+                      <button
+                        key={ing.id}
+                        type="button"
+                        onClick={() => handleAddAllergy(ing.inciName, ing.id)}
+                        className="rounded-full border border-border bg-card px-2.5 py-1 text-xs text-foreground/85 hover:border-primary/50"
+                      >
+                        + {ing.inciName}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {allergies.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {allergies.map((al) => (
+                      <span
+                        key={al.id}
+                        className="inline-flex items-center gap-1 rounded-full border border-verdict-avoid-border bg-verdict-avoid-bg px-3 py-1 text-xs font-medium text-verdict-avoid-fg"
+                      >
+                        <span>{al.ingredientName}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveAllergy(al.id)}
+                          aria-label={`Remove ${al.ingredientName}`}
+                          className="rounded-full p-0.5 hover:bg-black/10"
+                        >
+                          <X className="size-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Optional Manual Fine-Tune Accordion */}
+              <details className="rounded-2xl border border-border/70 bg-card/65 px-4 py-3 text-xs">
+                <summary className="cursor-pointer font-medium text-foreground/85 select-none">
+                  {isEn
+                    ? "Customize nickname or skin type manually"
+                    : "Tùy chỉnh tên gọi & loại da thủ công (nếu muốn)"}
+                </summary>
+                <div className="mt-4 space-y-4">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="field-display-name" className="text-xs">
+                      {isEn ? "Profile name" : "Tên hồ sơ"}
                     </Label>
                     <Input
                       id="field-display-name"
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
-                      placeholder="VD: Lan Anh, Minh..."
+                      placeholder={
+                        isEn ? "e.g. An's skin" : "VD: Da của An"
+                      }
+                      className="rounded-xl text-xs"
                     />
                   </div>
-
-                  {/* Q1: Post-cleanse feel -> Skin Type */}
-                  <div id="field-skin-type" tabIndex={-1} className="space-y-2.5">
-                    <Label className="text-sm font-bold text-foreground">
-                      1. Sau khi rửa mặt 1–2 tiếng (chưa bôi gì), da bạn thấy thế nào? *
-                    </Label>
-                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                      {OIL_RESPONSE_OPTIONS.map((opt) => {
-                        const selected = oilResponse === opt.value;
-                        return (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            onClick={() => {
-                              setOilResponse(opt.value);
-                              applyQuizTraitChange(opt.value, reactivity, activesHabit);
-                            }}
-                            aria-pressed={selected}
-                            className={`flex flex-col items-start gap-1 rounded-2xl border p-3.5 text-left transition-all cursor-pointer active:scale-[0.99] ${
-                              selected
-                                ? "border-primary bg-secondary/85 text-secondary-foreground ring-2 ring-primary/25 shadow-xs"
-                                : "border-border bg-card text-foreground hover:border-primary/40 hover:bg-muted/50"
-                            }`}
-                          >
-                            <span className="flex w-full items-center justify-between gap-2 text-sm font-semibold">
-                              <span>{locale === "en" ? opt.titleEn : opt.titleVi}</span>
-                              {selected && (
-                                <CheckCircle2
-                                  className="size-4 shrink-0 text-primary"
-                                  aria-hidden="true"
-                                />
-                              )}
-                            </span>
-                            <span className="text-xs leading-relaxed text-muted-foreground">
-                              {locale === "en" ? opt.descEn : opt.descVi}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Q2: Reactivity -> Sensitivity */}
-                  <div className="space-y-2.5">
-                    <Label className="text-sm font-bold text-foreground">
-                      2. Khi đổi mỹ phẩm mới hoặc đi nắng gió, da có dễ đỏ rát/châm chích?
-                    </Label>
-                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                      {REACTIVITY_OPTIONS.map((opt) => {
-                        const selected = reactivity === opt.value;
-                        return (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            onClick={() => {
-                              setReactivity(opt.value);
-                              applyQuizTraitChange(oilResponse, opt.value, activesHabit);
-                            }}
-                            aria-pressed={selected}
-                            className={`flex flex-col items-start gap-1 rounded-2xl border p-3.5 text-left transition-all cursor-pointer active:scale-[0.99] ${
-                              selected
-                                ? "border-primary bg-secondary/85 text-secondary-foreground ring-2 ring-primary/25 shadow-xs"
-                                : "border-border bg-card text-foreground hover:border-primary/40 hover:bg-muted/50"
-                            }`}
-                          >
-                            <span className="flex w-full items-center justify-between gap-2 text-sm font-semibold">
-                              <span>{locale === "en" ? opt.titleEn : opt.titleVi}</span>
-                              {selected && (
-                                <CheckCircle2
-                                  className="size-4 shrink-0 text-primary"
-                                  aria-hidden="true"
-                                />
-                              )}
-                            </span>
-                            <span className="text-xs leading-relaxed text-muted-foreground">
-                              {locale === "en" ? opt.descEn : opt.descVi}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Q3: Experience */}
-                  <div className="space-y-2.5">
-                    <Label className="text-sm font-bold text-foreground">
-                      3. Thói quen chăm da hiện tại của bạn đang ở mức nào?
-                    </Label>
-                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                      {ACTIVES_HABIT_OPTIONS.map((opt) => {
-                        const selected = activesHabit === opt.value;
-                        return (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            onClick={() => {
-                              setActivesHabit(opt.value);
-                              applyQuizTraitChange(oilResponse, reactivity, opt.value);
-                            }}
-                            aria-pressed={selected}
-                            className={`flex flex-col items-start gap-1 rounded-2xl border p-3.5 text-left transition-all cursor-pointer active:scale-[0.99] ${
-                              selected
-                                ? "border-primary bg-secondary/85 text-secondary-foreground ring-2 ring-primary/25 shadow-xs"
-                                : "border-border bg-card text-foreground hover:border-primary/40 hover:bg-muted/50"
-                            }`}
-                          >
-                            <span className="flex w-full items-center justify-between gap-2 text-sm font-semibold">
-                              <span>{locale === "en" ? opt.titleEn : opt.titleVi}</span>
-                              {selected && (
-                                <CheckCircle2
-                                  className="size-4 shrink-0 text-primary"
-                                  aria-hidden="true"
-                                />
-                              )}
-                            </span>
-                            <span className="text-xs leading-relaxed text-muted-foreground">
-                              {locale === "en" ? opt.descEn : opt.descVi}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Live Diagnostic Preview + Optional Manual Override */}
-                  <div className="rounded-2xl border border-primary/25 bg-secondary/35 p-3.5 space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="space-y-0.5">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                          Kết quả nhận định tạm thời
-                        </p>
-                        <p className="font-display text-sm font-bold text-foreground">
-                          {formatSkinTypeLabel(skinType, locale)} •{" "}
-                          {formatSensitivityLabel(sensitivityLevel, locale)} •{" "}
-                          {formatExperienceLabel(experienceLevel, locale)}
-                        </p>
-                      </div>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setManualOverrideOpen((p) => !p)}
-                      >
-                        {manualOverrideOpen ? "Ẩn chỉnh tay" : "Tự chỉnh tay"}
-                      </Button>
-                    </div>
-
-                    {manualOverrideOpen && (
-                      <div className="grid grid-cols-1 gap-3 border-t border-border/60 pt-3 sm:grid-cols-3">
-                        <div className="space-y-1.5">
-                          <Label className="text-xs">Loại da</Label>
-                          <div className="flex flex-wrap gap-1.5">
-                            {SKIN_TYPES.map((st) => (
-                              <button
-                                key={st}
-                                type="button"
-                                onClick={() => setSkinType(st)}
-                                className={`rounded-full border px-2.5 py-1 text-xs font-semibold cursor-pointer ${
-                                  skinType === st
-                                    ? "border-primary bg-primary text-primary-foreground"
-                                    : "border-border bg-card text-foreground"
-                                }`}
-                              >
-                                {t(`onboarding.skinTypes.${st}`)}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <Label className="text-xs">Nhạy cảm</Label>
-                          <div className="flex flex-wrap gap-1.5">
-                            {SENSITIVITY_LEVELS.map((lvl) => (
-                              <button
-                                key={lvl}
-                                type="button"
-                                onClick={() => setSensitivityLevel(lvl)}
-                                className={`rounded-full border px-2.5 py-1 text-xs font-semibold cursor-pointer ${
-                                  sensitivityLevel === lvl
-                                    ? "border-primary bg-primary text-primary-foreground"
-                                    : "border-border bg-card text-foreground"
-                                }`}
-                              >
-                                {t(`onboarding.sensitivityLevels.${lvl}`)}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <Label className="text-xs">Kinh nghiệm</Label>
-                          <div className="flex flex-wrap gap-1.5">
-                            {EXPERIENCE_LEVELS.map((exp) => (
-                              <button
-                                key={exp}
-                                type="button"
-                                onClick={() => setExperienceLevel(exp)}
-                                className={`rounded-full border px-2.5 py-1 text-xs font-semibold cursor-pointer ${
-                                  experienceLevel === exp
-                                    ? "border-primary bg-primary text-primary-foreground"
-                                    : "border-border bg-card text-foreground"
-                                }`}
-                              >
-                                {t(`onboarding.experienceLevels.${exp}`)}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex justify-end">
-                    <Button type="button" size="lg" onClick={() => goToStep(2)}>
-                      <span>{t("common.next")}</span>
-                      <ArrowRight className="size-4" aria-hidden="true" />
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Step 2: Skin Concerns */}
-            {step === 2 && (
-              <Card radius="default" soft>
-                <CardHeader>
-                  <CardTitle className="text-lg">
-                    {t("onboarding.steps.concernsTitle")}
-                  </CardTitle>
-                  <CardDescription>
-                    Chọn một hoặc nhiều vấn đề da bạn muốn tập trung xử lý để SafeLytic tính chất phù hợp nhất.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-5">
-                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                    {ALL_CONCERNS.map((c) => {
-                      const selected = concerns.includes(c.key);
-                      return (
-                        <button
-                          key={c.key}
-                          type="button"
-                          onClick={() => toggleConcern(c.key)}
-                          aria-pressed={selected}
-                          className={`flex flex-col items-start gap-1 rounded-2xl border p-3.5 text-left transition-all cursor-pointer active:scale-[0.99] ${
-                            selected
-                              ? "border-primary bg-secondary/85 text-secondary-foreground ring-2 ring-primary/25 shadow-xs"
-                              : "border-border bg-card text-foreground hover:border-primary/40 hover:bg-muted/50"
-                          }`}
-                        >
-                          <span className="flex w-full items-center justify-between gap-2 text-sm font-semibold">
-                            <span>{t(`onboarding.concerns.${c.key}`)}</span>
-                            {selected && (
-                              <CheckCircle2
-                                className="size-4 shrink-0 text-primary"
-                                aria-hidden="true"
-                              />
-                            )}
-                          </span>
-                          <span className="text-xs text-muted-foreground">
-                            {locale === "en" ? c.hintEn : c.hintVi}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="flex justify-between">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => goToStep(1)}
-                    >
-                      <ArrowLeft className="size-4" aria-hidden="true" />
-                      <span>{t("common.back")}</span>
-                    </Button>
-                    <Button type="button" size="lg" onClick={() => goToStep(3)}>
-                      <span>{t("common.next")}</span>
-                      <ArrowRight className="size-4" aria-hidden="true" />
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Step 3: Allergies & Avoid List with Vietnamese Autocomplete */}
-            {step === 3 && (
-              <Card radius="default" soft>
-                <CardHeader>
-                  <CardTitle className="text-lg">
-                    {t("onboarding.steps.allergiesTitle")}
-                  </CardTitle>
-                  <CardDescription>
-                    Bỏ qua nếu chưa từng dị ứng gì, hoặc tìm nhanh tên tiếng Việt / tiếng Anh những chất từng khiến da bạn mẩn đỏ, nổi mụn.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-5">
-                  <div className="space-y-3 rounded-2xl border border-border bg-muted/30 p-4">
-                    <Label htmlFor="allergy-input">
-                      {t("onboarding.allergyInputLabel")}
-                    </Label>
-                    <div className="flex flex-col gap-2 sm:flex-row">
-                      <div className="relative flex-1">
-                        <Search
-                          className="pointer-events-none absolute left-3 top-3.5 size-4 text-muted-foreground"
-                          aria-hidden="true"
-                        />
-                        <Input
-                          id="allergy-input"
-                          value={newAllergyName}
-                          onChange={(e) => setNewAllergyName(e.target.value)}
-                          placeholder={t("onboarding.allergyPlaceholder")}
-                          className="pl-9"
-                        />
-                      </div>
-                      <select
-                        aria-label="Mức độ phản ứng"
-                        value={newAllergyCertainty}
-                        onChange={(e) =>
-                          setNewAllergyCertainty(
-                            e.target.value as AllergyCertainty,
-                          )
-                        }
-                        className="min-h-11 rounded-2xl border border-input bg-card px-3 text-sm text-foreground"
-                      >
-                        <option value="confirmed">
-                          {t("onboarding.allergyCertaintyConfirmed")}
-                        </option>
-                        <option value="self_reported">
-                          {t("onboarding.allergyCertaintySelf")}
-                        </option>
-                      </select>
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        onClick={() => handleAddAllergy()}
-                        disabled={!newAllergyName.trim()}
-                      >
-                        <Plus className="size-4" aria-hidden="true" />
-                        <span>{t("onboarding.addAllergy")}</span>
-                      </Button>
-                    </div>
-
-                    {autocompleteMatches.length > 0 && (
-                      <div className="rounded-xl border border-border bg-card p-1.5 shadow-sm space-y-1">
-                        <p className="px-2 py-1 text-xs font-medium text-muted-foreground">
-                          Gợi ý khớp từ điển thành phần:
-                        </p>
-                        {autocompleteMatches.map((ing) => (
-                          <button
-                            key={ing.id}
-                            type="button"
-                            onClick={() => handleAddAllergy(ing.inciName, ing.id)}
-                            className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors hover:bg-secondary/70 cursor-pointer"
-                          >
-                            <span>
-                              <strong className="text-foreground">
-                                {ing.inciName}
-                              </strong>{" "}
-                              <span className="text-muted-foreground">
-                                — {ing.viName}
-                              </span>
-                            </span>
-                            <span className="font-semibold text-primary">
-                              + Chọn
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    {allergies.length > 0 && (
-                      <div className="flex flex-wrap gap-2 pt-2">
-                        {allergies.map((al) => (
-                          <span
-                            key={al.id}
-                            className="inline-flex items-center gap-2 rounded-full border border-verdict-avoid-border bg-verdict-avoid-bg px-3 py-1 text-xs font-semibold text-verdict-avoid-fg"
-                          >
-                            <span>
-                              {al.ingredientName} (
-                              {al.certainty === "confirmed"
-                                ? "Tránh tuyệt đối"
-                                : "Từng kích ứng"}
-                              )
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveAllergy(al.id)}
-                              aria-label={`Xóa ${al.ingredientName}`}
-                              className="hover:opacity-75 cursor-pointer"
-                            >
-                              <Trash2 className="size-3.5" aria-hidden="true" />
-                            </button>
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="space-y-2.5">
-                    <Label>Nhóm thành phần nhiều người chọn tránh (bấm để chọn nhanh):</Label>
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                      {FRIENDLY_WATCHLIST_PRESETS.map((preset) => {
-                        const active = watchlistIds.includes(preset.id);
-                        return (
-                          <button
-                            key={preset.id}
-                            type="button"
-                            onClick={() => toggleWatchlist(preset.id)}
-                            aria-pressed={active}
-                            className={`flex flex-col items-start gap-0.5 rounded-2xl border p-3 text-left transition-all cursor-pointer active:scale-[0.99] ${
-                              active
-                                ? "border-verdict-avoid-border bg-verdict-avoid-bg/85 text-verdict-avoid-fg ring-1 ring-verdict-avoid-border/40"
-                                : "border-border bg-card text-foreground hover:bg-muted/60"
-                            }`}
-                          >
-                            <span className="flex w-full items-center justify-between gap-2 text-xs font-semibold">
-                              <span>
-                                {locale === "en" ? preset.titleEn : preset.titleVi}
-                              </span>
-                              {active && (
-                                <Check className="size-3.5 shrink-0" aria-hidden="true" />
-                              )}
-                            </span>
-                            <span className="text-xs opacity-80">
-                              {locale === "en" ? preset.descEn : preset.descVi}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="flex justify-between">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => goToStep(2)}
-                    >
-                      <ArrowLeft className="size-4" aria-hidden="true" />
-                      <span>{t("common.back")}</span>
-                    </Button>
-                    <Button type="button" size="lg" onClick={() => goToStep(4)}>
-                      <span>{t("common.next")}</span>
-                      <ArrowRight className="size-4" aria-hidden="true" />
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Step 4: Consent & Summary Preview */}
-            {step === 4 && (
-              <Card radius="default" soft>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-lg">
-                    <ShieldCheck className="size-5 text-primary" aria-hidden="true" />
-                    <span>{t("onboarding.steps.consentTitle")}</span>
-                  </CardTitle>
-                  <CardDescription>{t("privacy.decreeSummary")}</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-5">
-                  <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      Tóm tắt thông tin bạn vừa chọn
+                  <div id="field-skin-type" className="space-y-1.5">
+                    <p className="text-xs font-medium">
+                      {isEn ? "Skin type" : "Loại da"}
                     </p>
-                    <div className="flex flex-wrap gap-2">
-                      <Badge variant="secondary">
-                        {formatSkinTypeLabel(skinType, locale)}
-                      </Badge>
-                      <Badge variant="outline">
-                        {formatSensitivityLabel(sensitivityLevel, locale)}
-                      </Badge>
-                      <Badge variant="outline">
-                        {formatExperienceLabel(experienceLevel, locale)}
-                      </Badge>
-                      {concerns.map((c) => (
-                        <Badge key={c} variant="outline">
-                          {t(`onboarding.concerns.${c}`)}
-                        </Badge>
+                    <div className="flex flex-wrap gap-1.5">
+                      {SKIN_TYPES.map((st) => (
+                        <button
+                          key={st}
+                          type="button"
+                          onClick={() => setSkinType(st)}
+                          className={cn(
+                            "rounded-full border px-3 py-1 text-xs",
+                            skinType === st
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-border bg-background",
+                          )}
+                        >
+                          {t(`onboarding.skinTypes.${st}`)}
+                        </button>
                       ))}
                     </div>
                   </div>
-
-                  <div className="rounded-2xl border border-border bg-muted/40 p-4 text-sm space-y-1.5">
-                    <p className="font-semibold text-foreground">
-                      {t("disclaimer.title")}
-                    </p>
-                    <p className="text-xs leading-relaxed text-muted-foreground">
-                      {t("disclaimer.medicalFull")}
-                    </p>
-                  </div>
-
-                  <div className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4">
-                    <Checkbox
-                      id="field-consent-checkbox"
-                      checked={consentChecked}
-                      onCheckedChange={(val) => {
-                        setConsentChecked(val);
-                        if (val) setErrors([]);
-                      }}
-                      aria-describedby="consent-error-text"
-                    />
-                    <div className="space-y-1">
-                      <Label
-                        htmlFor="field-consent-checkbox"
-                        className="cursor-pointer leading-relaxed text-sm"
-                      >
-                        {t("onboarding.consentCheckboxLabel")}
-                      </Label>
-                      {errors.some(
-                        (err) => err.fieldId === "field-consent-checkbox",
-                      ) && (
-                        <p
-                          id="consent-error-text"
-                          className="text-xs font-semibold text-destructive"
-                        >
-                          {t("onboarding.consentRequiredError")}
-                        </p>
-                      )}
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <p className="text-xs font-medium">
+                        {isEn ? "Sensitivity" : "Độ nhạy cảm"}
+                      </p>
+                      <div className="flex flex-wrap gap-1">
+                        {SENSITIVITY_LEVELS.map((sv) => (
+                          <button
+                            key={sv}
+                            type="button"
+                            onClick={() => setSensitivityLevel(sv)}
+                            className={cn(
+                              "rounded-full border px-2.5 py-0.5 text-[11px]",
+                              sensitivityLevel === sv
+                                ? "border-primary bg-primary text-primary-foreground"
+                                : "border-border bg-background",
+                            )}
+                          >
+                            {t(`onboarding.sensitivityLevels.${sv}`)}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="space-y-1.5">
+                      <p className="text-xs font-medium">
+                        {isEn ? "Actives experience" : "Mức dùng hoạt chất"}
+                      </p>
+                      <div className="flex flex-wrap gap-1">
+                        {EXPERIENCE_LEVELS.map((ex) => (
+                          <button
+                            key={ex}
+                            type="button"
+                            onClick={() => setExperienceLevel(ex)}
+                            className={cn(
+                              "rounded-full border px-2.5 py-0.5 text-[11px]",
+                              experienceLevel === ex
+                                ? "border-primary bg-primary text-primary-foreground"
+                                : "border-border bg-background",
+                            )}
+                          >
+                            {t(`onboarding.experienceLevels.${ex}`)}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   </div>
+                </div>
+              </details>
 
-                  <div className="flex justify-between gap-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => goToStep(3)}
-                    >
-                      <ArrowLeft className="size-4" aria-hidden="true" />
-                      <span>{t("common.back")}</span>
-                    </Button>
-                    <Button type="submit" size="lg">
-                      <CheckCircle2 className="size-4" aria-hidden="true" />
-                      <span>{t("onboarding.submitComplete")}</span>
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-          </AnimatedStepPanel>
-        </form>
-      ) : (
-        /* Step 5: Personalized Skin Result Reveal & Ingredient Blueprint */
-        <AnimatedStepPanel stepKey="result-reveal" direction={1} className="space-y-5">
-          <SkinIngredientGuidePanel profile={completedProfile ?? profile} />
+              {/* Consent + 1-Tap Save */}
+              <div className="space-y-4 border-t border-border/60 pt-4">
+                <label className="flex cursor-pointer items-start gap-3">
+                  <Checkbox
+                    id="field-consent-checkbox"
+                    checked={consentChecked}
+                    onCheckedChange={(checked) =>
+                      setConsentChecked(Boolean(checked))
+                    }
+                  />
+                  <span className="text-xs leading-relaxed text-muted-foreground">
+                    {t("onboarding.consentCheckboxLabel")}
+                  </span>
+                </label>
 
-          <Card radius="default" className="bg-card">
-            <CardContent className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="space-y-1">
-                <p className="font-display text-base font-bold text-foreground">
-                  Bước tiếp theo dành cho bạn
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="w-full rounded-full shadow-sm"
+                >
+                  <span>
+                    {isEn
+                      ? "Save Profile & Reveal My Map"
+                      : "Hoàn tất & xem bản đồ làn da"}
+                  </span>
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* SLIDE 5: Personalized Skin Result Reveal */}
+          {step >= 5 && activeProfile && (
+            <div className="space-y-6 pt-2">
+              <div className="space-y-2">
+                <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+                  {isEn ? "Profile Ready" : "Hồ sơ làn da đã thiết lập"}
                 </p>
-                <p className="text-xs text-muted-foreground">
-                  Dùng hồ sơ vừa lập để lọc nhanh mỹ phẩm hợp da hoặc quét ngay sản phẩm bạn đang có.
+                <h1 className="font-display text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
+                  {isEn
+                    ? `Personal formula map for ${activeProfile.displayName}`
+                    : `Bản đồ chăm da dành riêng cho ${activeProfile.displayName}`}
+                </h1>
+                <p className="text-sm text-muted-foreground">
+                  {formatSkinTypeLabel(activeProfile.skinType, locale)} ·{" "}
+                  {formatSensitivityLabel(
+                    activeProfile.sensitivityLevel,
+                    locale,
+                  )}{" "}
+                  ·{" "}
+                  {formatExperienceLabel(
+                    activeProfile.experienceLevel,
+                    locale,
+                  )}
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2">
+
+              <SkinIngredientGuidePanel profile={activeProfile} />
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
                   href="/discover?fit=compatible"
-                  className={cn(buttonVariants({ variant: "default", size: "default" }))}
+                  className={cn(
+                    buttonVariants({ size: "lg" }),
+                    "rounded-full px-6",
+                  )}
                 >
-                  <Compass className="size-4" aria-hidden="true" />
-                  <span>Xem sản phẩm hợp da bạn</span>
+                  <span>
+                    {isEn
+                      ? "See Matching Products"
+                      : "Xem sản phẩm hợp da ngay"}
+                  </span>
+                  <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/scan"
-                  className={cn(buttonVariants({ variant: "secondary", size: "default" }))}
+                  className={cn(
+                    buttonVariants({ variant: "outline", size: "lg" }),
+                    "rounded-full px-6",
+                  )}
                 >
-                  <ScanLine className="size-4" aria-hidden="true" />
-                  <span>Quét sản phẩm đang dùng</span>
+                  <span>{t("nav.scan")}</span>
                 </Link>
-                <Button
+                <button
                   type="button"
-                  variant="outline"
                   onClick={() => goToStep(1)}
+                  className="ml-auto text-xs font-medium text-muted-foreground hover:text-foreground"
                 >
-                  <RotateCcw className="size-4" aria-hidden="true" />
-                  <span>Làm lại khảo sát</span>
-                </Button>
+                  {isEn ? "Retake quiz" : "Làm lại khảo sát"}
+                </button>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          )}
         </AnimatedStepPanel>
-      )}
+      </form>
     </div>
   );
 }

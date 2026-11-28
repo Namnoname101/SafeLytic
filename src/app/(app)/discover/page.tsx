@@ -4,29 +4,18 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  AlertTriangle,
-  Bookmark,
-  BookmarkCheck,
-  Compass,
-  HelpCircle,
-  Search,
-  ShieldAlert,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+  Aperture,
+  ArrowRight,
+  ArrowUpRight,
+  Heart,
+  MagnifyingGlass,
+  Scales,
+  X,
+} from "@phosphor-icons/react";
 import { FadeInUp } from "@/components/shared/motion-primitives";
 import { ProductStudioThumbnail } from "@/components/shared/product-studio-thumbnail";
+import { REACTION_META } from "@/components/shared/skin-reaction-logger";
 import { VerdictBadge } from "@/components/shared/verdict-badge";
-import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { useSafeLyticData } from "@/hooks/use-safelytic-data";
 import {
   getDiscoverFitNote,
@@ -35,20 +24,15 @@ import {
 import { PRODUCTS_CATALOG } from "@/lib/data/products";
 import { useT } from "@/lib/i18n/use-t";
 import { evaluateCompatibility } from "@/lib/rules/compatibility-engine";
+import {
+  FREE_FROM_OPTIONS,
+  matchesFreeFromFilters,
+  type FreeFromFilterKey,
+} from "@/lib/rules/product-comparison";
 import { computeProductGoalMatch } from "@/lib/rules/skin-advisor";
 import { SafeLyticRepository } from "@/lib/storage/repository";
 import { cn } from "@/lib/utils";
-import type { Product, ProductCategory, Verdict } from "@/types/domain";
-
-const FIT_VERDICT_STYLES: Record<
-  Verdict,
-  { Icon: typeof ShieldCheck; textClass: string }
-> = {
-  compatible: { Icon: ShieldCheck, textClass: "text-verdict-compatible-fg" },
-  caution: { Icon: AlertTriangle, textClass: "text-verdict-caution-fg" },
-  avoid: { Icon: ShieldAlert, textClass: "text-verdict-avoid-fg" },
-  unknown: { Icon: HelpCircle, textClass: "text-verdict-unknown-fg" },
-};
+import type { Product, ProductCategory } from "@/types/domain";
 
 const CATEGORY_TABS: Array<{ key: "all" | ProductCategory; labelKey: string }> =
   [
@@ -68,6 +52,8 @@ function DiscoverContent() {
   const { t, locale } = useT();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const isEn = locale === "en";
+
   const initialFit = searchParams.get("fit");
   const validInitialFit: FitFilter =
     initialFit === "compatible" ||
@@ -76,40 +62,56 @@ function DiscoverContent() {
       ? initialFit
       : "all";
 
-  const { profile, savedProducts, communityProducts } = useSafeLyticData();
+  const { profile, savedProducts, communityProducts, reactionLogs } =
+    useSafeLyticData();
 
-  const [categoryFilter, setCategoryFilter] = useState<"all" | ProductCategory>(
-    "all",
-  );
+  const [categoryFilter, setCategoryFilter] = useState<
+    "all" | ProductCategory
+  >("all");
   const [fitFilterOverride, setFitFilterOverride] = useState<FitFilter | null>(
     null,
   );
   const fitFilter: FitFilter = fitFilterOverride ?? validInitialFit;
-  const [query, setQuery] = useState<string>("");
-  const [visibleLimit, setVisibleLimit] = useState<number>(DISCOVER_PAGE_SIZE);
+  const [freeFromFilters, setFreeFromFilters] = useState<FreeFromFilterKey[]>(
+    [],
+  );
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [query, setQuery] = useState<string>(
+    () => searchParams.get("q") ?? "",
+  );
+  const [visibleLimit, setVisibleLimit] =
+    useState<number>(DISCOVER_PAGE_SIZE);
 
-  const allProducts: Product[] = [
-    ...communityProducts.filter(
-      (cp) => !PRODUCTS_CATALOG.some((p) => p.barcode === cp.barcode),
-    ),
+  const savedSet = new Set(savedProducts.map((s) => s.productId));
+  const combinedProducts: Product[] = [
+    ...communityProducts,
     ...PRODUCTS_CATALOG,
   ];
+  const productById = new Map(combinedProducts.map((p) => [p.id, p]));
 
-  const evaluatedProducts = allProducts
-    .filter((p) => {
-      if (categoryFilter !== "all" && p.category !== categoryFilter) {
+  const latestReactionByProduct = new Map(
+    reactionLogs
+      .filter((r) => Boolean(r.productId))
+      .map((r) => [r.productId!, r]),
+  );
+
+  const evaluatedProducts = combinedProducts
+    .filter((product) => {
+      if (categoryFilter !== "all" && product.category !== categoryFilter) {
         return false;
       }
-      const q = query.toLowerCase().trim();
-      if (!q) return true;
-      const summary = getProductPlainSummary(p, locale);
+      if (!matchesFreeFromFilters(product.rawInciText, freeFromFilters)) {
+        return false;
+      }
+      if (!query.trim()) return true;
+      const needle = query.trim().toLowerCase();
       return (
-        p.name.toLowerCase().includes(q) ||
-        p.brand.toLowerCase().includes(q) ||
-        p.barcode.includes(q) ||
-        p.rawInciText.toLowerCase().includes(q) ||
-        summary.benefit.toLowerCase().includes(q) ||
-        summary.highlights.some((h) => h.toLowerCase().includes(q))
+        product.name.toLowerCase().includes(needle) ||
+        product.brand.toLowerCase().includes(needle) ||
+        product.rawInciText.toLowerCase().includes(needle) ||
+        product.ingredients.some((item) =>
+          item.rawName.toLowerCase().includes(needle),
+        )
       );
     })
     .map((product) => {
@@ -131,15 +133,9 @@ function DiscoverContent() {
       return { product, assessment, goalMatch };
     })
     .filter(({ assessment }) => {
-      if (!profile || fitFilter === "all") return true;
+      if (fitFilter === "all") return true;
       return assessment.verdict === fitFilter;
     });
-
-  if (profile && fitFilter === "compatible") {
-    evaluatedProducts.sort(
-      (a, b) => (b.goalMatch.score ?? 0) - (a.goalMatch.score ?? 0),
-    );
-  }
 
   const visibleEntries = evaluatedProducts.slice(0, visibleLimit);
 
@@ -161,308 +157,399 @@ function DiscoverContent() {
     await SafeLyticRepository.toggleSavedProduct(productId);
   };
 
+  const toggleFreeFrom = (key: FreeFromFilterKey) => {
+    setFreeFromFilters((prev) =>
+      prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key],
+    );
+    setVisibleLimit(DISCOVER_PAGE_SIZE);
+  };
+
+  const toggleComparePin = (productId: string) => {
+    setCompareIds((prev) => {
+      if (prev.includes(productId)) {
+        return prev.filter((id) => id !== productId);
+      }
+      if (prev.length >= 2) {
+        return [prev[1], productId];
+      }
+      return [...prev, productId];
+    });
+  };
+
+  const fitOptions: Array<{ key: FitFilter; label: string }> = [
+    { key: "all", label: isEn ? "All" : "Tất cả" },
+    { key: "compatible", label: isEn ? "Compatible" : "Hợp da" },
+    { key: "caution", label: isEn ? "Caution" : "Cân nhắc" },
+    { key: "avoid", label: isEn ? "Avoid" : "Nên tránh" },
+  ];
+
+  const compareHref =
+    compareIds.length === 2
+      ? `/compare?a=${encodeURIComponent(compareIds[0])}&b=${encodeURIComponent(compareIds[1])}`
+      : `/compare?a=${encodeURIComponent(compareIds[0] ?? "")}`;
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-8">
+      {/* Unboxed Airy Editorial Header */}
       <FadeInUp>
-        <Card radius="hero" className="bg-card/90 backdrop-blur-md">
-          <CardHeader className="space-y-2 pb-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <Badge variant="secondary">
-                <Compass className="size-3.5" aria-hidden="true" />
-                <span>
-                  {t("discover.catalogBadge", {
-                    count: allProducts.length,
-                  })}
-                </span>
-              </Badge>
-              {!profile && (
-                <Link
-                  href="/onboarding"
-                  className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
-                >
-                  <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
-                  <span>{t("dashboard.noProfileCta")}</span>
-                </Link>
-              )}
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-2">
+            <div className="flex items-baseline gap-3">
+              <h1 className="font-display text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
+                {t("discover.title")}
+              </h1>
+              <span className="text-xs font-medium text-muted-foreground">
+                {evaluatedProducts.length} {isEn ? "formulas" : "sản phẩm"}
+              </span>
             </div>
-            <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
-              {t("discover.title")}
-            </h1>
-            <CardDescription>{t("discover.subtitle")}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="relative">
-              <Search
-                className="pointer-events-none absolute left-3.5 top-3.5 size-4 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <Input
-                aria-label={t("discover.searchPlaceholder")}
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setVisibleLimit(DISCOVER_PAGE_SIZE);
-                }}
-                placeholder={t("discover.searchPlaceholder")}
-                className="pl-10"
-              />
-            </div>
-
-            {/* Category filter row: single horizontal swipe row on mobile so first card fits above the fold */}
-            <div className="flex flex-nowrap gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
-              {CATEGORY_TABS.map((tab) => (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => {
-                    setCategoryFilter(tab.key);
-                    setVisibleLimit(DISCOVER_PAGE_SIZE);
-                  }}
-                  aria-pressed={categoryFilter === tab.key}
-                  className={`min-h-9 shrink-0 rounded-full border px-3.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
-                    categoryFilter === tab.key
-                      ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                      : "border-border bg-card text-foreground hover:bg-muted"
-                  }`}
-                >
-                  {t(tab.labelKey as Parameters<typeof t>[0])}
-                </button>
-              ))}
-            </div>
-
-            {/* Personalized Compatibility Fit Filters when user has a profile */}
-            {profile && (
-              <div className="flex flex-wrap items-center gap-1.5 border-t border-border/60 pt-2.5">
-                <span className="text-xs font-semibold text-muted-foreground mr-1">
-                  Lọc theo da bạn:
-                </span>
-                {(
-                  [
-                    { key: "all", label: "Tất cả" },
-                    { key: "compatible", label: "Hợp nhất với da tôi" },
-                    { key: "caution", label: "Cần thận trọng" },
-                    { key: "avoid", label: "Nên tránh" },
-                  ] as const
-                ).map((item) => (
-                  <button
-                    key={item.key}
-                    type="button"
-                    onClick={() => {
-                      setFitFilterOverride(item.key);
-                      setVisibleLimit(DISCOVER_PAGE_SIZE);
-                    }}
-                    aria-pressed={fitFilter === item.key}
-                    className={`min-h-8 rounded-full border px-3 py-1 text-xs font-semibold transition-all cursor-pointer ${
-                      fitFilter === item.key
-                        ? "border-primary bg-secondary text-secondary-foreground"
-                        : "border-border bg-card text-foreground hover:bg-muted"
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </FadeInUp>
-
-      {evaluatedProducts.length > 0 ? (
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-            <span>
-              {locale === "en" ? (
-                <>
-                  Showing{" "}
-                  <strong className="text-foreground">
-                    {visibleEntries.length}
-                  </strong>{" "}
-                  of{" "}
-                  <strong className="text-foreground">
-                    {evaluatedProducts.length}
-                  </strong>{" "}
-                  verified products
-                </>
-              ) : (
-                <>
-                  Đang hiển thị{" "}
-                  <strong className="text-foreground">
-                    {visibleEntries.length}
-                  </strong>{" "}
-                  /{" "}
-                  <strong className="text-foreground">
-                    {evaluatedProducts.length}
-                  </strong>{" "}
-                  sản phẩm thật đã đối chiếu
-                </>
-              )}
-            </span>
+            <p className="max-w-xl text-sm text-muted-foreground">
+              {profile
+                ? isEn
+                  ? "Filtered against your personal skin sensitivities and goals. Tap any bottle to inspect its full INCI."
+                  : "Đánh giá tự động theo hồ sơ da của bạn. Chạm trực tiếp vào sản phẩm để xem giải mã thành phần."
+                : isEn
+                  ? "Tap any bottle for full EU CosIng analysis, or set your 4-tap skin profile first."
+                  : "Chạm vào bất kỳ lọ sản phẩm nào để xem giải mã bảng thành phần EU CosIng."}
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {visibleEntries.map(({ product, assessment, goalMatch }) => {
-              const isBookmarked = savedProducts.some(
-                (s) => s.productId === product.id,
-              );
-              const summary = getProductPlainSummary(product, locale);
-              const fitNote = getDiscoverFitNote(
-                assessment,
-                product,
-                profile,
-                locale,
-              );
-              const { Icon: FitIcon, textClass: fitTextClass } =
-                FIT_VERDICT_STYLES[assessment.verdict];
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <Link
+              href="/compare"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/80 px-4 py-2 text-xs font-medium text-foreground transition-colors hover:border-primary/45"
+            >
+              <Scales className="size-3.5 text-primary" weight="regular" aria-hidden="true" />
+              <span>{isEn ? "Compare" : "So sánh"}</span>
+            </Link>
+            {!profile && (
+              <Link
+                href="/onboarding"
+                className="rounded-full border border-border bg-card/80 px-4 py-2 text-xs font-medium text-foreground transition-colors hover:border-primary/45"
+              >
+                {isEn ? "Set 4-tap skin profile" : "Khảo sát da (4 chạm)"}
+              </Link>
+            )}
+            <Link
+              href="/scan"
+              className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-medium text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
+            >
+              <Aperture className="size-3.5" weight="regular" aria-hidden="true" />
+              <span>{t("nav.scan")}</span>
+            </Link>
+          </div>
+        </div>
+      </FadeInUp>
 
+      {/* Clean Search Underline + Category / Fit / Free-From Filter Strips */}
+      <div className="space-y-4">
+        <div className="flex items-center gap-2.5 border-b border-border/80 pb-2.5 transition-colors focus-within:border-primary">
+          <MagnifyingGlass
+            className="size-4.5 shrink-0 text-muted-foreground"
+            weight="light"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setVisibleLimit(DISCOVER_PAGE_SIZE);
+            }}
+            placeholder={t("discover.searchPlaceholder")}
+            aria-label={t("discover.searchPlaceholder")}
+            className="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground/75 focus:outline-none"
+          />
+        </div>
+
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          {/* Categories */}
+          <div className="no-scrollbar -mx-1 flex items-center gap-1.5 overflow-x-auto px-1 pb-1 md:flex-wrap">
+            {CATEGORY_TABS.map((cat) => {
+              const active = categoryFilter === cat.key;
               return (
-                <Card
-                  key={product.id}
-                  radius="default"
-                  className="group flex flex-col justify-between overflow-hidden bg-card transition-all duration-200 hover:border-primary/40 hover:shadow-md"
+                <button
+                  key={cat.key}
+                  type="button"
+                  onClick={() => {
+                    setCategoryFilter(cat.key);
+                    setVisibleLimit(DISCOVER_PAGE_SIZE);
+                  }}
+                  className={cn(
+                    "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    active
+                      ? "bg-foreground text-background"
+                      : "bg-card/70 text-muted-foreground hover:bg-muted hover:text-foreground",
+                  )}
                 >
-                  <div>
-                    <ProductStudioThumbnail
-                      product={product}
-                      badgeSlot={
-                        <div className="flex flex-col items-end gap-1">
-                          <VerdictBadge verdict={assessment.verdict} size="sm" />
-                          {profile && goalMatch.score !== null && (
-                            <span className="rounded-full border border-border/80 bg-card/95 px-2 py-0.5 text-xs font-semibold text-foreground shadow-2xs backdrop-blur-xs">
-                              {goalMatch.label}
-                            </span>
-                          )}
-                        </div>
-                      }
-                    />
-
-                    <CardHeader className="space-y-1.5 pb-2 pt-3.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-primary">
-                          {product.brand}
-                        </p>
-                        <span className="text-xs font-medium text-muted-foreground">
-                          {t(`routine.categories.${product.category}`)} ·{" "}
-                          {t("discover.ingredientCountTag", {
-                            count: product.ingredients.length,
-                          })}
-                        </span>
-                      </div>
-                      <CardTitle className="text-base font-bold leading-snug">
-                        {product.name}
-                      </CardTitle>
-                    </CardHeader>
-                  </div>
-
-                  <CardContent className="space-y-3 pt-0">
-                    <p className="text-sm leading-relaxed text-foreground/85">
-                      {summary.benefit}
-                    </p>
-
-                    <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                      {summary.highlights.map((item) => (
-                        <span
-                          key={item}
-                          className="rounded-full bg-muted px-2.5 py-0.5 font-medium text-foreground/85"
-                        >
-                          {item}
-                        </span>
-                      ))}
-                      {product.originTag === "community" && (
-                        <span className="rounded-full bg-secondary px-2.5 py-0.5 font-medium text-secondary-foreground">
-                          {locale === "en" ? "Community" : "Cộng đồng"}
-                        </span>
-                      )}
-                      {product.originTag === "open_beauty_facts" && (
-                        <span className="rounded-full bg-secondary px-2.5 py-0.5 font-medium text-secondary-foreground">
-                          Open Beauty Facts
-                        </span>
-                      )}
-                    </div>
-
-                    <div
-                      className={`flex items-start gap-2 border-t border-border/50 pt-2.5 text-xs font-medium leading-snug ${fitTextClass}`}
-                    >
-                      <FitIcon
-                        className="mt-0.5 size-4 shrink-0"
-                        aria-hidden="true"
-                      />
-                      <span>{fitNote}</span>
-                    </div>
-
-                    <div className="flex items-center gap-2 pt-0.5">
-                      <Button
-                        type="button"
-                        size="sm"
-                        className="min-h-10 flex-1"
-                        onClick={() => handleAnalyzeProduct(product)}
-                      >
-                        <Sparkles className="size-3.5" aria-hidden="true" />
-                        <span>{t("common.viewDetail")}</span>
-                      </Button>
-
-                      <Button
-                        type="button"
-                        size="sm"
-                        className="min-h-10 shrink-0"
-                        variant={isBookmarked ? "secondary" : "outline"}
-                        onClick={() => handleToggleBookmark(product.id)}
-                      >
-                        {isBookmarked ? (
-                          <BookmarkCheck
-                            className="size-3.5"
-                            aria-hidden="true"
-                          />
-                        ) : (
-                          <Bookmark className="size-3.5" aria-hidden="true" />
-                        )}
-                        <span>
-                          {isBookmarked
-                            ? t("discover.bookmarked")
-                            : t("discover.bookmark")}
-                        </span>
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
+                  {t(cat.labelKey as Parameters<typeof t>[0])}
+                </button>
               );
             })}
           </div>
 
-          {visibleLimit < evaluatedProducts.length && (
-            <div className="flex justify-center pt-2">
-              <Button
+          {/* Compatibility Filter Pills */}
+          <div className="flex shrink-0 items-center gap-1 rounded-full border border-border/75 bg-card/65 p-1">
+            {fitOptions.map((opt) => {
+              const active = fitFilter === opt.key;
+              return (
+                <button
+                  key={opt.key}
+                  type="button"
+                  onClick={() => {
+                    setFitFilterOverride(opt.key);
+                    setVisibleLimit(DISCOVER_PAGE_SIZE);
+                  }}
+                  className={cn(
+                    "rounded-full px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    active
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 1-Tap Free-From Sensitive Skin Filters */}
+        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5 md:flex-wrap">
+          <span className="shrink-0 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+            {isEn ? "Free from:" : "Lọc nhanh:"}
+          </span>
+          {FREE_FROM_OPTIONS.map((opt) => {
+            const active = freeFromFilters.includes(opt.key);
+            return (
+              <button
+                key={opt.key}
                 type="button"
-                variant="outline"
-                onClick={() =>
-                  setVisibleLimit((prev) => prev + DISCOVER_PAGE_SIZE)
-                }
+                aria-pressed={active}
+                onClick={() => toggleFreeFrom(opt.key)}
+                className={cn(
+                  "shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  active
+                    ? "border-primary bg-primary/12 text-primary"
+                    : "border-border/70 bg-background/70 text-muted-foreground hover:border-primary/40 hover:text-foreground",
+                )}
               >
-                {locale === "en"
-                  ? `Load ${Math.min(DISCOVER_PAGE_SIZE, evaluatedProducts.length - visibleLimit)} more products (${evaluatedProducts.length - visibleLimit} remaining)`
-                  : `Xem thêm ${Math.min(DISCOVER_PAGE_SIZE, evaluatedProducts.length - visibleLimit)} sản phẩm (còn ${evaluatedProducts.length - visibleLimit})`}
-              </Button>
+                {isEn ? opt.labelEn : opt.labelVi}
+              </button>
+            );
+          })}
+          {freeFromFilters.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setFreeFromFilters([])}
+              className="shrink-0 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            >
+              {isEn ? "Clear" : "Bỏ lọc"}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Serene Minimalist Product Gallery */}
+      {visibleEntries.length > 0 ? (
+        <div className="space-y-8">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {visibleEntries.map(({ product, assessment, goalMatch }) => {
+              const isSaved = savedSet.has(product.id);
+              const isCompared = compareIds.includes(product.id);
+              const plainSummary = getProductPlainSummary(product, locale);
+              const fitNote = profile
+                ? getDiscoverFitNote(assessment, product, profile, locale)
+                : plainSummary.benefit;
+              const reaction = latestReactionByProduct.get(product.id);
+
+              return (
+                <article
+                  key={product.id}
+                  className={cn(
+                    "group relative flex flex-col overflow-hidden rounded-[24px] border bg-card transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-16px_rgba(24,44,35,0.14)]",
+                    isCompared
+                      ? "border-primary ring-2 ring-primary/25"
+                      : "border-border/65 hover:border-primary/35",
+                  )}
+                >
+                  {/* Floating Heart Save + Compare Pin Toggles */}
+                  <div className="absolute left-3 top-3 z-20 flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      aria-label={
+                        isSaved
+                          ? t("discover.bookmarked")
+                          : t("discover.bookmark")
+                      }
+                      onClick={() => handleToggleBookmark(product.id)}
+                      className={cn(
+                        "inline-flex size-9 items-center justify-center rounded-full border bg-background/85 backdrop-blur-sm transition-all hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        isSaved
+                          ? "border-rose-300/80 text-rose-600"
+                          : "border-border/70 text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      <Heart
+                        className="size-4"
+                        weight={isSaved ? "fill" : "light"}
+                        aria-hidden="true"
+                      />
+                    </button>
+
+                    <button
+                      type="button"
+                      aria-label={
+                        isCompared
+                          ? isEn
+                            ? `Remove ${product.name} from compare`
+                            : `Bỏ so sánh ${product.name}`
+                          : isEn
+                            ? `Compare ${product.name}`
+                            : `Chọn so sánh ${product.name}`
+                      }
+                      aria-pressed={isCompared}
+                      onClick={() => toggleComparePin(product.id)}
+                      className={cn(
+                        "inline-flex size-9 items-center justify-center rounded-full border backdrop-blur-sm transition-all hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        isCompared
+                          ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                          : "border-border/70 bg-background/85 text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      <Scales
+                        className="size-4"
+                        weight={isCompared ? "fill" : "light"}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
+
+                  {/* Entire Card Click Target */}
+                  <button
+                    type="button"
+                    onClick={() => handleAnalyzeProduct(product)}
+                    className="flex flex-1 flex-col bg-card text-card-foreground text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-[24px]"
+                  >
+                    <ProductStudioThumbnail
+                      product={product}
+                      badgeSlot={
+                        <VerdictBadge verdict={assessment.verdict} size="sm" />
+                      }
+                    />
+
+                    <div className="flex flex-1 flex-col justify-between p-5 space-y-3">
+                      <div className="space-y-1.5">
+                        <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                          {product.brand} ·{" "}
+                          {t(
+                            `routine.categories.${product.category}` as Parameters<
+                              typeof t
+                            >[0],
+                          )}
+                        </p>
+                        <h2 className="font-display text-lg font-medium leading-snug tracking-tight text-foreground line-clamp-2 group-hover:text-primary transition-colors">
+                          {product.name}
+                        </h2>
+                        <p className="text-xs leading-relaxed text-muted-foreground line-clamp-2">
+                          {fitNote}
+                        </p>
+                        {reaction && (
+                          <p className="pt-0.5 text-[11px] font-medium text-primary">
+                            {isEn ? "Skin log:" : "Nhật ký da:"}{" "}
+                            {isEn
+                              ? REACTION_META[reaction.status].labelEn
+                              : REACTION_META[reaction.status].labelVi}{" "}
+                            ({isEn ? `Day ${reaction.dayCount}` : `Ngày ${reaction.dayCount}`})
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-between pt-2 text-xs text-muted-foreground">
+                        <span className="truncate pr-2">
+                          {profile && goalMatch.score !== null
+                            ? goalMatch.label
+                            : plainSummary.highlights[0]}
+                        </span>
+                        <ArrowUpRight
+                          className="size-4 shrink-0 text-muted-foreground/70 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
+                          weight="light"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </div>
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+
+          {evaluatedProducts.length > visibleLimit && (
+            <div className="flex justify-center pt-2">
+              <button
+                type="button"
+                onClick={() => setVisibleLimit((n) => n + DISCOVER_PAGE_SIZE)}
+                className="rounded-full border border-border bg-card px-6 py-2.5 text-xs font-medium text-foreground transition-colors hover:border-primary/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {isEn
+                  ? `Load more (${evaluatedProducts.length - visibleLimit} remaining)`
+                  : `Xem thêm (${evaluatedProducts.length - visibleLimit} sản phẩm nữa)`}
+              </button>
             </div>
           )}
         </div>
       ) : (
-        <Card radius="default" soft>
-          <CardHeader>
-            <CardTitle>{t("discover.emptyTitle")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                setCategoryFilter("all");
-                setFitFilterOverride("all");
-                setQuery("");
-              }}
+        <div className="rounded-[24px] border border-border/70 bg-card/70 px-6 py-12 text-center space-y-3">
+          <p className="font-display text-lg font-medium text-foreground">
+            {t("discover.emptyTitle")}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setCategoryFilter("all");
+              setFitFilterOverride("all");
+              setFreeFromFilters([]);
+              setQuery("");
+            }}
+            className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+          >
+            {t("discover.resetFilters")}
+          </button>
+        </div>
+      )}
+
+      {/* Floating Comparison Bar when 1-2 products are pinned */}
+      {compareIds.length > 0 && (
+        <div className="fixed bottom-20 left-1/2 z-30 flex w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 items-center justify-between gap-3 rounded-full border border-border/80 bg-card/95 px-4 py-2.5 shadow-xl backdrop-blur-xl md:bottom-6">
+          <div className="flex min-w-0 items-center gap-2 text-xs">
+            <Scales className="size-4 shrink-0 text-primary" weight="regular" aria-hidden="true" />
+            <span className="truncate font-medium text-foreground">
+              {compareIds.length === 1
+                ? `${productById.get(compareIds[0])?.name ?? "1"} · ${
+                    isEn ? "pick 1 more" : "chọn thêm 1 lọ"
+                  }`
+                : `${productById.get(compareIds[0])?.name ?? ""} vs ${
+                    productById.get(compareIds[1])?.name ?? ""
+                  }`}
+            </span>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <Link
+              href={compareHref}
+              className="inline-flex items-center gap-1 rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground shadow-xs"
             >
-              {t("discover.resetFilters")}
-            </Button>
-          </CardContent>
-        </Card>
+              <span>{isEn ? "Compare" : "So sánh"}</span>
+              <ArrowRight className="size-3.5" aria-hidden="true" />
+            </Link>
+            <button
+              type="button"
+              aria-label={isEn ? "Clear compare selection" : "Bỏ chọn so sánh"}
+              onClick={() => setCompareIds([])}
+              className="inline-flex size-7 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              <X className="size-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );
@@ -470,7 +557,13 @@ function DiscoverContent() {
 
 export default function DiscoverPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense
+      fallback={
+        <div className="py-12 text-center text-sm text-muted-foreground">
+          ...
+        </div>
+      }
+    >
       <DiscoverContent />
     </Suspense>
   );
