@@ -53,6 +53,13 @@ describe("Scan flow plain words", () => {
     const html = renderToStaticMarkup(<InciSpectrumBar items={items} findings={[]} />);
 
     expect(html).not.toMatch(/\bKB\b/);
-    expect(html).toContain(vi.common.notInLibrary);
+    expect(html).toContain(vi.spectrum.legend.notInLibrary);
+  });
+
+  it("photo privacy note promises only what happens on the device", () => {
+    expect(vi.scanner.photoPrivacyNote).not.toMatch(/xử lý ngay trên máy/);
+    expect(en.scanner.photoPrivacyNote).not.toMatch(/processed on your device/i);
+    expect(vi.scanner.photoPrivacyNote).toMatch(/vị trí/i);
+    expect(en.scanner.photoPrivacyNote).toMatch(/location/i);
   });
 });

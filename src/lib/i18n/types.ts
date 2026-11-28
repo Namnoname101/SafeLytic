@@ -34,7 +34,6 @@ export interface Dictionary {
     required: string;
     optional: string;
     noData: string;
-    notInLibrary: string;
   };
   nav: {
     home: string;
@@ -192,6 +191,29 @@ export interface Dictionary {
     ingredientCountBadge: string;
     spellingFixed: string;
     sectionLabels: { active: string; inactive: string; may_contain: string };
+    tabsLabel: string;
+    tabsShort: { photo: string; search: string };
+    searchLabel: string;
+    barcodeLookupCta: string;
+    barcodePlaceholder: string;
+    pasteNameLabel: string;
+    pasteNamePlaceholder: string;
+    productNameLabel: string;
+    brandLabel: string;
+    brandPlaceholder: string;
+    barcodeNote: string;
+    analyzing: string;
+    matchResultsTitle: string;
+    photoErrors: { frontNotMatched: string; barcodeNotFound: string; unreadable: string };
+  };
+  spectrum: {
+    title: string;
+    count: string;
+    ariaLabel: string;
+    top: string;
+    middle: string;
+    tail: string;
+    legend: { avoid: string; caution: string; supportive: string; notInLibrary: string };
   };
   analysis: {
     title: string;

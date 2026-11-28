@@ -56,4 +56,10 @@ describe("WelcomeSlides", () => {
   it("English guide copy has no Vietnamese characters", () => {
     expect(findVietnameseStrings(en.guide)).toEqual([]);
   });
+
+  it("makes each card title a focus target so slide changes are announced", () => {
+    const html = renderSlides({ hasProfile: false, initialSlide: 2 });
+
+    expect(html).toMatch(/<h2[^>]*tabindex="-1"[^>]*>[^<]*Bước 2: Quét sản phẩm/);
+  });
 });

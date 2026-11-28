@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ScanLine, ShieldCheck, Sparkles, type LucideIcon } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -27,8 +27,21 @@ export interface WelcomeSlidesProps {
 export function WelcomeSlides({ hasProfile, onClose, initialSlide = 0 }: WelcomeSlidesProps) {
   const { t } = useT();
   const [slideIndex, setSlideIndex] = useState(initialSlide);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const hasNavigatedRef = useRef(false);
   const { id, Icon } = SLIDES[slideIndex];
   const isLastSlide = slideIndex === LAST_SLIDE_INDEX;
+
+  // Moving focus to the new title announces the card to screen readers and
+  // keeps keyboard focus inside the dialog when the Next button is replaced.
+  useEffect(() => {
+    if (hasNavigatedRef.current) titleRef.current?.focus();
+  }, [slideIndex]);
+
+  const goToSlide = (index: number) => {
+    hasNavigatedRef.current = true;
+    setSlideIndex(index);
+  };
 
   return (
     <div className="space-y-5">
@@ -36,7 +49,7 @@ export function WelcomeSlides({ hasProfile, onClose, initialSlide = 0 }: Welcome
         <span className="flex size-12 items-center justify-center rounded-2xl bg-secondary text-primary">
           <Icon className="size-6" aria-hidden="true" />
         </span>
-        <DialogTitle className="pr-10 text-xl font-bold">
+        <DialogTitle ref={titleRef} tabIndex={-1} className="pr-10 text-xl font-bold focus:outline-none">
           {t(`guide.welcome.slides.${id}.title`)}
         </DialogTitle>
         <DialogDescription>{t(`guide.welcome.slides.${id}.body`)}</DialogDescription>
@@ -54,7 +67,7 @@ export function WelcomeSlides({ hasProfile, onClose, initialSlide = 0 }: Welcome
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => setSlideIndex(slideIndex - 1)}
+              onClick={() => goToSlide(slideIndex - 1)}
             >
               {t("common.back")}
             </Button>
@@ -62,7 +75,7 @@ export function WelcomeSlides({ hasProfile, onClose, initialSlide = 0 }: Welcome
           {isLastSlide ? (
             <LastSlideActions hasProfile={hasProfile} onClose={onClose} />
           ) : (
-            <Button type="button" size="sm" onClick={() => setSlideIndex(slideIndex + 1)}>
+            <Button type="button" size="sm" onClick={() => goToSlide(slideIndex + 1)}>
               {t("common.next")}
             </Button>
           )}

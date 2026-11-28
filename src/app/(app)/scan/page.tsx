@@ -474,7 +474,10 @@ export default function ScanPage() {
         setPasteProductName(ocr.productSearchQuery);
         setPhotoStatus("");
         setPhotoError(
-          `Đã đọc được chữ "${ocr.productSearchQuery}" từ ảnh mặt trước nhưng chưa tìm thấy công thức khớp trong kho. Bạn hãy chụp rõ mặt sau (bảng Ingredients) / mã vạch, hoặc gõ tìm thêm ở tab "Tên & Mã vạch".`,
+          t("scanner.photoErrors.frontNotMatched", {
+            query: ocr.productSearchQuery,
+            searchTab: t("scanner.tabs.search"),
+          }),
         );
         return;
       }
@@ -482,8 +485,11 @@ export default function ScanPage() {
       setPhotoStatus("");
       setPhotoError(
         decodedBarcode
-          ? `Đã quét được mã vạch #${decodedBarcode} nhưng chưa có trong kho Open Beauty Facts. Vui lòng chụp mặt sau (bảng Ingredients) hoặc dán thành phần ở tab "Dán INCI".`
-          : "Không đọc được mã vạch hay chữ INCI rõ ràng từ ảnh. Vui lòng chụp cận cảnh đủ sáng (mã vạch hoặc bảng Ingredients), hoặc chọn ảnh/nhập tay.",
+          ? t("scanner.photoErrors.barcodeNotFound", {
+              code: decodedBarcode,
+              pasteTab: t("scanner.tabs.paste"),
+            })
+          : t("scanner.photoErrors.unreadable"),
       );
     } catch (err) {
       setPhotoStatus("");
@@ -626,7 +632,7 @@ export default function ScanPage() {
             <ScanHowItWorks />
             <div
               role="tablist"
-              aria-label="Phương thức quét sản phẩm"
+              aria-label={t("scanner.tabsLabel")}
               className="grid grid-cols-3 gap-1.5 sm:gap-2"
             >
               <button
@@ -641,7 +647,7 @@ export default function ScanPage() {
                 }`}
               >
                 <Camera className="size-4 shrink-0" aria-hidden="true" />
-                <span className="sm:hidden">Chụp ảnh</span>
+                <span className="sm:hidden">{t("scanner.tabsShort.photo")}</span>
                 <span className="hidden sm:inline">{t("scanner.tabs.photo")}</span>
               </button>
 
@@ -657,7 +663,7 @@ export default function ScanPage() {
                 }`}
               >
                 <Search className="size-4 shrink-0" aria-hidden="true" />
-                <span className="sm:hidden">Tìm / Mã</span>
+                <span className="sm:hidden">{t("scanner.tabsShort.search")}</span>
                 <span className="hidden sm:inline">{t("scanner.tabs.search")}</span>
               </button>
 
@@ -814,9 +820,7 @@ export default function ScanPage() {
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="catalog-search-input">
-                  Tìm tên sản phẩm / thương hiệu / hoạt chất
-                </Label>
+                <Label htmlFor="catalog-search-input">{t("scanner.searchLabel")}</Label>
                 <Input
                   id="catalog-search-input"
                   value={searchQuery}
@@ -834,7 +838,7 @@ export default function ScanPage() {
                     id="barcode-input"
                     value={barcodeInput}
                     onChange={(e) => setBarcodeInput(e.target.value)}
-                    placeholder="VD: 3337875597197"
+                    placeholder={t("scanner.barcodePlaceholder")}
                     className="font-mono"
                   />
                   <Button
@@ -854,7 +858,7 @@ export default function ScanPage() {
                     <span>
                       {barcodeLookupLoading
                         ? t("common.loading")
-                        : "Tra mã"}
+                        : t("scanner.barcodeLookupCta")}
                     </span>
                   </Button>
                 </div>
@@ -921,12 +925,12 @@ export default function ScanPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="paste-product-name">Tên sản phẩm (Tùy chọn)</Label>
+              <Label htmlFor="paste-product-name">{t("scanner.pasteNameLabel")}</Label>
               <Input
                 id="paste-product-name"
                 value={pasteProductName}
                 onChange={(e) => setPasteProductName(e.target.value)}
-                placeholder="VD: Kem dưỡng ẩm B5 phục hồi"
+                placeholder={t("scanner.pasteNamePlaceholder")}
               />
             </div>
 
@@ -991,7 +995,7 @@ export default function ScanPage() {
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="confirm-product-name">Tên sản phẩm</Label>
+                <Label htmlFor="confirm-product-name">{t("scanner.productNameLabel")}</Label>
                 <Input
                   id="confirm-product-name"
                   value={confirmProductName}
@@ -1033,12 +1037,12 @@ export default function ScanPage() {
             {!selectedProductId && (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label htmlFor="confirm-brand">Thương hiệu (nếu biết)</Label>
+                  <Label htmlFor="confirm-brand">{t("scanner.brandLabel")}</Label>
                   <Input
                     id="confirm-brand"
                     value={confirmBrand}
                     onChange={(e) => setConfirmBrand(e.target.value)}
-                    placeholder="VD: CeraVe, Cocoon, Torriden..."
+                    placeholder={t("scanner.brandPlaceholder")}
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -1089,8 +1093,8 @@ export default function ScanPage() {
             <InciSpectrumBar items={previewParsed.items} findings={[]} />
 
             <div className="space-y-2">
-              <p className="text-xs font-semibold text-muted-foreground">
-                KẾT QUẢ NHẬN DIỆN TỪNG THÀNH PHẦN:
+              <p className="text-xs font-semibold uppercase text-muted-foreground">
+                {t("scanner.matchResultsTitle")}
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {previewParsed.items.map((item) => (
@@ -1137,7 +1141,9 @@ export default function ScanPage() {
                   </Label>
                   <p className="text-xs text-muted-foreground">
                     {t("scanner.contributeHint")}
-                    {pendingBarcode ? ` (Mã vạch: ${pendingBarcode})` : ""}
+                    {pendingBarcode
+                      ? ` ${t("scanner.barcodeNote", { code: pendingBarcode })}`
+                      : ""}
                   </p>
                 </div>
               </div>
@@ -1164,7 +1170,7 @@ export default function ScanPage() {
                 )}
                 <span>
                   {isAnalyzing
-                    ? "Đang phân tích..."
+                    ? t("scanner.analyzing")
                     : t("scanner.analyzeNowCta")}
                 </span>
               </Button>

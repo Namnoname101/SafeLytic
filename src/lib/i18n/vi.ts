@@ -30,7 +30,6 @@ export const vi: Dictionary = {
     required: "Bắt buộc",
     optional: "Tùy chọn",
     noData: "Chưa có dữ liệu",
-    notInLibrary: "Chưa có trong thư viện",
   },
   nav: {
     home: "Trang chủ",
@@ -147,7 +146,7 @@ export const vi: Dictionary = {
     photoCaptureCta: "Chọn hoặc chụp ảnh sản phẩm / mã vạch / bảng thành phần",
     iosFallbackNote:
       "Nếu camera trình duyệt bị chặn, bạn có thể nhập trực tiếp dãy số mã vạch hoặc tìm theo tên sản phẩm.",
-    photoPrivacyNote: "Ảnh được xử lý ngay trên máy, không lưu vị trí chụp.",
+    photoPrivacyNote: "Vị trí chụp được xóa khỏi ảnh ngay trên máy trước khi đọc.",
     photoKindsHint: "Mã vạch · Bảng thành phần · Chai lọ",
     captureGuides: {
       barcode: {
@@ -227,6 +226,42 @@ export const vi: Dictionary = {
       active: "Hoạt chất",
       inactive: "Thành phần phụ",
       may_contain: "Có thể chứa",
+    },
+    tabsLabel: "Phương thức quét sản phẩm",
+    tabsShort: { photo: "Chụp ảnh", search: "Tìm / Mã" },
+    searchLabel: "Tìm tên sản phẩm / thương hiệu / hoạt chất",
+    barcodeLookupCta: "Tra mã",
+    barcodePlaceholder: "VD: 3337875597197",
+    pasteNameLabel: "Tên sản phẩm (Tùy chọn)",
+    pasteNamePlaceholder: "VD: Kem dưỡng ẩm B5 phục hồi",
+    productNameLabel: "Tên sản phẩm",
+    brandLabel: "Thương hiệu (nếu biết)",
+    brandPlaceholder: "VD: CeraVe, Cocoon, Torriden...",
+    barcodeNote: "(Mã vạch: {code})",
+    analyzing: "Đang phân tích...",
+    matchResultsTitle: "Kết quả nhận diện từng thành phần:",
+    photoErrors: {
+      frontNotMatched:
+        "Đã đọc được chữ \"{query}\" từ ảnh mặt trước nhưng chưa tìm thấy công thức khớp trong kho. Bạn hãy chụp rõ mặt sau (bảng thành phần) hoặc mã vạch, hoặc gõ tìm thêm ở tab \"{searchTab}\".",
+      barcodeNotFound:
+        "Đã quét được mã vạch {code} nhưng chưa có trong kho Open Beauty Facts. Hãy chụp mặt sau (bảng thành phần) hoặc dán thành phần ở tab \"{pasteTab}\".",
+      unreadable:
+        "Không đọc được mã vạch hay chữ thành phần rõ ràng từ ảnh. Hãy chụp cận cảnh, đủ sáng (mã vạch hoặc bảng thành phần), hoặc nhập tay.",
+    },
+  },
+  spectrum: {
+    title: "Phổ phân bố tỷ lệ theo thứ tự bảng thành phần",
+    count: "{count} chất",
+    ariaLabel:
+      "Phổ phân bố {total} thành phần: {top} chất Top 5, {mid} chất giữa bảng, {tail} chất cuối bảng",
+    top: "Top 1–5 ({count} chất nền/chính)",
+    middle: "Giữa 6–10 ({count})",
+    tail: "Đuôi <1% ({count})",
+    legend: {
+      avoid: "Cần tránh",
+      caution: "Thận trọng",
+      supportive: "Hoạt chất hỗ trợ",
+      notInLibrary: "Chưa có trong thư viện",
     },
   },
   analysis: {

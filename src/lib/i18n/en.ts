@@ -30,7 +30,6 @@ export const en: Dictionary = {
     required: "Required",
     optional: "Optional",
     noData: "No data yet",
-    notInLibrary: "Not in our library yet",
   },
   nav: {
     home: "Home",
@@ -147,7 +146,7 @@ export const en: Dictionary = {
     photoCaptureCta: "Choose or capture barcode, bottle, or INCI photo",
     iosFallbackNote:
       "Live camera barcode scanning is unavailable on iOS Safari; please enter the barcode digits or search by product name.",
-    photoPrivacyNote: "Photos are processed on your device; location data is removed.",
+    photoPrivacyNote: "Location data is removed from your photo on your device before it's read.",
     photoKindsHint: "Barcode · Ingredient list · Bottle",
     captureGuides: {
       barcode: {
@@ -227,6 +226,42 @@ export const en: Dictionary = {
       active: "Active",
       inactive: "Inactive",
       may_contain: "May contain",
+    },
+    tabsLabel: "Ways to scan a product",
+    tabsShort: { photo: "Photo", search: "Search" },
+    searchLabel: "Search by product, brand or ingredient",
+    barcodeLookupCta: "Look up",
+    barcodePlaceholder: "e.g. 3337875597197",
+    pasteNameLabel: "Product name (optional)",
+    pasteNamePlaceholder: "e.g. B5 repair moisturizer",
+    productNameLabel: "Product name",
+    brandLabel: "Brand (if known)",
+    brandPlaceholder: "e.g. CeraVe, Cocoon, Torriden...",
+    barcodeNote: "(Barcode: {code})",
+    analyzing: "Analyzing...",
+    matchResultsTitle: "How each ingredient was recognized:",
+    photoErrors: {
+      frontNotMatched:
+        "We read \"{query}\" from the front of the pack but couldn't find a matching formula. Take a clear photo of the back (ingredient list) or the barcode, or search in the \"{searchTab}\" tab.",
+      barcodeNotFound:
+        "Barcode {code} was read but isn't in Open Beauty Facts yet. Take a photo of the back (ingredient list) or paste the ingredients in the \"{pasteTab}\" tab.",
+      unreadable:
+        "Couldn't read a barcode or ingredient text clearly. Take a close, well-lit photo of the barcode or ingredient list, or type it in.",
+    },
+  },
+  spectrum: {
+    title: "Ingredient order spectrum",
+    count: "{count} ingredients",
+    ariaLabel:
+      "Spectrum of {total} ingredients: {top} in the top 5, {mid} in the middle, {tail} near the end",
+    top: "Top 1–5 ({count} base/main)",
+    middle: "Middle 6–10 ({count})",
+    tail: "Tail <1% ({count})",
+    legend: {
+      avoid: "Avoid",
+      caution: "Caution",
+      supportive: "Supportive actives",
+      notInLibrary: "Not in our library yet",
     },
   },
   analysis: {

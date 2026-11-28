@@ -29,10 +29,10 @@ export function InciSpectrumBar({ items, findings }: InciSpectrumBarProps) {
     <div className="space-y-3 rounded-[20px] border border-border bg-card-soft p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-display text-xs font-bold uppercase tracking-wider text-foreground">
-          Phổ phân bố tỷ lệ theo thứ tự bảng thành phần
+          {t("spectrum.title")}
         </p>
         <span className="font-mono text-xs text-muted-foreground">
-          {items.length} chất
+          {t("spectrum.count", { count: items.length })}
         </span>
       </div>
 
@@ -40,7 +40,12 @@ export function InciSpectrumBar({ items, findings }: InciSpectrumBarProps) {
       <div
         className="flex h-4 w-full overflow-hidden rounded-full border border-border bg-background p-0.5 gap-0.5"
         role="img"
-        aria-label={`Phổ phân bố ${items.length} thành phần: ${top5Count} chất Top 5, ${midCount} chất giữa bảng, ${tailCount} chất cuối bảng`}
+        aria-label={t("spectrum.ariaLabel", {
+          total: items.length,
+          top: top5Count,
+          mid: midCount,
+          tail: tailCount,
+        })}
       >
         {items.map((item, idx) => {
           const sev = severityByPosition.get(item.position);
@@ -78,27 +83,27 @@ export function InciSpectrumBar({ items, findings }: InciSpectrumBarProps) {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-muted-foreground">
-        <span>Top 1–5 ({top5Count} chất nền/chính)</span>
-        <span>Giữa 6–10 ({midCount})</span>
-        <span>Đuôi &lt;1% ({tailCount})</span>
+        <span>{t("spectrum.top", { count: top5Count })}</span>
+        <span>{t("spectrum.middle", { count: midCount })}</span>
+        <span>{t("spectrum.tail", { count: tailCount })}</span>
       </div>
 
       <div className="flex flex-wrap gap-3 text-xs text-muted-foreground pt-1">
         <span className="inline-flex items-center gap-1.5">
           <span className="size-2.5 rounded-full bg-destructive" aria-hidden="true" />
-          <span>Cần tránh</span>
+          <span>{t("spectrum.legend.avoid")}</span>
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="size-2.5 rounded-full bg-verdict-caution-border" aria-hidden="true" />
-          <span>Thận trọng</span>
+          <span>{t("spectrum.legend.caution")}</span>
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="size-2.5 rounded-full bg-verdict-compatible-border" aria-hidden="true" />
-          <span>Hoạt chất hỗ trợ</span>
+          <span>{t("spectrum.legend.supportive")}</span>
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="size-2.5 rounded-full bg-verdict-unknown-border/60" aria-hidden="true" />
-          <span>{t("common.notInLibrary")}</span>
+          <span>{t("spectrum.legend.notInLibrary")}</span>
         </span>
       </div>
     </div>
