@@ -230,7 +230,10 @@ export default function ScanPage() {
     if (localHit) {
       if (fromPhoto) {
         setPhotoStatus(
-          `Đã giải mã mã vạch #${clean} từ ảnh → ${localHit.brand} — ${localHit.name}`,
+          t("scanner.photoStatus.barcodeFound", {
+            code: clean,
+            name: `${localHit.brand} — ${localHit.name}`,
+          }),
         );
       }
       handleSelectCatalogProduct(localHit);
@@ -255,7 +258,10 @@ export default function ScanPage() {
         setBarcodeLookupNote(t("scanner.barcodeObfHit"));
         if (fromPhoto) {
           setPhotoStatus(
-            `Đã giải mã mã vạch #${clean} từ ảnh → ${data.productName || "Open Beauty Facts"}`,
+            t("scanner.photoStatus.barcodeFound", {
+              code: clean,
+              name: data.productName || "Open Beauty Facts",
+            }),
           );
         }
         openConfirmationGate({
@@ -319,9 +325,7 @@ export default function ScanPage() {
 
     try {
       const cleaned = await stripExifAndPrepareImageClient(file);
-      setPhotoStatus(
-        `${t("scanner.exifStrippedNote")} (${cleaned.width}x${cleaned.height}px) — Đang quét mã vạch...`,
-      );
+      setPhotoStatus(t("scanner.photoStatus.preparing"));
 
       // Stage 1: Real barcode decoding from uploaded photo (@zxing/library + native BarcodeDetector)
       const decodedBarcode = await decodeBarcodeFromDataUrl(cleaned.cleanDataUrl);
@@ -334,7 +338,7 @@ export default function ScanPage() {
       }
 
       // Stage 2: Server Vision AI (when GEMINI_API_KEY configured)
-      setPhotoStatus("Đang nhận diện nhãn bao bì / bảng thành phần...");
+      setPhotoStatus(t("scanner.photoStatus.readingLabel"));
       let data: {
         mode?: string;
         barcode?: string;
@@ -370,7 +374,9 @@ export default function ScanPage() {
 
       if (data.mode !== "needs_client_ocr" && data.extractedInciText) {
         setPhotoStatus(
-          `Đã trích xuất từ ảnh (${data.productName || "Vision AI"})`,
+          data.productName
+            ? t("scanner.photoStatus.recognized", { name: data.productName })
+            : t("scanner.photoStatus.readFromPhoto"),
         );
         openConfirmationGate({
           barcode: data.barcode || decodedBarcode || pendingBarcode,
@@ -393,7 +399,7 @@ export default function ScanPage() {
       }
 
       // Stage 3: Honest real offline OCR in browser (Tesseract.js) for back INCI or front product name
-      setPhotoStatus("Đang đọc chữ trên ảnh bằng OCR cục bộ (Tesseract)...");
+      setPhotoStatus(t("scanner.photoStatus.readingText"));
       const ocr = await runClientOcrOnDataUrl(cleaned.cleanDataUrl);
 
       if (ocr.detectedBarcode && ocr.detectedBarcode !== decodedBarcode) {
@@ -408,7 +414,7 @@ export default function ScanPage() {
       }
 
       if (ocr.kind === "inci_label" && ocr.extractedInciText) {
-        setPhotoStatus("Đã trích xuất bảng thành phần INCI trực tiếp từ ảnh.");
+        setPhotoStatus(t("scanner.photoStatus.readFromPhoto"));
         openConfirmationGate({
           barcode: ocr.detectedBarcode || decodedBarcode || pendingBarcode,
           productName:
@@ -424,7 +430,7 @@ export default function ScanPage() {
 
       if (ocr.kind === "front_product" && ocr.productSearchQuery) {
         setPhotoStatus(
-          `Đang đối chiếu tên sản phẩm "${ocr.productSearchQuery}" trong kho dữ liệu...`,
+          t("scanner.photoStatus.matchingName", { query: ocr.productSearchQuery }),
         );
         const matchRes = await fetchWithTimeout(
           "/api/scan/extract",
@@ -439,7 +445,7 @@ export default function ScanPage() {
 
         if (matchData.extractedInciText) {
           setPhotoStatus(
-            `Đã nhận diện sản phẩm từ ảnh → ${matchData.productName}`,
+            t("scanner.photoStatus.recognized", { name: matchData.productName }),
           );
           openConfirmationGate({
             productId: matchData.product?.id,
@@ -713,7 +719,7 @@ export default function ScanPage() {
               <ScannerViewfinder
                 inputId="photo-upload-input"
                 title={t("scanner.photoCaptureCta")}
-                subtitle={t("scanner.exifStrippedNote")}
+                subtitle={t("scanner.photoPrivacyNote")}
                 onFileChange={handlePhotoFileChange}
               />
             </div>
@@ -724,7 +730,7 @@ export default function ScanPage() {
                 <div className="relative size-14 shrink-0 overflow-hidden rounded-xl border border-border/60">
                   <Image
                     src="/images/atelier/scan-guide-barcode.jpg"
-                    alt="Minh họa chụp mã vạch rõ nét"
+                    alt={t("scanner.captureGuides.barcode.alt")}
                     width={96}
                     height={96}
                     className="h-full w-full object-cover"
@@ -732,10 +738,10 @@ export default function ScanPage() {
                 </div>
                 <div className="min-w-0 space-y-0.5">
                   <p className="text-xs font-semibold text-foreground">
-                    1. Chụp mã vạch EAN/UPC
+                    {t("scanner.captureGuides.barcode.title")}
                   </p>
                   <p className="text-[11px] leading-snug text-muted-foreground">
-                    Giữ vạch đen thẳng ngang, đủ sáng và tránh bóng lóa màng co.
+                    {t("scanner.captureGuides.barcode.body")}
                   </p>
                 </div>
               </div>
@@ -744,7 +750,7 @@ export default function ScanPage() {
                 <div className="relative size-14 shrink-0 overflow-hidden rounded-xl border border-border/60">
                   <Image
                     src="/images/atelier/scan-guide-inci.jpg"
-                    alt="Minh họa chụp bảng thành phần INCI"
+                    alt={t("scanner.captureGuides.label.alt")}
                     width={96}
                     height={96}
                     className="h-full w-full object-cover"
@@ -752,10 +758,10 @@ export default function ScanPage() {
                 </div>
                 <div className="min-w-0 space-y-0.5">
                   <p className="text-xs font-semibold text-foreground">
-                    2. Chụp cận bảng INCI mặt sau
+                    {t("scanner.captureGuides.label.title")}
                   </p>
                   <p className="text-[11px] leading-snug text-muted-foreground">
-                    Lấy nét sát dòng Ingredients/Thành phần để OCR đọc chuẩn tên chất.
+                    {t("scanner.captureGuides.label.body")}
                   </p>
                 </div>
               </div>
@@ -965,16 +971,18 @@ export default function ScanPage() {
                   <CheckCircle2 className="size-3.5" aria-hidden="true" />
                   <span>{t("scanner.confirmationStepLabel")}</span>
                 </Badge>
-                {confirmAttribution && !selectedProductId && (
+                {!selectedProductId && (
                   <Badge variant="outline">
                     <Globe className="size-3.5" aria-hidden="true" />
-                    <span>{confirmAttribution}</span>
+                    <span>{t(`scanner.sourceLabels.${confirmSourceType}`)}</span>
                   </Badge>
                 )}
               </div>
-              <Badge variant="secondary" className="font-mono">
-                {previewParsed.items.length} CHẤT • KB{" "}
-                {Math.round(previewParsed.coverageRatio * 100)}%
+              <Badge variant="secondary">
+                {t("scanner.ingredientCountBadge", {
+                  count: previewParsed.items.length,
+                  percent: Math.round(previewParsed.coverageRatio * 100),
+                })}
               </Badge>
             </div>
             <CardTitle>{t("scanner.confirmationGateTitle")}</CardTitle>
@@ -1097,11 +1105,11 @@ export default function ScanPage() {
                     <span className="font-mono">#{item.position}</span>
                     <span>{item.rawName}</span>
                     {item.matchTier === "fuzzy" && (
-                      <span className="text-xs underline">(Đã sửa lỗi OCR)</span>
+                      <span className="text-xs underline">({t("scanner.spellingFixed")})</span>
                     )}
                     {item.section !== "standard" && (
-                      <span className="font-mono text-xs font-semibold">
-                        [{item.section}]
+                      <span className="text-xs font-semibold">
+                        · {t(`scanner.sectionLabels.${item.section}`)}
                       </span>
                     )}
                   </span>

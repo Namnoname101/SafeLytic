@@ -34,6 +34,7 @@ export interface Dictionary {
     required: string;
     optional: string;
     noData: string;
+    notInLibrary: string;
   };
   nav: {
     home: string;
@@ -139,7 +140,12 @@ export interface Dictionary {
     photoInstructions: string;
     photoCaptureCta: string;
     iosFallbackNote: string;
-    exifStrippedNote: string;
+    photoPrivacyNote: string;
+    photoKindsHint: string;
+    captureGuides: {
+      barcode: { alt: string; title: string; body: string };
+      label: { alt: string; title: string; body: string };
+    };
     qualityGateChecking: string;
     searchPlaceholder: string;
     barcodeLabel: string;
@@ -168,6 +174,24 @@ export interface Dictionary {
     samplePresetsTitle: string;
     samplePresets: { serum: string; acneTreatment: string; blurryLabel: string };
     confirmationStepLabel: string;
+    photoStatus: {
+      preparing: string;
+      readingLabel: string;
+      readingText: string;
+      readFromPhoto: string;
+      recognized: string;
+      barcodeFound: string;
+      matchingName: string;
+    };
+    sourceLabels: {
+      ocr_user: string;
+      open_beauty_facts: string;
+      manual_paste: string;
+      bulk_import: string;
+    };
+    ingredientCountBadge: string;
+    spellingFixed: string;
+    sectionLabels: { active: string; inactive: string; may_contain: string };
   };
   analysis: {
     title: string;

@@ -30,6 +30,7 @@ export const vi: Dictionary = {
     required: "Bắt buộc",
     optional: "Tùy chọn",
     noData: "Chưa có dữ liệu",
+    notInLibrary: "Chưa có trong thư viện",
   },
   nav: {
     home: "Trang chủ",
@@ -146,7 +147,20 @@ export const vi: Dictionary = {
     photoCaptureCta: "Chọn hoặc chụp ảnh sản phẩm / mã vạch / bảng thành phần",
     iosFallbackNote:
       "Nếu camera trình duyệt bị chặn, bạn có thể nhập trực tiếp dãy số mã vạch hoặc tìm theo tên sản phẩm.",
-    exifStrippedNote: "Thông tin vị trí (EXIF) trên ảnh được xóa tự động ngay tại thiết bị.",
+    photoPrivacyNote: "Ảnh được xử lý ngay trên máy, không lưu vị trí chụp.",
+    photoKindsHint: "Mã vạch · Bảng thành phần · Chai lọ",
+    captureGuides: {
+      barcode: {
+        alt: "Minh họa chụp mã vạch rõ nét",
+        title: "1. Chụp mã vạch EAN/UPC",
+        body: "Giữ vạch đen thẳng ngang, đủ sáng và tránh bóng lóa màng co.",
+      },
+      label: {
+        alt: "Minh họa chụp bảng thành phần INCI",
+        title: "2. Chụp cận bảng INCI mặt sau",
+        body: "Lấy nét sát dòng Ingredients/Thành phần để app đọc đúng tên từng chất.",
+      },
+    },
     qualityGateChecking: "Đang kiểm tra độ nét và kích thước ảnh...",
     searchPlaceholder: "Tìm tên sản phẩm, hãng hoặc dãy số mã vạch...",
     barcodeLabel: "Mã vạch sản phẩm",
@@ -192,6 +206,28 @@ export const vi: Dictionary = {
       blurryLabel: "Nhãn chụp bị mờ: app tự sửa lỗi chính tả",
     },
     confirmationStepLabel: "Bước 2/3",
+    photoStatus: {
+      preparing: "Đang chuẩn bị ảnh và tìm mã vạch…",
+      readingLabel: "Đang đọc nhãn sản phẩm…",
+      readingText: "Đang đọc chữ trên ảnh…",
+      readFromPhoto: "Đã đọc được thành phần từ ảnh.",
+      recognized: "Đã nhận ra sản phẩm: {name}",
+      barcodeFound: "Đã đọc mã vạch {code}: {name}",
+      matchingName: "Đang tìm \"{query}\" trong kho sản phẩm…",
+    },
+    sourceLabels: {
+      ocr_user: "Đọc từ ảnh của bạn",
+      open_beauty_facts: "Từ Open Beauty Facts",
+      manual_paste: "Bạn tự nhập",
+      bulk_import: "Từ thư viện SafeLytic",
+    },
+    ingredientCountBadge: "{count} chất · nhận diện {percent}%",
+    spellingFixed: "Đã tự sửa lỗi chính tả",
+    sectionLabels: {
+      active: "Hoạt chất",
+      inactive: "Thành phần phụ",
+      may_contain: "Có thể chứa",
+    },
   },
   analysis: {
     title: "Kết quả phân tích cá nhân hóa",

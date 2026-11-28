@@ -30,6 +30,7 @@ export const en: Dictionary = {
     required: "Required",
     optional: "Optional",
     noData: "No data yet",
+    notInLibrary: "Not in our library yet",
   },
   nav: {
     home: "Home",
@@ -146,7 +147,20 @@ export const en: Dictionary = {
     photoCaptureCta: "Choose or capture barcode, bottle, or INCI photo",
     iosFallbackNote:
       "Live camera barcode scanning is unavailable on iOS Safari; please enter the barcode digits or search by product name.",
-    exifStrippedNote: "EXIF metadata is stripped locally in your browser before processing.",
+    photoPrivacyNote: "Photos are processed on your device; location data is removed.",
+    photoKindsHint: "Barcode · Ingredient list · Bottle",
+    captureGuides: {
+      barcode: {
+        alt: "Example of a sharp barcode photo",
+        title: "1. Photograph the barcode",
+        body: "Keep the bars level, use good light and avoid glare from the wrapping.",
+      },
+      label: {
+        alt: "Example of a close-up ingredient list photo",
+        title: "2. Get close to the ingredient list on the back",
+        body: "Focus on the Ingredients line so the app reads each name correctly.",
+      },
+    },
     qualityGateChecking: "Checking image sharpness and dimensions...",
     searchPlaceholder: "Search product name, brand, or barcode (EAN/UPC)...",
     barcodeLabel: "Reference barcode",
@@ -192,6 +206,28 @@ export const en: Dictionary = {
       blurryLabel: "Blurry label photo: the app fixes spelling",
     },
     confirmationStepLabel: "Step 2 of 3",
+    photoStatus: {
+      preparing: "Preparing the photo and looking for a barcode…",
+      readingLabel: "Reading the product label…",
+      readingText: "Reading the text in your photo…",
+      readFromPhoto: "Ingredients read from your photo.",
+      recognized: "Product recognized: {name}",
+      barcodeFound: "Barcode {code} read: {name}",
+      matchingName: "Looking up \"{query}\" in the product library…",
+    },
+    sourceLabels: {
+      ocr_user: "Read from your photo",
+      open_beauty_facts: "From Open Beauty Facts",
+      manual_paste: "Entered by you",
+      bulk_import: "From the SafeLytic library",
+    },
+    ingredientCountBadge: "{count} ingredients · {percent}% recognized",
+    spellingFixed: "spelling auto-fixed",
+    sectionLabels: {
+      active: "Active",
+      inactive: "Inactive",
+      may_contain: "May contain",
+    },
   },
   analysis: {
     title: "Personalized Analysis Result",

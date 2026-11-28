@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import { useT } from "@/lib/i18n/use-t";
 import type { AnalysisFinding, FormulaIngredientItem } from "@/types/domain";
 
 export interface InciSpectrumBarProps {
@@ -9,6 +10,7 @@ export interface InciSpectrumBarProps {
 }
 
 export function InciSpectrumBar({ items, findings }: InciSpectrumBarProps) {
+  const { t } = useT();
   if (items.length === 0) return null;
 
   const severityByPosition = new Map<number, AnalysisFinding["severity"]>();
@@ -96,7 +98,7 @@ export function InciSpectrumBar({ items, findings }: InciSpectrumBarProps) {
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="size-2.5 rounded-full bg-verdict-unknown-border/60" aria-hidden="true" />
-          <span>Chưa có trong KB</span>
+          <span>{t("common.notInLibrary")}</span>
         </span>
       </div>
     </div>

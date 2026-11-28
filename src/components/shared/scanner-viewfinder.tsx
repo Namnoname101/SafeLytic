@@ -3,6 +3,7 @@
 import type { ChangeEvent } from "react";
 import { Aperture, Camera } from "@phosphor-icons/react";
 import { motion } from "motion/react";
+import { useT } from "@/lib/i18n/use-t";
 
 export interface ScannerViewfinderProps {
   title: string;
@@ -17,6 +18,8 @@ export function ScannerViewfinder({
   inputId = "photo-upload-input",
   onFileChange,
 }: ScannerViewfinderProps) {
+  const { t } = useT();
+
   return (
     <label
       htmlFor={inputId}
@@ -65,7 +68,7 @@ export function ScannerViewfinder({
 
       <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-background/85 px-3.5 py-1.5 text-xs font-medium text-foreground/80">
         <Camera className="size-3.5 text-primary" weight="regular" aria-hidden="true" />
-        <span>Mã vạch · Bảng thành phần · Chai lọ</span>
+        <span>{t("scanner.photoKindsHint")}</span>
       </span>
 
       <input
