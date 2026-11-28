@@ -8,16 +8,10 @@
   "orientation": "portrait",
   "lang": "vi",
   "dir": "ltr",
-  "background_color": "#FAF8F4",
-  "theme_color": "#263D34",
+  "background_color": "#F7F9FC",
+  "theme_color": "#1B4D89",
   "categories": ["health", "lifestyle", "utilities"],
   "icons": [
-    {
-      "src": "/icons/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
     {
       "src": "/icons/icon-192.png",
       "sizes": "192x192",

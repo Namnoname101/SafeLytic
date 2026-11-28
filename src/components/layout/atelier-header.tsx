@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -10,7 +11,6 @@ import {
   Sun,
 } from "@phosphor-icons/react";
 import { motion } from "motion/react";
-import { BotanicalMonogram } from "@/components/shared/atelier-art";
 import { openBeginnerGuide } from "@/components/shared/first-visit-guide";
 import { useTheme } from "@/components/shared/theme-provider";
 import { useSafeLyticData } from "@/hooks/use-safelytic-data";
@@ -43,16 +43,22 @@ export function AtelierHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-8">
-        {/* Left: Botanical Wordmark */}
+        {/* Left: Official Shield Logo & Two-Tone Brand Wordmark */}
         <Link
           href="/"
-          className="group inline-flex min-h-11 items-center gap-2.5 rounded-full pr-2 text-foreground transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="group inline-flex min-h-11 items-center gap-2 rounded-full pr-2 text-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <span className="flex size-8 items-center justify-center rounded-full border border-border/80 bg-card text-primary transition-transform duration-300 group-hover:scale-105">
-            <BotanicalMonogram className="size-4.5" />
-          </span>
-          <span className="font-display text-lg font-medium tracking-tight text-foreground">
-            {t("common.appName")}
+          <Image
+            src="/images/brand/safelytic-shield.png"
+            alt=""
+            width={36}
+            height={36}
+            priority
+            className="size-8 shrink-0 object-contain drop-shadow-[0_2px_6px_rgba(27,77,137,0.18)] transition-transform duration-300 group-hover:scale-105 sm:size-9"
+          />
+          <span className="font-display text-[19px] font-bold tracking-tight">
+            <span className="text-[#163C6B] dark:text-foreground">Safe</span>
+            <span className="text-[#4F92CE] dark:text-[#78B5EE]">Lytic</span>
           </span>
         </Link>
 

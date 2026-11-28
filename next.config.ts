@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  output: "standalone",
+  outputFileTracingIncludes: {
+    "/**": ["./src/lib/data/cosing-full-registry.json.gz"],
+  },
   images: {
     unoptimized: true,
   },

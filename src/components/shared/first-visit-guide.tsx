@@ -719,7 +719,7 @@ export function FirstVisitGuide() {
   }, [clampedStepIndex, goToStep, handleDismiss, isLast]);
 
   const maskPaneClass =
-    "fixed z-[70] cursor-pointer bg-[#0B1410]/55 backdrop-blur-[3px] transition-all duration-300 ease-out dark:bg-[#040806]/70";
+    "fixed z-[70] cursor-pointer bg-[#08101C]/58 backdrop-blur-[3px] transition-all duration-300 ease-out dark:bg-[#040912]/72";
 
   return (
     <>
@@ -788,7 +788,7 @@ export function FirstVisitGuide() {
                 {/* Illuminated Spotlight Border Ring (non-blocking so user can click inside) */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none fixed z-[71] rounded-[18px] border-2 border-primary shadow-[0_0_0_5px_rgba(61,115,92,0.22),0_18px_48px_-12px_rgba(0,0,0,0.45)] transition-all duration-300 ease-out"
+                  className="pointer-events-none fixed z-[71] rounded-[18px] border-2 border-primary shadow-[0_0_0_5px_rgba(79,146,206,0.26),0_18px_48px_-12px_rgba(0,0,0,0.45)] transition-all duration-300 ease-out"
                   style={{
                     top: measuredBox.top,
                     left: measuredBox.left,
@@ -802,7 +802,7 @@ export function FirstVisitGuide() {
               <div
                 aria-hidden="true"
                 onClick={handleAdvanceFromBackdrop}
-                className="fixed inset-0 z-[70] cursor-pointer bg-[#0B1410]/55 backdrop-blur-[3px] dark:bg-[#040806]/70"
+                className="fixed inset-0 z-[70] cursor-pointer bg-[#08101C]/58 backdrop-blur-[3px] dark:bg-[#040912]/72"
               />
             )}
 
@@ -839,7 +839,7 @@ export function FirstVisitGuide() {
                       transform: "translate(-50%, -50%)",
                     }
               }
-              className="fixed z-[72] rounded-[24px] border border-primary/30 bg-card p-4 shadow-[0_28px_72px_-16px_rgba(12,24,18,0.45)] sm:p-5"
+              className="fixed z-[72] rounded-[24px] border border-primary/30 bg-card p-4 shadow-[0_28px_72px_-16px_rgba(13,26,46,0.45)] sm:p-5"
             >
               {/* Directional Beak Arrow pointing toward Highlighted Element */}
               {popoverLayout && popoverLayout.placement === "bottom" && (
@@ -1002,7 +1002,7 @@ export function FirstVisitGuide() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 12 }}
             onClick={() => openBeginnerGuide(clampedStepIndex, "/")}
-            className="fixed bottom-24 left-4 z-40 inline-flex min-h-10 items-center gap-2 rounded-full border border-primary/35 bg-card/95 px-3.5 py-2 text-xs font-medium text-foreground shadow-[0_12px_32px_-8px_rgba(20,40,30,0.22)] backdrop-blur-xl transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:bottom-5"
+            className="fixed bottom-24 left-4 z-40 inline-flex min-h-10 items-center gap-2 rounded-full border border-primary/35 bg-card/95 px-3.5 py-2 text-xs font-medium text-foreground shadow-[0_12px_32px_-8px_rgba(16,33,58,0.22)] backdrop-blur-xl transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:bottom-5"
           >
             <Question className="size-4 text-primary" weight="regular" aria-hidden="true" />
             <span>

@@ -1,11 +1,11 @@
 "use client";
 
 import { type ReactNode, useEffect } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AtelierHeader } from "@/components/layout/atelier-header";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
-import { BotanicalMonogram } from "@/components/shared/atelier-art";
 import {
   FirstVisitGuide,
   openBeginnerGuide,
@@ -70,7 +70,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         {waitingFirstRunDecision ? (
           <div className="flex min-h-[55vh] flex-col items-center justify-center gap-3 text-center">
-            <BotanicalMonogram className="size-8 animate-pulse text-primary" />
+            <Image
+              src="/images/brand/safelytic-shield.png"
+              alt=""
+              width={48}
+              height={48}
+              className="size-12 animate-pulse object-contain"
+            />
             <p className="text-sm font-medium text-foreground">
               {locale === "en"
                 ? "Opening your 4-tap skin survey…"
@@ -90,7 +96,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       <footer className="border-t border-border/50 bg-background/60 pb-24 md:pb-8">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-xs text-muted-foreground sm:px-8 md:flex-row md:items-center md:justify-between">
           <div className="flex items-start gap-2.5 max-w-xl">
-            <BotanicalMonogram className="mt-0.5 size-4 shrink-0 text-primary/70" />
+            <Image
+              src="/images/brand/safelytic-shield.png"
+              alt=""
+              width={24}
+              height={24}
+              className="mt-0.5 size-5 shrink-0 object-contain"
+            />
             <div className="space-y-1">
               <p className="font-medium text-foreground/85">
                 {t("common.appName")} Atelier · EU CosIng & INCI Monograph Engine

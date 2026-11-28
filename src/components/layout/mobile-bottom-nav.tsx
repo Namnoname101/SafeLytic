@@ -32,7 +32,7 @@ export function MobileBottomNav() {
       aria-label={t("nav.mobileNavLabel")}
       className="fixed bottom-3 left-1/2 z-40 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 md:hidden"
     >
-      <div className="grid grid-cols-5 items-center rounded-full border border-border/80 bg-card/88 px-2 py-1.5 shadow-[0_12px_36px_-10px_rgba(20,40,30,0.18)] backdrop-blur-xl">
+      <div className="grid grid-cols-5 items-center rounded-full border border-border/80 bg-card/88 px-2 py-1.5 shadow-[0_12px_36px_-10px_rgba(16,33,58,0.18)] backdrop-blur-xl">
         {items.map(({ href, label, Icon, primary }) => {
           const active =
             href === "/"

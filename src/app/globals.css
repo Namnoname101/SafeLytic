@@ -72,32 +72,32 @@
 :root {
   --radius: 1rem; /* 16px base for inputs/buttons */
 
-  /* Light Mode — Soft UI Evolution (Cream #FAF8F4 / Forest #263D34 / Mint #CDE8D5) */
-  --background: oklch(0.9796 0.0057 84.57);             /* #FAF8F4 */
-  --foreground: oklch(0.2789 0.0272 168.05);            /* #1B2D26 */
-  --card: oklch(1.0000 0.0000 0.00);                    /* #FFFFFF */
-  --card-foreground: oklch(0.2789 0.0272 168.05);       /* #1B2D26 */
-  --card-soft: oklch(0.9560 0.0115 84.58);              /* #F4F0E8 */
-  --card-elevated: oklch(1.0000 0.0000 0.00);           /* #FFFFFF */
-  --popover: oklch(1.0000 0.0000 0.00);                 /* #FFFFFF */
-  --popover-foreground: oklch(0.2789 0.0272 168.05);    /* #1B2D26 */
-  --primary: oklch(0.3378 0.0331 167.89);               /* #263D34 */
-  --primary-foreground: oklch(0.9796 0.0057 84.57);     /* #FAF8F4 */
-  --secondary: oklch(0.9060 0.0383 154.89);             /* #CDE8D5 */
-  --secondary-foreground: oklch(0.2789 0.0272 168.05);  /* #1B2D26 */
-  --muted: oklch(0.9432 0.0111 89.72);                  /* #EFECE4 */
-  --muted-foreground: oklch(0.4642 0.0256 166.49);      /* #4C5E56 */
-  --accent: oklch(0.9432 0.0111 89.72);                 /* #EFECE4 */
-  --accent-foreground: oklch(0.2789 0.0272 168.05);     /* #1B2D26 */
-  --accent-pink: oklch(0.9261 0.0404 0.61);             /* #FFDCE5 */
+  /* Light Mode — Sapphire Atelier (Porcelain #F7F9FC / Cobalt #1B4D89 / Sky #DCE9F8 / Gold #EBC97A) */
+  --background: oklch(0.982 0.004 248);               /* #F7F9FC */
+  --foreground: oklch(0.245 0.045 252);               /* #10213A */
+  --card: oklch(1.0000 0.0000 0.00);                  /* #FFFFFF */
+  --card-foreground: oklch(0.245 0.045 252);          /* #10213A */
+  --card-soft: oklch(0.958 0.010 246);                /* #EEF3F9 */
+  --card-elevated: oklch(1.0000 0.0000 0.00);         /* #FFFFFF */
+  --popover: oklch(1.0000 0.0000 0.00);               /* #FFFFFF */
+  --popover-foreground: oklch(0.245 0.045 252);       /* #10213A */
+  --primary: oklch(0.395 0.115 253);                  /* #1B4D89 Logo Sapphire */
+  --primary-foreground: oklch(0.985 0.004 248);       /* #F8FAFD */
+  --secondary: oklch(0.918 0.036 244);                /* #DCE9F8 Cerulean Sky */
+  --secondary-foreground: oklch(0.265 0.055 253);     /* #132D52 */
+  --muted: oklch(0.946 0.012 246);                    /* #EAEEF5 */
+  --muted-foreground: oklch(0.455 0.036 250);         /* #475871 */
+  --accent: oklch(0.942 0.016 246);                   /* #E8EEF7 */
+  --accent-foreground: oklch(0.245 0.045 252);        /* #10213A */
+  --accent-pink: oklch(0.9261 0.0404 0.61);           /* #FFDCE5 */
   --accent-pink-foreground: oklch(0.3277 0.0978 10.12); /* #5C1929 */
-  --accent-lavender: oklch(0.9197 0.0439 296.97);       /* #E7DFFF */
+  --accent-lavender: oklch(0.9197 0.0439 296.97);     /* #E7DFFF */
   --accent-lavender-foreground: oklch(0.2936 0.0842 291.91); /* #2E2252 */
-  --destructive: oklch(0.5143 0.1978 16.93);            /* #BE123C */
-  --destructive-foreground: oklch(0.9848 0.0076 7.28);  /* #FFF8F9 */
-  --border: oklch(0.8804 0.0188 86.15);                 /* #DDD7CA (decorative only) */
-  --input: oklch(0.6157 0.0209 83.05);                  /* #8B8477 (>=3.50:1 UI border) */
-  --ring: oklch(0.3378 0.0331 167.89);                  /* #263D34 */
+  --destructive: oklch(0.5143 0.1978 16.93);          /* #BE123C */
+  --destructive-foreground: oklch(0.9848 0.0076 7.28);/* #FFF8F9 */
+  --border: oklch(0.885 0.016 246);                   /* #D2DCE8 */
+  --input: oklch(0.610 0.030 248);                    /* #76869C (>=3.50:1 UI border) */
+  --ring: oklch(0.460 0.125 252);                     /* #2563A8 */
 
   /* Verdict Triplets (Light) */
   --verdict-compatible-bg: oklch(0.9512 0.0240 155.15);     /* #E3F4E8 */
@@ -113,44 +113,44 @@
   --verdict-unknown-fg: oklch(0.3459 0.0883 291.73);        /* #3B2F63 */
   --verdict-unknown-border: oklch(0.5259 0.1173 292.17);    /* #6D5CA8 */
 
-  --shadow-soft: 0 4px 20px -2px oklch(0.3378 0.0331 167.89 / 0.06), 0 1px 3px oklch(0.3378 0.0331 167.89 / 0.04);
-  --shadow-soft-dark: 0 8px 24px -4px oklch(0 0 0 / 0.35);
+  --shadow-soft: 0 4px 20px -2px oklch(0.32 0.06 253 / 0.07), 0 1px 3px oklch(0.32 0.06 253 / 0.04);
+  --shadow-soft-dark: 0 8px 24px -4px oklch(0 0 0 / 0.40);
   --surface-shadow: var(--shadow-soft);
 
-  --hud-fg: oklch(0.9796 0.0057 84.57);     /* Cream #FAF8F4 on dark HUD */
-  --hud-muted: oklch(0.84 0.025 156);       /* Soft readable sage-mint */
-  --hud-accent: oklch(0.9060 0.0383 154.89);/* Mint #CDE8D5 */
-  --hud-border: oklch(0.9060 0.0383 154.89 / 0.22);
+  --hud-fg: oklch(0.982 0.004 248);         /* Porcelain #F7F9FC */
+  --hud-muted: oklch(0.835 0.030 245);      /* Soft pale sky */
+  --hud-accent: oklch(0.865 0.095 84);      /* Champagne Gold #EBC97A */
+  --hud-border: oklch(0.75 0.07 245 / 0.25);
 }
 
 .dark {
   color-scheme: dark;
-  /* Dark Mode — Deep Forest (#111A16 / #18241F / #203029 / Mint #CDE8D5) */
-  --background: oklch(0.2073 0.0154 165.85);            /* #111A16 */
-  --foreground: oklch(0.9585 0.0098 87.47);             /* #F4F1EA */
-  --card: oklch(0.2472 0.0193 167.23);                  /* #18241F */
-  --card-foreground: oklch(0.9585 0.0098 87.47);        /* #F4F1EA */
-  --card-soft: oklch(0.2782 0.0220 166.54);             /* #1E2C26 */
-  --card-elevated: oklch(0.2924 0.0249 165.85);         /* #203029 */
-  --popover: oklch(0.2924 0.0249 165.85);               /* #203029 */
-  --popover-foreground: oklch(0.9585 0.0098 87.47);     /* #F4F1EA */
-  --primary: oklch(0.9060 0.0383 154.89);               /* #CDE8D5 */
-  --primary-foreground: oklch(0.2073 0.0154 165.85);    /* #111A16 */
-  --secondary: oklch(0.3197 0.0314 165.84);             /* #23382F */
-  --secondary-foreground: oklch(0.9462 0.0223 155.92);  /* #E2F2E7 */
-  --muted: oklch(0.2782 0.0220 166.54);                 /* #1E2C26 */
-  --muted-foreground: oklch(0.7802 0.0261 164.24);      /* #A9BDB3 */
-  --accent: oklch(0.3197 0.0314 165.84);                /* #23382F */
-  --accent-foreground: oklch(0.9462 0.0223 155.92);     /* #E2F2E7 */
-  --accent-pink: oklch(0.3179 0.0575 1.87);             /* #4A2530 */
-  --accent-pink-foreground: oklch(0.9261 0.0404 0.61);  /* #FFDCE5 */
-  --accent-lavender: oklch(0.2966 0.0573 292.61);       /* #2E2747 */
+  /* Dark Mode — Midnight Sapphire Atelier (#0D1522 / #131E2E / #1D2E46 / Cerulean #79B6EB) */
+  --background: oklch(0.188 0.026 254);               /* #0D1522 */
+  --foreground: oklch(0.960 0.008 245);               /* #EEF2F8 */
+  --card: oklch(0.228 0.030 254);                     /* #131E2E */
+  --card-foreground: oklch(0.960 0.008 245);          /* #EEF2F8 */
+  --card-soft: oklch(0.260 0.034 254);                /* #18263A */
+  --card-elevated: oklch(0.285 0.038 253);            /* #1D2E46 */
+  --popover: oklch(0.285 0.038 253);                  /* #1D2E46 */
+  --popover-foreground: oklch(0.960 0.008 245);       /* #EEF2F8 */
+  --primary: oklch(0.775 0.095 242);                  /* #79B6EB Logo Sky */
+  --primary-foreground: oklch(0.188 0.026 254);       /* #0D1522 */
+  --secondary: oklch(0.310 0.052 253);                /* #1F3553 */
+  --secondary-foreground: oklch(0.925 0.028 242);     /* #D9EAFA */
+  --muted: oklch(0.260 0.034 254);                    /* #18263A */
+  --muted-foreground: oklch(0.775 0.028 246);         /* #A4B6CC */
+  --accent: oklch(0.310 0.052 253);                   /* #1F3553 */
+  --accent-foreground: oklch(0.925 0.028 242);        /* #D9EAFA */
+  --accent-pink: oklch(0.3179 0.0575 1.87);           /* #4A2530 */
+  --accent-pink-foreground: oklch(0.9261 0.0404 0.61);/* #FFDCE5 */
+  --accent-lavender: oklch(0.2966 0.0573 292.61);     /* #2E2747 */
   --accent-lavender-foreground: oklch(0.9197 0.0439 296.97); /* #E7DFFF */
-  --destructive: oklch(0.7192 0.1690 13.43);            /* #FB7185 */
-  --destructive-foreground: oklch(0.2073 0.0154 165.85);/* #111A16 */
-  --border: oklch(0.3590 0.0298 165.26);                /* #2E4239 */
-  --input: oklch(0.5321 0.0340 166.44);                 /* #5A7368 (>=3.12:1 on bg/card) */
-  --ring: oklch(0.9060 0.0383 154.89);                  /* #CDE8D5 */
+  --destructive: oklch(0.7192 0.1690 13.43);          /* #FB7185 */
+  --destructive-foreground: oklch(0.188 0.026 254);   /* #0D1522 */
+  --border: oklch(0.350 0.038 253);                   /* #2B3E59 */
+  --input: oklch(0.540 0.042 250);                    /* #607693 (>=3.15:1 on card) */
+  --ring: oklch(0.775 0.095 242);                     /* #79B6EB */
 
   /* Verdict Triplets (Dark) */
   --verdict-compatible-bg: oklch(0.2841 0.0394 162.47);     /* #163024 */
@@ -168,10 +168,10 @@
 
   --surface-shadow: var(--shadow-soft-dark);
 
-  --hud-fg: oklch(0.9585 0.0098 87.47);
-  --hud-muted: oklch(0.7802 0.0261 164.24);
-  --hud-accent: oklch(0.9060 0.0383 154.89);
-  --hud-border: oklch(0.9060 0.0383 154.89 / 0.20);
+  --hud-fg: oklch(0.960 0.008 245);
+  --hud-muted: oklch(0.775 0.028 246);
+  --hud-accent: oklch(0.865 0.095 84);
+  --hud-border: oklch(0.775 0.095 242 / 0.22);
 }
 
 .no-scrollbar {
@@ -226,36 +226,36 @@
   letter-spacing: -0.01em;
 }
 
-/* SafeLytic Botanical Atelier Warm Paper Wash (Serene, unhurried surface) */
+/* SafeLytic Sapphire & Warm Champagne Atelier Surface Wash */
 .bg-atelier-paper {
   background-image:
-    radial-gradient(ellipse 65% 45% at 8% -5%, oklch(0.9060 0.0383 154.89 / 0.24) 0%, transparent 70%),
-    radial-gradient(ellipse 55% 40% at 95% 12%, oklch(0.84 0.065 55 / 0.14) 0%, transparent 65%);
+    radial-gradient(ellipse 65% 45% at 8% -5%, oklch(0.86 0.055 244 / 0.24) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 40% at 95% 12%, oklch(0.88 0.085 84 / 0.16) 0%, transparent 65%);
 }
 
 .dark .bg-atelier-paper {
   background-image:
-    radial-gradient(ellipse 65% 45% at 8% -5%, oklch(0.45 0.055 156 / 0.14) 0%, transparent 70%),
-    radial-gradient(ellipse 55% 40% at 95% 12%, oklch(0.50 0.070 48 / 0.08) 0%, transparent 65%);
+    radial-gradient(ellipse 65% 45% at 8% -5%, oklch(0.45 0.085 248 / 0.18) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 40% at 95% 12%, oklch(0.70 0.085 82 / 0.09) 0%, transparent 65%);
 }
 
 .bg-lab-grid {
   background-image:
-    radial-gradient(ellipse 65% 45% at 8% -5%, oklch(0.9060 0.0383 154.89 / 0.24) 0%, transparent 70%),
-    radial-gradient(ellipse 55% 40% at 95% 12%, oklch(0.84 0.065 55 / 0.14) 0%, transparent 65%);
+    radial-gradient(ellipse 65% 45% at 8% -5%, oklch(0.86 0.055 244 / 0.24) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 40% at 95% 12%, oklch(0.88 0.085 84 / 0.16) 0%, transparent 65%);
 }
 
 .dark .bg-lab-grid {
   background-image:
-    radial-gradient(ellipse 65% 45% at 8% -5%, oklch(0.45 0.055 156 / 0.14) 0%, transparent 70%),
-    radial-gradient(ellipse 55% 40% at 95% 12%, oklch(0.50 0.070 48 / 0.08) 0%, transparent 65%);
+    radial-gradient(ellipse 65% 45% at 8% -5%, oklch(0.45 0.085 248 / 0.18) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 40% at 95% 12%, oklch(0.70 0.085 82 / 0.09) 0%, transparent 65%);
 }
 
 .glass-hud {
   background: linear-gradient(
     145deg,
-    oklch(0.31 0.035 168 / 0.96),
-    oklch(0.24 0.028 168 / 0.98)
+    oklch(0.28 0.065 254 / 0.96),
+    oklch(0.21 0.052 254 / 0.98)
   );
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -264,8 +264,8 @@
 .dark .glass-hud {
   background: linear-gradient(
     145deg,
-    oklch(0.27 0.032 166 / 0.92),
-    oklch(0.19 0.020 166 / 0.96)
+    oklch(0.25 0.050 254 / 0.94),
+    oklch(0.18 0.032 254 / 0.98)
   );
 }
 
