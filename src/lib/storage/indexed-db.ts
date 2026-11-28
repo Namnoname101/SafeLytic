@@ -1,4 +1,5 @@
 import { openDB, type IDBPDatabase } from "idb";
+import { clearGuideFlags } from "@/lib/guide/guide-storage";
 import type {
   AnalysisSnapshot,
   FeedbackReport,
@@ -251,6 +252,7 @@ export async function idbClearAllStores(): Promise<void> {
       // ignore storage errors
     }
   }
+  clearGuideFlags();
 }
 
 export type {
