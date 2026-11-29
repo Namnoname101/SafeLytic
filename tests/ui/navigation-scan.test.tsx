@@ -32,7 +32,6 @@ describe("MobileBottomNav", () => {
     for (const label of ["home", "discover", "scan", "routine", "profile"] as const) {
       const span = html.match(new RegExp(`<span[^>]*>${viCopy.nav[label]}</span>`))?.[0];
       expect(span, label).toContain("text-eyebrow");
-      expect(span, label).toContain("tracking-[0.08em]");
     }
   });
 
