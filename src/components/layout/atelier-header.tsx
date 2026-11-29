@@ -42,7 +42,7 @@ export function AtelierHeader() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6 lg:gap-4 lg:px-8">
         {/* Left: Official Shield Logo & Two-Tone Brand Wordmark */}
         <Link
           href="/"
@@ -56,7 +56,7 @@ export function AtelierHeader() {
             priority
             className="size-8 shrink-0 object-contain drop-shadow-[0_2px_6px_rgba(27,77,137,0.18)] transition-transform duration-300 group-hover:scale-105 sm:size-9"
           />
-          <span className="font-display text-[19px] font-bold tracking-tight">
+          <span className="font-display text-title font-bold tracking-tight">
             <span className="text-[#163C6B] dark:text-foreground">Safe</span>
             <span className="text-[#4F92CE] dark:text-[#78B5EE]">Lytic</span>
           </span>
@@ -79,7 +79,7 @@ export function AtelierHeader() {
                 data-tour={`nav-${item.href.slice(1)}`}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative inline-flex min-h-10 items-center px-3.5 py-2 text-[14px] font-medium transition-colors rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "relative inline-flex min-h-10 items-center whitespace-nowrap px-2.5 py-2 text-chip lg:px-3.5 font-medium transition-colors rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   active
                     ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground",
@@ -90,7 +90,7 @@ export function AtelierHeader() {
                   <motion.span
                     layoutId="atelier-nav-indicator"
                     transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
-                    className="absolute inset-x-3.5 -bottom-[13px] h-[2px] rounded-full bg-primary"
+                    className="absolute inset-x-2.5 -bottom-[13px] lg:inset-x-3.5 h-[2px] rounded-full bg-primary"
                   />
                 )}
               </Link>
@@ -99,20 +99,20 @@ export function AtelierHeader() {
         </nav>
 
         {/* Right: Minimal Action Cluster */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1.5 lg:gap-2">
           {/* Mobile shortcut to Ingredients */}
           <Link
             href="/ingredients"
             aria-label={t("nav.ingredients")}
-            className="inline-flex size-10 items-center justify-center rounded-full border border-border/70 bg-card/80 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-full border border-border/70 bg-card/80 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
           >
-            <Flask className="size-4" weight="light" />
+            <Flask className="size-5" weight="light" />
           </Link>
 
           {/* Compact Skin Profile Pill (Desktop) */}
           <Link
             href={profile ? "/profile" : "/onboarding"}
-            className="hidden lg:inline-flex min-h-9 items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="hidden lg:inline-flex min-h-11 items-center gap-2 rounded-full border border-border/70 bg-card/70 px-3 py-1.5 text-chip font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span
               className={cn(
@@ -123,19 +123,18 @@ export function AtelierHeader() {
             <span>{skinBadgeText}</span>
           </Link>
 
-          {/* Subtle Optical Scan Pill */}
+          {/* Primary Scan Button */}
           <Link
             href="/scan"
             data-tour="nav-scan"
             className={cn(
-              "hidden md:inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              pathname === "/scan"
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "border border-primary/25 bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground",
+              "hidden min-h-11 items-center gap-2 rounded-full bg-primary px-4 py-2 text-chip font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:inline-flex",
+              pathname === "/scan" && "ring-2 ring-primary/30 ring-offset-2 ring-offset-background",
             )}
           >
-            <Aperture className="size-3.5" weight="regular" />
-            <span>{t("nav.scan")}</span>
+            <Aperture className="size-4" weight="regular" />
+            <span className="hidden lg:inline">{t("nav.scanProduct")}</span>
+            <span className="lg:hidden">{t("nav.scan")}</span>
           </Link>
 
           {/* Beginner Step-by-Step Guide Trigger */}
@@ -143,15 +142,11 @@ export function AtelierHeader() {
             type="button"
             data-tour="header-guide-trigger"
             onClick={() => openBeginnerGuide(0)}
-            aria-label={
-              locale === "vi"
-                ? "Mở hướng dẫn người mới"
-                : "Open beginner guide"
-            }
-            title={locale === "vi" ? "Hướng dẫn từng bước" : "Step-by-step guide"}
-            className="inline-flex size-9 items-center justify-center rounded-full border border-border/70 bg-card/70 text-muted-foreground transition-colors hover:border-primary/45 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label={t("nav.guideOpen")}
+            title={t("nav.guideTitle")}
+            className="inline-flex size-11 items-center justify-center rounded-full border border-border/70 bg-card/70 text-muted-foreground transition-colors hover:border-primary/45 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Question className="size-4" weight="light" />
+            <Question className="size-5" weight="light" />
           </button>
 
           {/* Minimal Theme Toggle */}
@@ -161,12 +156,12 @@ export function AtelierHeader() {
             aria-label={
               isDark ? t("nav.themeToggleLight") : t("nav.themeToggleDark")
             }
-            className="inline-flex size-9 items-center justify-center rounded-full border border-border/70 bg-card/70 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex size-11 items-center justify-center rounded-full border border-border/70 bg-card/70 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {isDark ? (
-              <Sun className="size-4" weight="light" />
+              <Sun className="size-5" weight="light" />
             ) : (
-              <Moon className="size-4" weight="light" />
+              <Moon className="size-5" weight="light" />
             )}
           </button>
 
@@ -177,7 +172,7 @@ export function AtelierHeader() {
             aria-label={
               locale === "vi" ? t("nav.switchToEn") : t("nav.switchToVi")
             }
-            className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-full border border-border/70 bg-card/70 px-2.5 text-[11px] font-semibold tracking-wider text-foreground/80 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex size-11 items-center justify-center rounded-full border border-border/70 bg-card/70 p-0 text-chip font-semibold tracking-wider text-foreground/80 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {locale.toUpperCase()}
           </button>

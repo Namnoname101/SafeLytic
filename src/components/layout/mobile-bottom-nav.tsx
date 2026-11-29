@@ -46,19 +46,16 @@ export function MobileBottomNav() {
                 href={href}
                 data-tour="mobile-nav-scan"
                 aria-current={active ? "page" : undefined}
-                className="flex flex-col items-center justify-center rounded-full py-0.5 text-[10px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex flex-col items-center justify-center rounded-full text-eyebrow font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span
                   className={cn(
-                    "flex size-10 items-center justify-center rounded-full shadow-sm transition-transform active:scale-95",
-                    active
-                      ? "bg-primary text-primary-foreground ring-4 ring-primary/15"
-                      : "bg-primary text-primary-foreground",
+                    "-mt-6 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md ring-4 ring-background transition-transform active:scale-95",
                   )}
                 >
-                  <Icon className="size-4.5" weight="regular" />
+                  <Icon className="size-6" weight="regular" />
                 </span>
-                <span className="mt-0.5 text-[10px] font-semibold text-primary">
+                <span className="mt-0.5 text-eyebrow font-semibold text-primary">
                   {label}
                 </span>
               </Link>
@@ -74,7 +71,7 @@ export function MobileBottomNav() {
               }
               aria-current={active ? "page" : undefined}
               className={cn(
-                "relative flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[10px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "relative flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-eyebrow font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 active
                   ? "text-primary"
                   : "text-muted-foreground hover:text-foreground",

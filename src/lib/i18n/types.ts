@@ -54,6 +54,9 @@ export interface Dictionary {
     languageLabel: string;
     switchToEn: string;
     switchToVi: string;
+    scanProduct: string;
+    guideOpen: string;
+    guideTitle: string;
   };
   disclaimer: {
     title: string;

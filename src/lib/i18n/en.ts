@@ -50,6 +50,9 @@ export const en: Dictionary = {
     languageLabel: "Language",
     switchToEn: "Switch to English (EN)",
     switchToVi: "Switch to Vietnamese (VI)",
+    scanProduct: "Scan a product",
+    guideOpen: "Open beginner guide",
+    guideTitle: "Step-by-step guide",
   },
   disclaimer: {
     title: "Reference Notice",

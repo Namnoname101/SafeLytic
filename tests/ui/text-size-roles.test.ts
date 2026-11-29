@@ -39,8 +39,6 @@ const PENDING: string[] = [
   "src/components/guide/sample-scan-card.tsx",
   "src/components/guide/scan-how-it-works.tsx",
   "src/components/layout/app-shell.tsx",
-  "src/components/layout/atelier-header.tsx",
-  "src/components/layout/mobile-bottom-nav.tsx",
   "src/components/shared/coverage-radial-gauge.tsx",
   "src/components/shared/error-summary.tsx",
   "src/components/shared/first-visit-guide.tsx",

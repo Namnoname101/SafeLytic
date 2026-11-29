@@ -50,6 +50,9 @@ export const vi: Dictionary = {
     languageLabel: "Ngôn ngữ",
     switchToEn: "Chuyển sang tiếng Anh (EN)",
     switchToVi: "Chuyển sang tiếng Việt (VI)",
+    scanProduct: "Quét sản phẩm",
+    guideOpen: "Mở hướng dẫn người mới",
+    guideTitle: "Hướng dẫn từng bước",
   },
   disclaimer: {
     title: "Lưu ý tham khảo",
