@@ -148,7 +148,7 @@ export default function ProfilePage() {
         <Card data-tour="profile-summary" radius="hero">
           <CardHeader className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-medium uppercase tracking-[0.16em] text-primary">
+              <p className="text-eyebrow font-medium uppercase tracking-[0.08em] text-primary">
                 {profile?.displayName ??
                   (locale === "en" ? "New Member" : "Khách chưa lập hồ sơ")}
               </p>
@@ -193,7 +193,7 @@ export default function ProfilePage() {
 
                 {profile.concerns.length > 0 && (
                   <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                    <span className="text-xs font-semibold text-muted-foreground mr-1">
+                    <span className="text-subtitle font-semibold text-muted-foreground mr-1">
                       Mối quan tâm làn da:
                     </span>
                     {profile.concerns.map((c) => (
@@ -205,7 +205,7 @@ export default function ProfilePage() {
                 )}
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-reading text-muted-foreground">
                 {t("dashboard.noProfileTitle")} — Hãy bấm nút{" "}
                 <strong>{t("dashboard.noProfileCta")}</strong> ở góc trên để tạo hồ sơ cá nhân.
               </p>
@@ -214,7 +214,7 @@ export default function ProfilePage() {
             {notice && (
               <p
                 role="status"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-verdict-compatible-fg"
+                className="inline-flex items-center gap-1.5 text-reading font-semibold text-verdict-compatible-fg"
               >
                 <CheckCircle2 className="size-4" aria-hidden="true" />
                 <span>{notice}</span>
@@ -235,7 +235,7 @@ export default function ProfilePage() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Card radius="default" soft>
           <CardHeader>
-            <CardTitle className="text-lg">
+            <CardTitle>
               {t("profile.allergiesTitle")} ({profile?.allergies.length ?? 0})
             </CardTitle>
           </CardHeader>
@@ -245,14 +245,14 @@ export default function ProfilePage() {
                 <div className="flex flex-wrap gap-2">
                   <div className="relative flex-1 min-w-44">
                     <Search
-                      className="pointer-events-none absolute left-3 top-3 size-4 text-muted-foreground"
+                      className="pointer-events-none absolute left-3 top-3.5 size-4 text-muted-foreground"
                       aria-hidden="true"
                     />
                     <Input
                       value={inlineAllergyQuery}
                       onChange={(e) => setInlineAllergyQuery(e.target.value)}
                       placeholder="Thêm nhanh chất kích ứng..."
-                      className="h-10 pl-9 text-xs"
+                      className="h-11 pl-9 text-reading"
                     />
                   </div>
                   <select
@@ -261,7 +261,7 @@ export default function ProfilePage() {
                     onChange={(e) =>
                       setInlineCertainty(e.target.value as AllergyCertainty)
                     }
-                    className="h-10 rounded-xl border border-input bg-card px-2.5 text-xs text-foreground"
+                    className="h-11 rounded-xl border border-input bg-card px-2.5 text-reading text-foreground"
                   >
                     <option value="confirmed">Tránh tuyệt đối</option>
                     <option value="self_reported">Từng kích ứng</option>
@@ -287,7 +287,7 @@ export default function ProfilePage() {
                         onClick={() =>
                           void handleAddInlineAllergy(ing.inciName, ing.id)
                         }
-                        className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs hover:bg-secondary/60 cursor-pointer"
+                        className="flex w-full items-center justify-between rounded-lg px-2.5 min-h-11 py-1.5 text-left text-subtitle hover:bg-secondary/60 cursor-pointer"
                       >
                         <span>
                           <strong>{ing.inciName}</strong> —{" "}
@@ -308,7 +308,7 @@ export default function ProfilePage() {
                 {profile.allergies.map((al) => (
                   <span
                     key={al.id}
-                    className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-verdict-avoid-border bg-verdict-avoid-bg px-3 py-1 text-xs font-semibold text-verdict-avoid-fg break-words"
+                    className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-verdict-avoid-border bg-verdict-avoid-bg px-3 py-1 text-chip font-semibold text-verdict-avoid-fg break-words"
                   >
                     <ShieldAlert className="size-3.5" aria-hidden="true" />
                     <span>
@@ -322,7 +322,7 @@ export default function ProfilePage() {
                       type="button"
                       onClick={() => void handleRemoveInlineAllergy(al.id)}
                       aria-label={`Xóa ${al.ingredientName}`}
-                      className="hover:opacity-75 cursor-pointer"
+                      className="-m-2 inline-flex size-11 items-center justify-center hover:opacity-75 cursor-pointer"
                     >
                       <Trash2 className="size-3.5" aria-hidden="true" />
                     </button>
@@ -330,7 +330,7 @@ export default function ProfilePage() {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-reading text-muted-foreground">
                 {t("common.noData")}
               </p>
             )}
@@ -339,7 +339,7 @@ export default function ProfilePage() {
 
         <Card radius="default" soft>
           <CardHeader>
-            <CardTitle className="text-lg">
+            <CardTitle>
               {t("profile.watchlistTitle")} (
               {profile?.watchlistIngredientIds.length ?? 0})
             </CardTitle>
@@ -352,14 +352,14 @@ export default function ProfilePage() {
                   return (
                     <span
                       key={ingId}
-                      className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary/50 px-3 py-1 text-xs font-semibold text-foreground"
+                      className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary/50 px-3 py-1 text-chip font-semibold text-foreground"
                     >
                       <span>{ing?.inciName ?? ingId}</span>
                       <button
                         type="button"
                         onClick={() => handleRemoveWatchlist(ingId)}
                         aria-label={`Bỏ ${ing?.inciName ?? ingId}`}
-                        className="hover:text-destructive cursor-pointer"
+                        className="-m-2 inline-flex size-11 items-center justify-center hover:text-destructive cursor-pointer"
                       >
                         <Trash2 className="size-3.5" aria-hidden="true" />
                       </button>
@@ -368,7 +368,7 @@ export default function ProfilePage() {
                 })}
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-reading text-muted-foreground">
                 {t("common.noData")}
               </p>
             )}
@@ -380,7 +380,7 @@ export default function ProfilePage() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Card radius="default" soft>
           <CardHeader>
-            <CardTitle className="text-lg">
+            <CardTitle>
               {t("profile.scanHistoryTitle")} ({analyses.length})
             </CardTitle>
           </CardHeader>
@@ -393,10 +393,10 @@ export default function ProfilePage() {
                   className="flex items-center justify-between gap-2 rounded-2xl border border-border bg-card p-3 transition-colors hover:border-primary"
                 >
                   <div>
-                    <p className="font-display text-sm font-semibold text-foreground">
+                    <p className="font-display text-label font-semibold text-foreground">
                       {snap.productName}
                     </p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-subtitle text-muted-foreground">
                       {snap.createdAt.slice(0, 10)} • Độ phủ{" "}
                       {Math.round(snap.coverageRatio * 100)}%
                     </p>
@@ -405,7 +405,7 @@ export default function ProfilePage() {
                 </Link>
               ))
             ) : (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-reading text-muted-foreground">
                 {t("profile.emptyHistory")}
               </p>
             )}
@@ -414,7 +414,7 @@ export default function ProfilePage() {
 
         <Card radius="default" soft>
           <CardHeader>
-            <CardTitle className="text-lg">
+            <CardTitle>
               {t("profile.savedProductsTitle")} ({savedProducts.length})
             </CardTitle>
           </CardHeader>
@@ -428,10 +428,10 @@ export default function ProfilePage() {
                     className="flex items-center justify-between gap-2 rounded-2xl border border-border bg-card p-3"
                   >
                     <div>
-                      <p className="font-display text-sm font-semibold text-foreground">
+                      <p className="font-display text-label font-semibold text-foreground">
                         {prod ? `${prod.brand} — ${prod.name}` : entry.productId}
                       </p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-subtitle text-muted-foreground">
                         Đã lưu: {entry.createdAt.slice(0, 10)}
                       </p>
                     </div>
@@ -449,7 +449,7 @@ export default function ProfilePage() {
                 );
               })
             ) : (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-reading text-muted-foreground">
                 {t("profile.emptySaved")}
               </p>
             )}
@@ -460,7 +460,7 @@ export default function ProfilePage() {
       {/* Real-world Skin Reaction Journal */}
       <Card radius="default" soft>
         <CardHeader>
-          <CardTitle className="text-lg">
+          <CardTitle>
             {locale === "en"
               ? `Skin Reaction Journal (${reactionLogs.length})`
               : `Nhật ký phản ứng thực tế (${reactionLogs.length})`}
@@ -482,19 +482,19 @@ export default function ProfilePage() {
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-display text-sm font-semibold text-foreground truncate">
+                      <p className="font-display text-label font-semibold text-foreground truncate">
                         {entry.productName}
                       </p>
                       <span
                         className={cn(
-                          "rounded-full border px-2.5 py-0.5 text-[11px] font-medium",
+                          "rounded-full border px-2.5 py-0.5 text-chip font-medium",
                           meta.badgeClass,
                         )}
                       >
                         {locale === "en" ? meta.labelEn : meta.labelVi}
                       </span>
                     </div>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-subtitle text-muted-foreground">
                       {locale === "en" ? `Day ${entry.dayCount}` : `Ngày ${entry.dayCount}`}{" "}
                       · {entry.createdAt.slice(0, 10)}
                       {entry.note ? ` — ${entry.note}` : ""}
@@ -513,7 +513,7 @@ export default function ProfilePage() {
               );
             })
           ) : (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-reading text-muted-foreground">
               {locale === "en"
                 ? "No reaction logs yet. Open any product analysis to record how your skin responded."
                 : "Chưa có nhật ký phản ứng nào. Mở trang phân tích một sản phẩm để ghi lại cảm nhận sau khi dùng."}
@@ -525,7 +525,7 @@ export default function ProfilePage() {
       {/* Preferences & Persona Switcher */}
       <Card radius="default" soft>
         <CardHeader>
-          <CardTitle className="text-lg">
+          <CardTitle>
             {t("profile.preferencesTitle")} & {t("profile.personaTitle")}
           </CardTitle>
         </CardHeader>
@@ -576,14 +576,14 @@ export default function ProfilePage() {
       {/* Vietnam Decree 13/2023/NĐ-CP Privacy, Export JSON & Hard Delete */}
       <Card data-tour="profile-privacy" radius="default" className="border-primary/20">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
+          <CardTitle className="flex items-center gap-2">
             <ShieldCheck className="size-5 text-primary" aria-hidden="true" />
             <span>{t("privacy.sectionTitle")}</span>
           </CardTitle>
           <CardDescription>{t("privacy.decreeSummary")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <ul className="list-disc pl-5 space-y-1 text-xs text-muted-foreground">
+          <ul className="list-disc pl-5 space-y-1 text-reading text-muted-foreground">
             <li>{t("privacy.rightsList.accessAndExport")}</li>
             <li>{t("privacy.rightsList.withdrawAndDelete")}</li>
             <li>{t("privacy.rightsList.localFirstNotice")}</li>
