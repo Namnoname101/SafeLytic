@@ -23,7 +23,6 @@ const EXCLUDED = [
 // Files still waiting for their text-size pass. Each pass task removes its files.
 const PENDING: string[] = [
   "src/app/(app)/profile/page.tsx",
-  "src/app/(app)/routine/page.tsx",
   "src/components/shared/first-visit-guide.tsx",
 ];
 

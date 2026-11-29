@@ -164,7 +164,7 @@ export default function RoutinePage() {
       <FadeInUp>
         <Card radius="hero" className="border-border/65 bg-card/80 backdrop-blur-sm">
           <CardHeader className="space-y-1.5">
-            <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+            <p className="text-eyebrow font-medium uppercase tracking-[0.08em] text-primary">
               Atelier Routine · AM / PM
             </p>
             <h1 className="font-display text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
@@ -178,7 +178,7 @@ export default function RoutinePage() {
                 type="button"
                 onClick={() => setActivePeriod("morning")}
                 aria-pressed={activePeriod === "morning"}
-                className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border px-4 py-3 font-display text-sm font-bold transition-all cursor-pointer ${
+                className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border px-4 py-3 font-display text-subtitle font-bold transition-all cursor-pointer ${
                   activePeriod === "morning"
                     ? "border-primary bg-primary text-primary-foreground shadow-sm"
                     : "border-border bg-card text-foreground hover:bg-muted"
@@ -194,7 +194,7 @@ export default function RoutinePage() {
                 type="button"
                 onClick={() => setActivePeriod("evening")}
                 aria-pressed={activePeriod === "evening"}
-                className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border px-4 py-3 font-display text-sm font-bold transition-all cursor-pointer ${
+                className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border px-4 py-3 font-display text-subtitle font-bold transition-all cursor-pointer ${
                   activePeriod === "evening"
                     ? "border-primary bg-primary text-primary-foreground shadow-sm"
                     : "border-border bg-card text-foreground hover:bg-muted"
@@ -215,10 +215,10 @@ export default function RoutinePage() {
         <Card radius="default" className="border-primary/20 bg-secondary/30">
           <CardContent className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
-              <p className="font-display text-sm font-bold text-foreground">
+              <p className="font-display text-label font-bold text-foreground">
                 Routine của bạn đang trống
               </p>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-reading text-muted-foreground">
                 Hãy thêm từng sản phẩm bạn đang dùng bên dưới, chọn từ trang Khám phá, hoặc nạp nhanh 1 routine mẫu để thử tính năng kiểm tra xung đột.
               </p>
             </div>
@@ -271,7 +271,7 @@ export default function RoutinePage() {
         </CardHeader>
         <CardContent className="space-y-3">
           {realConflicts.length === 0 && (
-            <div className="rounded-2xl border border-verdict-compatible-border bg-verdict-compatible-bg/50 p-3.5 text-xs font-semibold text-verdict-compatible-fg flex items-center gap-2">
+            <div className="rounded-2xl border border-verdict-compatible-border bg-verdict-compatible-bg/50 p-3.5 text-reading font-semibold text-verdict-compatible-fg flex items-center gap-2">
               <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
               <span>{t("routine.conflictNone")}</span>
             </div>
@@ -291,7 +291,7 @@ export default function RoutinePage() {
                 className={`rounded-2xl border p-4 space-y-1.5 ${boxStyle}`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-display text-sm font-bold flex items-center gap-1.5">
+                  <p className="font-display text-label font-bold flex items-center gap-1.5">
                     {isSmart ? (
                       <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />
                     ) : (
@@ -307,10 +307,10 @@ export default function RoutinePage() {
                         : "Sáng ↔ Tối"}
                   </Badge>
                 </div>
-                <p className="text-xs leading-relaxed opacity-90">
+                <p className="text-reading leading-relaxed opacity-90">
                   {item.explanation}
                 </p>
-                <p className="text-xs font-semibold pt-0.5">
+                <p className="text-reading font-semibold pt-0.5">
                   Khuyến nghị: {item.recommendation}
                 </p>
               </div>
@@ -374,7 +374,7 @@ export default function RoutinePage() {
                         </Badge>
                         {matchedReaction && (
                           <span
-                            className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${REACTION_META[matchedReaction.status].badgeClass}`}
+                            className={`rounded-full border px-2 py-0.5 text-chip font-medium ${REACTION_META[matchedReaction.status].badgeClass}`}
                           >
                             {locale === "en"
                               ? REACTION_META[matchedReaction.status].labelEn
@@ -382,7 +382,7 @@ export default function RoutinePage() {
                           </span>
                         )}
                       </div>
-                      <p className="font-display text-sm font-bold text-foreground truncate">
+                      <p className="font-display text-label font-bold text-foreground truncate">
                         {label}
                       </p>
                     </div>
@@ -417,7 +417,7 @@ export default function RoutinePage() {
               );
             })
           ) : (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-reading text-muted-foreground">
               {t("routine.emptyPeriod")}
             </p>
           )}
@@ -437,7 +437,7 @@ export default function RoutinePage() {
                 type="button"
                 onClick={() => setAddMode("catalog")}
                 aria-pressed={addMode === "catalog"}
-                className={`min-h-11 rounded-2xl border px-4 py-2 text-xs font-semibold cursor-pointer ${
+                className={`min-h-11 rounded-2xl border px-4 py-2 text-chip font-semibold cursor-pointer ${
                   addMode === "catalog"
                     ? "border-primary bg-secondary text-secondary-foreground"
                     : "border-border bg-card text-foreground"
@@ -449,7 +449,7 @@ export default function RoutinePage() {
                 type="button"
                 onClick={() => setAddMode("custom")}
                 aria-pressed={addMode === "custom"}
-                className={`min-h-11 rounded-2xl border px-4 py-2 text-xs font-semibold cursor-pointer ${
+                className={`min-h-11 rounded-2xl border px-4 py-2 text-chip font-semibold cursor-pointer ${
                   addMode === "custom"
                     ? "border-primary bg-secondary text-secondary-foreground"
                     : "border-border bg-card text-foreground"
@@ -464,7 +464,7 @@ export default function RoutinePage() {
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <div className="relative">
                     <Search
-                      className="pointer-events-none absolute left-3 top-3 size-4 text-muted-foreground"
+                      className="pointer-events-none absolute left-3 top-3.5 size-4 text-muted-foreground"
                       aria-hidden="true"
                     />
                     <Input
@@ -472,7 +472,7 @@ export default function RoutinePage() {
                       value={catalogSearchQuery}
                       onChange={(e) => setCatalogSearchQuery(e.target.value)}
                       placeholder="Gõ tên sản phẩm hoặc hãng (vd: CeraVe, BHA...)"
-                      className="h-10 pl-9 text-xs"
+                      className="h-11 pl-9 text-reading"
                     />
                   </div>
                   <select
@@ -483,7 +483,7 @@ export default function RoutinePage() {
                         e.target.value as "all" | ProductCategory,
                       )
                     }
-                    className="h-10 rounded-xl border border-input bg-card px-3 text-xs text-foreground"
+                    className="h-11 rounded-xl border border-input bg-card px-3 text-reading text-foreground"
                   >
                     <option value="all">Tất cả danh mục</option>
                     {STEP_CATEGORIES.map((cat) => (
@@ -501,7 +501,7 @@ export default function RoutinePage() {
                   id="routine-catalog-select"
                   value={effectiveSelectedProductId}
                   onChange={(e) => setSelectedProductId(e.target.value)}
-                  className="min-h-11 w-full rounded-2xl border border-input bg-card px-3 text-sm text-foreground"
+                  className="min-h-11 w-full rounded-2xl border border-input bg-card px-3 text-reading text-foreground"
                 >
                   {filteredCatalogOptions.length > 0 ? (
                     filteredCatalogOptions.map((p) => (
@@ -539,7 +539,7 @@ export default function RoutinePage() {
                       onChange={(e) =>
                         setSelectedCategory(e.target.value as ProductCategory)
                       }
-                      className="min-h-11 w-full rounded-2xl border border-input bg-card px-3 text-sm text-foreground"
+                      className="min-h-11 w-full rounded-2xl border border-input bg-card px-3 text-reading text-foreground"
                     >
                       {STEP_CATEGORIES.map((cat) => (
                         <option key={cat} value={cat}>
@@ -560,7 +560,7 @@ export default function RoutinePage() {
                     onChange={(e) =>
                       setCustomAppType(e.target.value as ApplicationType)
                     }
-                    className="min-h-11 w-full rounded-2xl border border-input bg-card px-3 text-sm text-foreground"
+                    className="min-h-11 w-full rounded-2xl border border-input bg-card px-3 text-reading text-foreground"
                   >
                     <option value="leave_on">{t("common.leaveOn")}</option>
                     <option value="rinse_off">{t("common.rinseOff")}</option>
@@ -592,7 +592,7 @@ export default function RoutinePage() {
                 onChange={(e) =>
                   setFrequency(e.target.value as RoutineFrequency)
                 }
-                className="min-h-11 w-full rounded-2xl border border-input bg-card px-3 text-sm text-foreground"
+                className="min-h-11 w-full rounded-2xl border border-input bg-card px-3 text-reading text-foreground"
               >
                 <option value="daily">{t("routine.frequencies.daily")}</option>
                 <option value="alternate_days">
