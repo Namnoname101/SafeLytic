@@ -116,7 +116,7 @@ export default function HomePage() {
           keep the copy vertically centred against the scanner. */}
       <FadeInUp>
         <section className="grid grid-cols-1 items-center gap-6 pt-2 lg:grid-cols-12 lg:grid-rows-[1fr_auto_auto_auto_1fr] lg:gap-x-10 lg:gap-y-0">
-          <p className="order-1 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-primary lg:col-span-7 lg:row-start-2">
+          <p className="order-1 inline-flex items-center gap-2 text-eyebrow font-medium uppercase tracking-[0.08em] text-primary lg:col-span-7 lg:row-start-2">
             <Leaf className="size-3.5" weight="light" aria-hidden="true" />
             <span>
               {isEn
@@ -174,7 +174,7 @@ export default function HomePage() {
           </div>
 
           <div className="order-1 space-y-6 lg:col-span-7 lg:row-start-4 lg:mt-6">
-            <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+            <p className="max-w-xl text-reading text-muted-foreground">
               {isEn
                 ? "Zero sponsored ratings. Answer 4 quick taps about your skin or capture any bottle label to see what truly fits."
                 : "Không quảng cáo tài trợ, không chấm điểm cảm tính. Chỉ cần 4 chạm để lập hồ sơ da hoặc chụp ảnh lọ mỹ phẩm bạn đang cầm trên tay."}
@@ -264,11 +264,11 @@ export default function HomePage() {
                 aria-label={
                   isEn ? "Quick product search" : "Tìm nhanh sản phẩm"
                 }
-                className="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground/75 focus:outline-none"
+                className="min-h-11 w-full bg-transparent text-reading text-foreground placeholder:text-muted-foreground/75 focus:outline-none"
               />
               <button
                 type="submit"
-                className="text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full px-2 py-1"
+                className="min-h-11 min-w-11 text-chip font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full px-3 py-1"
               >
                 {isEn ? "Search" : "Tìm"}
               </button>
@@ -280,7 +280,7 @@ export default function HomePage() {
 
             {/* Discreet Sample Personas & Step-by-Step Guide Trigger for First-Time Visitors */}
             {!hasProfile && !loading && (
-              <div className="space-y-2 pt-1 text-xs text-muted-foreground">
+              <div className="space-y-2 pt-1 text-subtitle text-muted-foreground">
                 <div className="flex flex-wrap items-center gap-2">
                   <span>
                     {isEn ? "Or preview with:" : "Hoặc thử nhanh mẫu da:"}
@@ -290,7 +290,7 @@ export default function HomePage() {
                       key={persona.id}
                       type="button"
                       onClick={() => handleQuickPersona(persona.id)}
-                      className="rounded-full border border-border/80 bg-card/65 px-3 py-1 text-xs font-medium text-foreground/85 transition-colors hover:border-primary/45 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex min-h-11 items-center rounded-full border border-border/80 bg-card/65 px-3 py-1 text-chip font-medium text-foreground/85 transition-colors hover:border-primary/45 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {persona.profile.displayName}
                     </button>
@@ -300,7 +300,7 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={() => openBeginnerGuide(0)}
-                    className="inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
+                    className="inline-flex min-h-11 items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
                   >
                     <span>
                       {isEn
@@ -317,7 +317,7 @@ export default function HomePage() {
 
       {/* Slim Stale Analysis Strip */}
       {staleSnapshots.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-verdict-caution-border/70 bg-verdict-caution-bg/45 px-5 py-3.5 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-verdict-caution-border/70 bg-verdict-caution-bg/45 px-5 py-3.5 text-reading">
           <div className="flex items-center gap-2.5 text-verdict-caution-fg">
             <WarningCircle className="size-4.5 shrink-0" weight="regular" aria-hidden="true" />
             <span>{t("dashboard.staleAlertTitle")}</span>
@@ -354,7 +354,7 @@ export default function HomePage() {
                 </h2>
                 <Link
                   href="/scan"
-                  className="text-xs font-medium text-primary hover:underline"
+                  className="inline-flex min-h-11 items-center text-chip font-medium text-primary hover:underline"
                 >
                   {isEn ? "Scan label →" : "Quét thêm →"}
                 </Link>
@@ -369,10 +369,10 @@ export default function HomePage() {
                         className="group flex min-h-12 items-center justify-between gap-3 py-3 transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
                       >
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-foreground group-hover:text-primary">
+                          <p className="truncate text-label font-medium text-foreground group-hover:text-primary">
                             {scan.productName}
                           </p>
-                          <p className="truncate text-xs text-muted-foreground">
+                          <p className="truncate text-subtitle text-muted-foreground">
                             {scan.brand ?? (isEn ? "Manual formula" : "Công thức tự nhập")}
                           </p>
                         </div>
@@ -389,7 +389,7 @@ export default function HomePage() {
                   ))}
                 </ul>
               ) : (
-                <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+                <p className="mt-4 text-reading text-muted-foreground">
                   {isEn
                     ? "No products analyzed yet. Browse the catalog or snap any label."
                     : "Chưa có sản phẩm nào được kiểm tra. Chọn từ 185 sản phẩm có sẵn hoặc chụp ảnh nhãn."}
@@ -401,7 +401,7 @@ export default function HomePage() {
               <div className="mt-5">
                 <Link
                   href="/discover"
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+                  className="inline-flex min-h-11 items-center gap-1.5 text-chip font-medium text-primary hover:underline"
                 >
                   <span>
                     {isEn ? "Open cosmetic gallery" : "Mở thư viện mỹ phẩm"}
@@ -423,7 +423,7 @@ export default function HomePage() {
                 </h2>
                 <Link
                   href="/routine"
-                  className="text-xs font-medium text-primary hover:underline"
+                  className="inline-flex min-h-11 items-center text-chip font-medium text-primary hover:underline"
                 >
                   {isEn ? "Open routine →" : "Quản lý chu trình →"}
                 </Link>
@@ -432,7 +432,7 @@ export default function HomePage() {
               {allSteps.length > 0 ? (
                 <div className="mt-4 space-y-4">
                   <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                    <div className="flex items-center justify-between text-subtitle text-muted-foreground">
                       <span>
                         {completedStepsCount}/{allSteps.length}{" "}
                         {isEn ? "steps checked today" : "bước hoàn thành hôm nay"}
@@ -463,7 +463,7 @@ export default function HomePage() {
                         <span
                           key={step.id}
                           className={cn(
-                            "rounded-full border px-3 py-1 text-xs",
+                            "rounded-full border px-3 py-1 text-chip",
                             done
                               ? "border-primary/35 bg-primary/10 text-primary font-medium"
                               : "border-border/80 bg-background/70 text-muted-foreground",
@@ -476,7 +476,7 @@ export default function HomePage() {
                   </div>
                 </div>
               ) : (
-                <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+                <p className="mt-4 text-reading text-muted-foreground">
                   {isEn
                     ? "Track your AM/PM lineup and let SafeLytic spot strong active conflicts."
                     : "Sắp xếp các bước sáng/tối để phát hiện sớm xung đột giữa BHA, Retinol hay Vitamin C."}
@@ -487,7 +487,7 @@ export default function HomePage() {
             <div className="mt-5">
               <Link
                 href="/routine"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+                className="inline-flex min-h-11 items-center gap-1.5 text-chip font-medium text-primary hover:underline"
               >
                 <span>
                   {allSteps.length > 0

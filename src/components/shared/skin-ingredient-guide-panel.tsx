@@ -81,13 +81,13 @@ export function SkinIngredientGuidePanel({
               ? "What suits your skin"
               : "Hoạt chất hợp & nên tránh"}
           </h2>
-          <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
+          <p className="mt-1 text-subtitle text-muted-foreground">
             {guide.headline}
           </p>
         </div>
         <Link
           href="/ingredients"
-          className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+          className="inline-flex min-h-11 items-center text-chip font-medium text-primary underline-offset-4 hover:underline"
         >
           {locale === "en" ? "Open INCI library →" : "Tra cứu từ điển INCI →"}
         </Link>
@@ -106,10 +106,10 @@ export function SkinIngredientGuidePanel({
                 aria-hidden="true"
               />
               <div className="min-w-0">
-                <h3 className="text-sm font-semibold text-foreground">
+                <h3 className="text-label font-semibold text-foreground">
                   {title}
                 </h3>
-                <p className="text-xs text-muted-foreground">{subtitle}</p>
+                <p className="text-subtitle text-muted-foreground">{subtitle}</p>
               </div>
             </div>
 
@@ -128,24 +128,24 @@ export function SkinIngredientGuidePanel({
                       {item.slug ? (
                         <Link
                           href={`/ingredients/${item.slug}`}
-                          className="min-w-0 max-w-full break-words text-xs font-semibold text-foreground underline-offset-2 hover:underline"
+                          className="min-w-0 max-w-full break-words text-label font-semibold text-foreground underline-offset-2 hover:underline"
                         >
                           {item.inciName}
                         </Link>
                       ) : (
-                        <span className="min-w-0 max-w-full break-words text-xs font-semibold text-foreground">
+                        <span className="min-w-0 max-w-full break-words text-label font-semibold text-foreground">
                           {item.inciName}
                         </span>
                       )}
                       {showDistinctChip && (
                         <span
-                          className={`max-w-full rounded-full border px-2.5 py-0.5 text-[10px] font-medium leading-tight whitespace-normal break-words ${chipClass}`}
+                          className={`max-w-full rounded-full border px-2.5 py-0.5 text-chip font-medium whitespace-normal break-words ${chipClass}`}
                         >
                           {item.shortLabel}
                         </span>
                       )}
                     </div>
-                    <p className="mt-1.5 break-words text-xs leading-relaxed text-muted-foreground">
+                    <p className="mt-1.5 break-words text-reading text-muted-foreground">
                       {item.reason}
                     </p>
                   </div>

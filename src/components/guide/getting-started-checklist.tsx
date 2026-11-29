@@ -24,10 +24,10 @@ export function GettingStartedChecklist({ progress, onHide }: GettingStartedChec
       className="space-y-3 rounded-2xl border border-border/80 bg-card-soft/80 p-3"
     >
       <div className="flex items-center justify-between gap-2">
-        <h2 id="getting-started-title" className="font-display text-sm font-bold text-foreground">
+        <h2 id="getting-started-title" className="font-display text-title font-bold text-foreground">
           {t("guide.checklist.title")}
         </h2>
-        <span className="text-xs font-semibold text-primary">
+        <span className="text-chip font-semibold text-primary">
           {t("guide.checklist.progress", { done: progress.doneCount, total: progress.total })}
         </span>
       </div>
@@ -42,7 +42,7 @@ export function GettingStartedChecklist({ progress, onHide }: GettingStartedChec
         <button
           type="button"
           onClick={onHide}
-          className="min-h-11 cursor-pointer rounded-xl px-3 text-xs font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="min-h-11 cursor-pointer rounded-xl px-3 text-chip font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {t("guide.checklist.hide")}
         </button>
@@ -56,7 +56,7 @@ function ChecklistRow({ step, isNext }: { step: GettingStartedStep; isNext: bool
 
   return (
     <li className="flex min-h-11 items-center justify-between gap-2">
-      <span className="flex items-center gap-2 text-sm">
+      <span className="flex items-center gap-2 text-reading">
         {step.done ? (
           <CheckCircle2 className="size-4.5 shrink-0 text-primary" aria-hidden="true" />
         ) : (
