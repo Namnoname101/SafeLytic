@@ -4,6 +4,7 @@ import {
   clearGuideFlags,
   readGuideFlag,
   subscribeGuideFlags,
+  WELCOME_SEEN_KEY,
   writeGuideFlag,
 } from "@/lib/guide/guide-storage";
 import { idbClearAllStores } from "@/lib/storage/indexed-db";
@@ -107,5 +108,15 @@ describe("deleting all data", () => {
     await idbClearAllStores();
 
     expect(readGuideFlag(CHECKLIST_HIDDEN_KEY)).toBe(false);
+  });
+
+  it("clears the welcome flag so a wiped user sees the welcome again", async () => {
+    writeGuideFlag(WELCOME_SEEN_KEY);
+    writeGuideFlag(CHECKLIST_HIDDEN_KEY);
+
+    await idbClearAllStores();
+
+    expect(readGuideFlag(WELCOME_SEEN_KEY)).toBe(false);
+    expect(localStorage.getItem("safelytic_guide_welcome_seen")).toBeNull();
   });
 });

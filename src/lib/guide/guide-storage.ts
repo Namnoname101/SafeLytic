@@ -1,8 +1,10 @@
 export const CHECKLIST_HIDDEN_KEY = "safelytic_guide_checklist_hidden";
 
-export type GuideFlagKey = typeof CHECKLIST_HIDDEN_KEY;
+export const WELCOME_SEEN_KEY = "safelytic_guide_welcome_seen";
 
-const ALL_GUIDE_FLAGS: readonly GuideFlagKey[] = [CHECKLIST_HIDDEN_KEY];
+export type GuideFlagKey = typeof WELCOME_SEEN_KEY | typeof CHECKLIST_HIDDEN_KEY;
+
+const ALL_GUIDE_FLAGS: readonly GuideFlagKey[] = [WELCOME_SEEN_KEY, CHECKLIST_HIDDEN_KEY];
 const FLAG_SET_VALUE = "1";
 
 // Session fallback so a flag still sticks when localStorage is blocked.
