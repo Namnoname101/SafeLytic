@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -17,6 +16,7 @@ import {
 } from "@phosphor-icons/react";
 import { GettingStartedChecklist } from "@/components/guide/getting-started-checklist";
 import { useGuideFlag } from "@/components/guide/use-guide-flag";
+import { HomeScanner } from "@/components/home/home-scanner";
 import { FadeInUp, StaggerGrid, StaggerItem } from "@/components/shared/motion-primitives";
 import { SkinIngredientGuidePanel } from "@/components/shared/skin-ingredient-guide-panel";
 import { VerdictBadge } from "@/components/shared/verdict-badge";
@@ -94,62 +94,86 @@ export default function HomePage() {
 
   const hasProfile = Boolean(profile);
 
+  const skinStatusBadge = profile && (
+    <>
+      <Drop className="size-3.5 text-primary" weight="regular" aria-hidden="true" />
+      <span>{formatSkinTypeLabel(profile.skinType, locale)}</span>
+      {allSteps.length > 0 && (
+        <>
+          <span className="text-border">·</span>
+          <span className="text-muted-foreground">
+            {completedStepsCount}/{allSteps.length} {isEn ? "routine" : "bước"}
+          </span>
+        </>
+      )}
+    </>
+  );
+
   return (
     <div className="space-y-12">
-      {/* Editorial Asymmetric Hero */}
+      {/* Editorial Asymmetric Hero. Phones: headline → scanner → eyebrow → rest.
+          Desktop: copy on the left, scanner on the right; the empty 1fr rows
+          keep the copy vertically centred against the scanner. */}
       <FadeInUp>
-        <section className="grid grid-cols-1 items-center gap-8 pt-2 lg:grid-cols-12 lg:gap-10">
-          <div className="space-y-6 lg:col-span-7">
-            <p className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-primary">
-              <Leaf className="size-3.5" weight="light" aria-hidden="true" />
-              <span>
-                {isEn
-                  ? "Independent Cosmetic Atelier · EU CosIng"
-                  : "Atelier Thành Phần Độc Lập · EU CosIng"}
-              </span>
-            </p>
+        <section className="grid grid-cols-1 items-center gap-6 pt-2 lg:grid-cols-12 lg:grid-rows-[1fr_auto_auto_auto_1fr] lg:gap-x-10 lg:gap-y-0">
+          <p className="order-1 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-primary lg:col-span-7 lg:row-start-2">
+            <Leaf className="size-3.5" weight="light" aria-hidden="true" />
+            <span>
+              {isEn
+                ? "Independent Cosmetic Atelier · EU CosIng"
+                : "Atelier Thành Phần Độc Lập · EU CosIng"}
+            </span>
+          </p>
 
-            <h1 className="font-display text-3xl font-semibold leading-[1.15] tracking-tight text-foreground sm:text-5xl">
-              {hasProfile && profile ? (
-                isEn ? (
-                  <>
-                    Hello{" "}
-                    <span className="font-editorial text-[1.14em] text-primary">
-                      {profile.displayName}
-                    </span>
-                    , curated care for{" "}
-                    {formatSkinTypeLabel(profile.skinType, locale).toLowerCase()}.
-                  </>
-                ) : (
-                  <>
-                    Chào{" "}
-                    <span className="font-editorial text-[1.14em] text-primary">
-                      {profile.displayName}
-                    </span>
-                    , hôm nay chăm{" "}
-                    {formatSkinTypeLabel(profile.skinType, locale).toLowerCase()}{" "}
-                    thế nào?
-                  </>
-                )
-              ) : isEn ? (
+          <h1 className="font-display text-3xl font-semibold leading-[1.15] tracking-tight text-foreground sm:text-5xl lg:col-span-7 lg:row-start-3 lg:mt-6">
+            {hasProfile && profile ? (
+              isEn ? (
                 <>
-                  Understand every bottle{" "}
+                  Hello{" "}
                   <span className="font-editorial text-[1.14em] text-primary">
-                    before
-                  </span>{" "}
-                  it touches your skin.
+                    {profile.displayName}
+                  </span>
+                  , curated care for{" "}
+                  {formatSkinTypeLabel(profile.skinType, locale).toLowerCase()}.
                 </>
               ) : (
                 <>
-                  Hiểu từng bảng thành phần{" "}
+                  Chào{" "}
                   <span className="font-editorial text-[1.14em] text-primary">
-                    trước khi
-                  </span>{" "}
-                  chạm lên da.
+                    {profile.displayName}
+                  </span>
+                  , hôm nay chăm{" "}
+                  {formatSkinTypeLabel(profile.skinType, locale).toLowerCase()}{" "}
+                  thế nào?
                 </>
-              )}
-            </h1>
+              )
+            ) : isEn ? (
+              <>
+                Understand every bottle{" "}
+                <span className="font-editorial text-[1.14em] text-primary">
+                  before
+                </span>{" "}
+                it touches your skin.
+              </>
+            ) : (
+              <>
+                Hiểu từng bảng thành phần{" "}
+                <span className="font-editorial text-[1.14em] text-primary">
+                  trước khi
+                </span>{" "}
+                chạm lên da.
+              </>
+            )}
+          </h1>
 
+          <div className="lg:col-span-5 lg:col-start-8 lg:row-span-5 lg:row-start-1">
+            <HomeScanner
+              showSampleLink={!loading && analyses.length === 0}
+              statusBadge={skinStatusBadge}
+            />
+          </div>
+
+          <div className="order-1 space-y-6 lg:col-span-7 lg:row-start-4 lg:mt-6">
             <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
               {isEn
                 ? "Zero sponsored ratings. Answer 4 quick taps about your skin or capture any bottle label to see what truly fits."
@@ -178,7 +202,7 @@ export default function HomePage() {
                     data-tour="home-scan-cta"
                     className={cn(
                       buttonVariants({ variant: "outline", size: "lg" }),
-                      "rounded-full bg-card/70 px-6",
+                      "hidden rounded-full bg-card/70 px-6 lg:inline-flex",
                     )}
                   >
                     <Aperture className="size-4" weight="regular" aria-hidden="true" />
@@ -192,7 +216,7 @@ export default function HomePage() {
                     data-tour="home-scan-cta"
                     className={cn(
                       buttonVariants({ size: "lg" }),
-                      "rounded-full px-6 shadow-sm",
+                      "hidden rounded-full px-6 shadow-sm lg:inline-flex",
                     )}
                   >
                     <Aperture className="size-4" weight="regular" aria-hidden="true" />
@@ -287,54 +311,6 @@ export default function HomePage() {
                 </div>
               </div>
             )}
-          </div>
-
-          {/* Right Column: Art-Directed Botanical Studio Still-Life */}
-          <div className="relative flex items-center justify-center lg:col-span-5">
-            <div className="relative w-full max-w-[320px] sm:max-w-[360px]">
-              <div
-                aria-hidden="true"
-                className="absolute -inset-4 rounded-full bg-primary/10 blur-3xl"
-              />
-              <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[150px_150px_28px_28px] border border-border/70 bg-card shadow-[0_24px_60px_-20px_rgba(24,44,35,0.2)]">
-                <Image
-                  src="/images/atelier/hero-botanical-studio.jpg"
-                  alt={
-                    isEn
-                      ? "Botanical serum dropper bottle on warm travertine stone"
-                      : "Chai tinh chất thảo mộc tối giản trên đá tự nhiên"
-                  }
-                  fill
-                  sizes="(max-width: 1024px) 320px, 360px"
-                  priority
-                  className="object-cover transition-transform duration-700 hover:scale-[1.03]"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/25 via-transparent to-transparent"
-                />
-              </div>
-
-              {hasProfile && profile && (
-                <div className="absolute -bottom-2 -right-2 z-20 rounded-2xl border border-border/80 bg-card/92 px-4 py-2.5 shadow-lg backdrop-blur-md">
-                  <div className="flex items-center gap-2 text-xs font-medium text-foreground">
-                    <Drop className="size-3.5 text-primary" weight="regular" aria-hidden="true" />
-                    <span>
-                      {formatSkinTypeLabel(profile.skinType, locale)}
-                    </span>
-                    {allSteps.length > 0 && (
-                      <>
-                        <span className="text-border">·</span>
-                        <span className="text-muted-foreground">
-                          {completedStepsCount}/{allSteps.length}{" "}
-                          {isEn ? "routine" : "bước"}
-                        </span>
-                      </>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
           </div>
         </section>
       </FadeInUp>

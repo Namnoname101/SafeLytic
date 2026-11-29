@@ -132,6 +132,16 @@ export const vi: Dictionary = {
     staleAlertDesc:
       "Một số kết quả cũ cần được phân tích lại để khớp với hồ sơ da mới nhất.",
     reanalyzeCta: "Phân tích lại",
+    scanner: {
+      cta: "Chạm để quét sản phẩm",
+      imageAlt: "Chai tinh chất thảo mộc tối giản trên đá tự nhiên",
+      samplePrompt: "Chưa có sản phẩm? Thử sản phẩm mẫu →",
+      methods: {
+        photo: "Chụp ảnh",
+        search: "Mã vạch",
+        paste: "Dán thành phần",
+      },
+    },
   },
   scanner: {
     title: "Quét & Đọc bảng thành phần",

@@ -127,6 +127,16 @@ export interface Dictionary {
     staleAlertTitle: string;
     staleAlertDesc: string;
     reanalyzeCta: string;
+    scanner: {
+      cta: string;
+      imageAlt: string;
+      samplePrompt: string;
+      methods: {
+        photo: string;
+        search: string;
+        paste: string;
+      };
+    };
   };
   scanner: {
     title: string;
