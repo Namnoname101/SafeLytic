@@ -79,7 +79,7 @@ export function AtelierHeader() {
                 data-tour={`nav-${item.href.slice(1)}`}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative inline-flex min-h-11 items-center whitespace-nowrap px-2.5 py-2 text-chip lg:px-3.5 font-medium transition-colors rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "relative inline-flex min-h-11 items-center whitespace-nowrap px-2.5 py-2 text-chip lg:px-3.5 xl:text-subtitle font-medium transition-colors rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   active
                     ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground",

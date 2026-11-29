@@ -649,7 +649,7 @@ export default function ScanPage() {
                 role="tab"
                 aria-selected={activeTab === "photo"}
                 onClick={() => setActiveTab("photo")}
-                className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border px-2 py-2 text-chip font-semibold transition-all sm:px-4 cursor-pointer ${
+                className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border px-2 py-2 text-chip font-semibold transition-all sm:px-4 md:text-subtitle cursor-pointer ${
                   activeTab === "photo"
                     ? "border-primary bg-primary text-primary-foreground shadow-sm"
                     : "border-border bg-card text-foreground hover:bg-muted"
@@ -665,7 +665,7 @@ export default function ScanPage() {
                 role="tab"
                 aria-selected={activeTab === "search"}
                 onClick={() => setActiveTab("search")}
-                className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border px-2 py-2 text-chip font-semibold transition-all sm:px-4 cursor-pointer ${
+                className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border px-2 py-2 text-chip font-semibold transition-all sm:px-4 md:text-subtitle cursor-pointer ${
                   activeTab === "search"
                     ? "border-primary bg-primary text-primary-foreground shadow-sm"
                     : "border-border bg-card text-foreground hover:bg-muted"
@@ -681,7 +681,7 @@ export default function ScanPage() {
                 role="tab"
                 aria-selected={activeTab === "paste"}
                 onClick={() => setActiveTab("paste")}
-                className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border px-2 py-2 text-chip font-semibold transition-all sm:px-4 cursor-pointer ${
+                className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border px-2 py-2 text-chip font-semibold transition-all sm:px-4 md:text-subtitle cursor-pointer ${
                   activeTab === "paste"
                     ? "border-primary bg-primary text-primary-foreground shadow-sm"
                     : "border-border bg-card text-foreground hover:bg-muted"
