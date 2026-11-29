@@ -28,10 +28,10 @@ export function InciSpectrumBar({ items, findings }: InciSpectrumBarProps) {
   return (
     <div className="space-y-3 rounded-[20px] border border-border bg-card-soft p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-display text-xs font-bold uppercase tracking-wider text-foreground">
+        <p className="font-display text-eyebrow font-bold uppercase tracking-[0.08em] text-foreground">
           {t("spectrum.title")}
         </p>
-        <span className="text-xs text-muted-foreground">
+        <span className="text-subtitle text-muted-foreground">
           {t("spectrum.count", { count: items.length })}
         </span>
       </div>
@@ -82,13 +82,13 @@ export function InciSpectrumBar({ items, findings }: InciSpectrumBarProps) {
         })}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-subtitle text-muted-foreground">
         <span>{t("spectrum.top")}</span>
         <span>{t("spectrum.middle")}</span>
         <span>{t("spectrum.tail")}</span>
       </div>
 
-      <div className="flex flex-wrap gap-3 text-xs text-muted-foreground pt-1">
+      <div className="flex flex-wrap gap-3 text-subtitle text-muted-foreground pt-1">
         <span className="inline-flex items-center gap-1.5">
           <span className="size-2.5 rounded-full bg-destructive" aria-hidden="true" />
           <span>{t("spectrum.legend.avoid")}</span>

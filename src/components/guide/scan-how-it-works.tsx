@@ -16,16 +16,16 @@ export function ScanHowItWorks() {
         {STEP_KEYS.map((key, index) => (
           <li
             key={key}
-            className="flex flex-col items-center gap-1 rounded-2xl border border-border bg-card-soft px-2 py-2 text-center text-xs font-medium text-foreground sm:flex-row sm:gap-2 sm:px-3 sm:text-left sm:text-sm"
+            className="flex flex-col items-center gap-1 rounded-2xl border border-border bg-card-soft px-2 py-2 text-center text-chip font-medium text-foreground sm:flex-row sm:gap-2 sm:px-3 sm:text-left"
           >
-            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-chip font-bold text-primary-foreground">
               {index + 1}
             </span>
             <span>{t(`scanner.howItWorksSteps.${key}`)}</span>
           </li>
         ))}
       </ol>
-      <p className="text-xs text-muted-foreground">{t("scanner.inciExplainer")}</p>
+      <p className="text-reading text-muted-foreground">{t("scanner.inciExplainer")}</p>
     </section>
   );
 }

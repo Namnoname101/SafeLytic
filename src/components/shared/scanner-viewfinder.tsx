@@ -56,17 +56,17 @@ export function ScannerViewfinder({
         <Aperture className="size-7" weight="light" aria-hidden="true" />
       </div>
 
-      <p className="mt-4 font-display text-lg font-medium tracking-tight text-foreground">
+      <p className="mt-4 font-display text-title font-medium tracking-tight text-foreground">
         {title}
       </p>
 
       {subtitle && (
-        <p className="mt-1.5 max-w-md text-xs leading-relaxed text-muted-foreground">
+        <p className="mt-1.5 max-w-md text-reading leading-relaxed text-muted-foreground">
           {subtitle}
         </p>
       )}
 
-      <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-background/85 px-3.5 py-1.5 text-xs font-medium text-foreground/80">
+      <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-background/85 px-3.5 py-1.5 text-chip font-medium text-foreground/80">
         <Camera className="size-3.5 text-primary" weight="regular" aria-hidden="true" />
         <span>{t("scanner.photoKindsHint")}</span>
       </span>

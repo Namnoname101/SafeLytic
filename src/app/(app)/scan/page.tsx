@@ -629,7 +629,7 @@ export default function ScanPage() {
       <FadeInUp>
         <Card radius="hero" className="border-border/65 bg-card/80 backdrop-blur-sm">
           <CardHeader className="space-y-1.5 pb-4">
-            <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+            <p className="text-eyebrow font-medium uppercase tracking-[0.08em] text-primary">
               Optical Studio · Barcode &amp; INCI
             </p>
             <h1 className="font-display text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
@@ -649,7 +649,7 @@ export default function ScanPage() {
                 role="tab"
                 aria-selected={activeTab === "photo"}
                 onClick={() => setActiveTab("photo")}
-                className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border px-2 py-2 text-xs font-semibold transition-all sm:px-4 sm:text-sm cursor-pointer ${
+                className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border px-2 py-2 text-chip font-semibold transition-all sm:px-4 cursor-pointer ${
                   activeTab === "photo"
                     ? "border-primary bg-primary text-primary-foreground shadow-sm"
                     : "border-border bg-card text-foreground hover:bg-muted"
@@ -665,7 +665,7 @@ export default function ScanPage() {
                 role="tab"
                 aria-selected={activeTab === "search"}
                 onClick={() => setActiveTab("search")}
-                className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border px-2 py-2 text-xs font-semibold transition-all sm:px-4 sm:text-sm cursor-pointer ${
+                className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border px-2 py-2 text-chip font-semibold transition-all sm:px-4 cursor-pointer ${
                   activeTab === "search"
                     ? "border-primary bg-primary text-primary-foreground shadow-sm"
                     : "border-border bg-card text-foreground hover:bg-muted"
@@ -681,7 +681,7 @@ export default function ScanPage() {
                 role="tab"
                 aria-selected={activeTab === "paste"}
                 onClick={() => setActiveTab("paste")}
-                className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border px-2 py-2 text-xs font-semibold transition-all sm:px-4 sm:text-sm cursor-pointer ${
+                className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border px-2 py-2 text-chip font-semibold transition-all sm:px-4 cursor-pointer ${
                   activeTab === "paste"
                     ? "border-primary bg-primary text-primary-foreground shadow-sm"
                     : "border-border bg-card text-foreground hover:bg-muted"
@@ -702,7 +702,7 @@ export default function ScanPage() {
       {barcodeLookupNote && (
         <div
           role="status"
-          className={`flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-xs font-medium ${
+          className={`flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-reading font-medium ${
             barcodeLookupTone === "info"
               ? "border-verdict-compatible-border bg-verdict-compatible-bg text-verdict-compatible-fg"
               : "border-verdict-caution-border bg-verdict-caution-bg text-verdict-caution-fg"
@@ -712,7 +712,7 @@ export default function ScanPage() {
           <div className="space-y-0.5">
             <p>{barcodeLookupNote}</p>
             {pendingBarcode && (
-              <p className="font-mono text-xs opacity-85">
+              <p className="font-mono text-subtitle opacity-85">
                 EAN / UPC: {pendingBarcode}
               </p>
             )}
@@ -752,10 +752,10 @@ export default function ScanPage() {
                   />
                 </div>
                 <div className="min-w-0 space-y-0.5">
-                  <p className="text-xs font-semibold text-foreground">
+                  <p className="text-label font-semibold text-foreground">
                     {t("scanner.captureGuides.barcode.title")}
                   </p>
-                  <p className="text-[11px] leading-snug text-muted-foreground">
+                  <p className="text-subtitle leading-snug text-muted-foreground">
                     {t("scanner.captureGuides.barcode.body")}
                   </p>
                 </div>
@@ -772,10 +772,10 @@ export default function ScanPage() {
                   />
                 </div>
                 <div className="min-w-0 space-y-0.5">
-                  <p className="text-xs font-semibold text-foreground">
+                  <p className="text-label font-semibold text-foreground">
                     {t("scanner.captureGuides.label.title")}
                   </p>
-                  <p className="text-[11px] leading-snug text-muted-foreground">
+                  <p className="text-subtitle leading-snug text-muted-foreground">
                     {t("scanner.captureGuides.label.body")}
                   </p>
                 </div>
@@ -785,19 +785,19 @@ export default function ScanPage() {
             {photoStatus && (
               <p
                 role="status"
-                className="font-mono text-xs font-semibold text-verdict-compatible-fg"
+                className="font-mono text-reading font-semibold text-verdict-compatible-fg"
               >
                 {photoStatus}
               </p>
             )}
             {photoError && (
-              <p role="alert" className="text-xs font-semibold text-destructive">
+              <p role="alert" className="text-reading font-semibold text-destructive">
                 {photoError}
               </p>
             )}
 
             <div className="space-y-2 pt-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <p className="text-eyebrow font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                 {t("scanner.samplePresetsTitle")}
               </p>
               <div className="grid grid-cols-1 gap-2">
@@ -806,7 +806,7 @@ export default function ScanPage() {
                     key={preset.labelKey}
                     type="button"
                     onClick={() => openPresetGate(preset)}
-                    className="flex min-h-10 items-center justify-between gap-2 rounded-full border border-border/80 bg-card/85 px-4 py-2 text-left text-xs font-medium text-foreground transition-colors hover:border-primary cursor-pointer"
+                    className="flex min-h-11 items-center justify-between gap-2 rounded-full border border-border/80 bg-card/85 px-4 py-2 text-left text-subtitle font-medium text-foreground transition-colors hover:border-primary cursor-pointer"
                   >
                     <span>{t(preset.labelKey)}</span>
                   </button>
@@ -899,7 +899,7 @@ export default function ScanPage() {
                   </span>
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <span className="font-mono text-xs font-semibold text-primary">
+                      <span className="font-mono text-subtitle font-semibold text-primary">
                         {prod.brand} • {prod.barcode}
                       </span>
                       <Badge variant="outline">
@@ -908,10 +908,10 @@ export default function ScanPage() {
                           : t("common.leaveOn")}
                       </Badge>
                     </div>
-                    <p className="font-display text-sm font-bold text-foreground">
+                    <p className="font-display text-label font-bold text-foreground">
                       {prod.name}
                     </p>
-                    <p className="text-xs text-muted-foreground line-clamp-1">
+                    <p className="text-subtitle text-muted-foreground line-clamp-1">
                       INCI: {prod.rawInciText}
                     </p>
                   </div>
@@ -953,7 +953,7 @@ export default function ScanPage() {
                 value={pasteInciText}
                 onChange={(e) => setPasteInciText(e.target.value)}
                 placeholder={t("scanner.pastePlaceholder")}
-                className="font-mono text-xs sm:text-sm"
+                className="font-mono text-reading"
               />
             </div>
 
@@ -1019,7 +1019,7 @@ export default function ScanPage() {
                     type="button"
                     onClick={() => setConfirmAppType("leave_on")}
                     aria-pressed={confirmAppType === "leave_on"}
-                    className={`min-h-11 rounded-2xl border px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                    className={`min-h-11 rounded-2xl border px-3 py-2 text-chip font-semibold transition-all cursor-pointer ${
                       confirmAppType === "leave_on"
                         ? "border-primary bg-secondary text-secondary-foreground"
                         : "border-border bg-card text-foreground"
@@ -1031,7 +1031,7 @@ export default function ScanPage() {
                     type="button"
                     onClick={() => setConfirmAppType("rinse_off")}
                     aria-pressed={confirmAppType === "rinse_off"}
-                    className={`min-h-11 rounded-2xl border px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                    className={`min-h-11 rounded-2xl border px-3 py-2 text-chip font-semibold transition-all cursor-pointer ${
                       confirmAppType === "rinse_off"
                         ? "border-primary bg-secondary text-secondary-foreground"
                         : "border-border bg-card text-foreground"
@@ -1072,7 +1072,7 @@ export default function ScanPage() {
                         type="button"
                         onClick={() => setConfirmCategory(cat)}
                         aria-pressed={confirmCategory === cat}
-                        className={`min-h-9 rounded-full border px-3 py-1 text-xs font-semibold transition-all cursor-pointer ${
+                        className={`min-h-11 rounded-full border px-3 py-1 text-chip font-semibold transition-all cursor-pointer ${
                           confirmCategory === cat
                             ? "border-primary bg-secondary text-secondary-foreground"
                             : "border-border bg-card text-foreground"
@@ -1095,21 +1095,21 @@ export default function ScanPage() {
                 rows={4}
                 value={confirmInciText}
                 onChange={(e) => setConfirmInciText(e.target.value)}
-                className="font-mono text-xs sm:text-sm"
+                className="font-mono text-reading"
               />
             </div>
 
             <InciSpectrumBar items={previewParsed.items} findings={[]} />
 
             <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase text-muted-foreground">
+              <p className="text-eyebrow font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                 {t("scanner.matchResultsTitle")}
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {previewParsed.items.map((item) => (
                   <span
                     key={`${item.position}-${item.rawName}`}
-                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium ${
+                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-chip font-medium ${
                       item.matchedIngredientId
                         ? "border-verdict-compatible-border bg-verdict-compatible-bg/60 text-verdict-compatible-fg"
                         : "border-verdict-unknown-border bg-verdict-unknown-bg/60 text-verdict-unknown-fg"
@@ -1118,10 +1118,10 @@ export default function ScanPage() {
                     <span className="font-mono">#{item.position}</span>
                     <span>{item.rawName}</span>
                     {item.matchTier === "fuzzy" && (
-                      <span className="text-xs underline">({t("scanner.spellingFixed")})</span>
+                      <span className="text-chip underline">({t("scanner.spellingFixed")})</span>
                     )}
                     {item.section !== "standard" && (
-                      <span className="text-xs font-semibold">
+                      <span className="text-chip font-semibold">
                         · {t(`scanner.sectionLabels.${item.section}`)}
                       </span>
                     )}
@@ -1143,12 +1143,12 @@ export default function ScanPage() {
                 <div className="space-y-0.5">
                   <Label
                     htmlFor="contribute-library-checkbox"
-                    className="flex items-center gap-1.5 text-sm font-semibold cursor-pointer"
+                    className="flex items-center gap-1.5 text-label font-semibold cursor-pointer"
                   >
                     <Send className="size-3.5 text-primary" aria-hidden="true" />
                     <span>{t("scanner.contributeLabel")}</span>
                   </Label>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-subtitle text-muted-foreground">
                     {t("scanner.contributeHint")}
                     {pendingBarcode
                       ? ` ${t("scanner.barcodeNote", { code: pendingBarcode })}`

@@ -30,13 +30,8 @@ const PENDING: string[] = [
   "src/app/(app)/onboarding/page.tsx",
   "src/app/(app)/profile/page.tsx",
   "src/app/(app)/routine/page.tsx",
-  "src/app/(app)/scan/page.tsx",
-  "src/components/guide/sample-scan-card.tsx",
-  "src/components/guide/scan-how-it-works.tsx",
   "src/components/shared/coverage-radial-gauge.tsx",
   "src/components/shared/first-visit-guide.tsx",
-  "src/components/shared/inci-spectrum-bar.tsx",
-  "src/components/shared/scanner-viewfinder.tsx",
   "src/components/shared/skin-reaction-logger.tsx",
   "src/components/shared/verdict-badge.tsx",
 ];
