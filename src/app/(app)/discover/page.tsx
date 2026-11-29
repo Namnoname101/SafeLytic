@@ -194,15 +194,15 @@ function DiscoverContent() {
       <FadeInUp>
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-2">
-            <div className="flex items-baseline gap-3">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <h1 className="font-display text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
                 {t("discover.title")}
               </h1>
-              <span className="text-xs font-medium text-muted-foreground">
+              <span className="whitespace-nowrap text-subtitle font-medium text-muted-foreground">
                 {evaluatedProducts.length} {isEn ? "formulas" : "sản phẩm"}
               </span>
             </div>
-            <p className="max-w-xl text-sm text-muted-foreground">
+            <p className="max-w-xl text-reading text-muted-foreground">
               {profile
                 ? isEn
                   ? "Filtered against your personal skin sensitivities and goals. Tap any bottle to inspect its full INCI."
@@ -216,7 +216,7 @@ function DiscoverContent() {
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             <Link
               href="/compare"
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/80 px-4 py-2 text-xs font-medium text-foreground transition-colors hover:border-primary/45"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card/80 px-4 py-2 text-chip font-medium text-foreground transition-colors hover:border-primary/45"
             >
               <Scales className="size-3.5 text-primary" weight="regular" aria-hidden="true" />
               <span>{isEn ? "Compare" : "So sánh"}</span>
@@ -224,14 +224,14 @@ function DiscoverContent() {
             {!profile && (
               <Link
                 href="/onboarding"
-                className="rounded-full border border-border bg-card/80 px-4 py-2 text-xs font-medium text-foreground transition-colors hover:border-primary/45"
+                className="inline-flex min-h-11 items-center rounded-full border border-border bg-card/80 px-4 py-2 text-chip font-medium text-foreground transition-colors hover:border-primary/45"
               >
                 {isEn ? "Set 4-tap skin profile" : "Khảo sát da (4 chạm)"}
               </Link>
             )}
             <Link
               href="/scan"
-              className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-medium text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-chip font-medium text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
             >
               <Aperture className="size-3.5" weight="regular" aria-hidden="true" />
               <span>{t("nav.scan")}</span>
@@ -260,7 +260,7 @@ function DiscoverContent() {
             }}
             placeholder={t("discover.searchPlaceholder")}
             aria-label={t("discover.searchPlaceholder")}
-            className="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground/75 focus:outline-none"
+            className="min-h-11 w-full bg-transparent text-reading text-foreground placeholder:text-muted-foreground/75 focus:outline-none"
           />
         </div>
 
@@ -278,7 +278,7 @@ function DiscoverContent() {
                     setVisibleLimit(DISCOVER_PAGE_SIZE);
                   }}
                   className={cn(
-                    "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "min-h-11 shrink-0 rounded-full px-3.5 py-1.5 text-chip font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     active
                       ? "bg-foreground text-background"
                       : "bg-card/70 text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -303,7 +303,7 @@ function DiscoverContent() {
                     setVisibleLimit(DISCOVER_PAGE_SIZE);
                   }}
                   className={cn(
-                    "rounded-full px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "min-h-11 rounded-full px-3 py-1 text-chip font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     active
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:text-foreground",
@@ -321,7 +321,7 @@ function DiscoverContent() {
           data-tour="discover-freefrom"
           className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5 md:flex-wrap"
         >
-          <span className="shrink-0 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+          <span className="shrink-0 text-eyebrow font-medium uppercase tracking-[0.08em] text-muted-foreground">
             {isEn ? "Free from:" : "Lọc nhanh:"}
           </span>
           {FREE_FROM_OPTIONS.map((opt) => {
@@ -333,7 +333,7 @@ function DiscoverContent() {
                 aria-pressed={active}
                 onClick={() => toggleFreeFrom(opt.key)}
                 className={cn(
-                  "shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "min-h-11 shrink-0 rounded-full border px-3 py-1 text-chip font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   active
                     ? "border-primary bg-primary/12 text-primary"
                     : "border-border/70 bg-background/70 text-muted-foreground hover:border-primary/40 hover:text-foreground",
@@ -347,7 +347,7 @@ function DiscoverContent() {
             <button
               type="button"
               onClick={() => setFreeFromFilters([])}
-              className="shrink-0 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              className="min-h-11 shrink-0 text-chip text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
             >
               {isEn ? "Clear" : "Bỏ lọc"}
             </button>
@@ -390,7 +390,7 @@ function DiscoverContent() {
                       }
                       onClick={() => handleToggleBookmark(product.id)}
                       className={cn(
-                        "inline-flex size-9 items-center justify-center rounded-full border bg-background/85 backdrop-blur-sm transition-all hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        "inline-flex size-11 items-center justify-center rounded-full border bg-background/85 backdrop-blur-sm transition-all hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         isSaved
                           ? "border-rose-300/80 text-rose-600"
                           : "border-border/70 text-muted-foreground hover:text-foreground",
@@ -417,7 +417,7 @@ function DiscoverContent() {
                       aria-pressed={isCompared}
                       onClick={() => toggleComparePin(product.id)}
                       className={cn(
-                        "inline-flex size-9 items-center justify-center rounded-full border backdrop-blur-sm transition-all hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        "inline-flex size-11 items-center justify-center rounded-full border backdrop-blur-sm transition-all hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         isCompared
                           ? "border-primary bg-primary text-primary-foreground shadow-xs"
                           : "border-border/70 bg-background/85 text-muted-foreground hover:text-foreground",
@@ -446,7 +446,7 @@ function DiscoverContent() {
 
                     <div className="flex flex-1 flex-col justify-between p-5 space-y-3">
                       <div className="space-y-1.5">
-                        <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                        <p className="text-eyebrow font-medium uppercase tracking-[0.08em] text-muted-foreground">
                           {product.brand} ·{" "}
                           {t(
                             `routine.categories.${product.category}` as Parameters<
@@ -454,14 +454,14 @@ function DiscoverContent() {
                             >[0],
                           )}
                         </p>
-                        <h2 className="font-display text-lg font-medium leading-snug tracking-tight text-foreground line-clamp-2 group-hover:text-primary transition-colors">
+                        <h2 className="font-display text-label font-medium leading-snug tracking-tight text-foreground line-clamp-2 group-hover:text-primary transition-colors">
                           {product.name}
                         </h2>
-                        <p className="text-xs leading-relaxed text-muted-foreground line-clamp-2">
+                        <p className="text-subtitle text-muted-foreground line-clamp-2">
                           {fitNote}
                         </p>
                         {reaction && (
-                          <p className="pt-0.5 text-[11px] font-medium text-primary">
+                          <p className="pt-0.5 text-subtitle font-medium text-primary">
                             {isEn ? "Skin log:" : "Nhật ký da:"}{" "}
                             {isEn
                               ? REACTION_META[reaction.status].labelEn
@@ -471,7 +471,7 @@ function DiscoverContent() {
                         )}
                       </div>
 
-                      <div className="flex items-center justify-between pt-2 text-xs text-muted-foreground">
+                      <div className="flex items-center justify-between pt-2 text-subtitle text-muted-foreground">
                         <span className="truncate pr-2">
                           {profile && goalMatch.score !== null
                             ? goalMatch.label
@@ -495,7 +495,7 @@ function DiscoverContent() {
               <button
                 type="button"
                 onClick={() => setVisibleLimit((n) => n + DISCOVER_PAGE_SIZE)}
-                className="rounded-full border border-border bg-card px-6 py-2.5 text-xs font-medium text-foreground transition-colors hover:border-primary/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="min-h-11 rounded-full border border-border bg-card px-6 py-2.5 text-chip font-medium text-foreground transition-colors hover:border-primary/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {isEn
                   ? `Load more (${evaluatedProducts.length - visibleLimit} remaining)`
@@ -506,7 +506,7 @@ function DiscoverContent() {
         </div>
       ) : (
         <div className="rounded-[24px] border border-border/70 bg-card/70 px-6 py-12 text-center space-y-3">
-          <p className="font-display text-lg font-medium text-foreground">
+          <p className="font-display text-title font-medium text-foreground">
             {t("discover.emptyTitle")}
           </p>
           <button
@@ -517,7 +517,7 @@ function DiscoverContent() {
               setFreeFromFilters([]);
               setQuery("");
             }}
-            className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+            className="min-h-11 text-chip font-medium text-primary underline-offset-4 hover:underline"
           >
             {t("discover.resetFilters")}
           </button>
@@ -527,7 +527,7 @@ function DiscoverContent() {
       {/* Floating Comparison Bar when 1-2 products are pinned */}
       {compareIds.length > 0 && (
         <div className="fixed bottom-20 left-1/2 z-30 flex w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 items-center justify-between gap-3 rounded-full border border-border/80 bg-card/95 px-4 py-2.5 shadow-xl backdrop-blur-xl md:bottom-6">
-          <div className="flex min-w-0 items-center gap-2 text-xs">
+          <div className="flex min-w-0 items-center gap-2 text-subtitle">
             <Scales className="size-4 shrink-0 text-primary" weight="regular" aria-hidden="true" />
             <span className="truncate font-medium text-foreground">
               {compareIds.length === 1
@@ -542,7 +542,7 @@ function DiscoverContent() {
           <div className="flex shrink-0 items-center gap-1.5">
             <Link
               href={compareHref}
-              className="inline-flex items-center gap-1 rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground shadow-xs"
+              className="inline-flex min-h-11 items-center gap-1 rounded-full bg-primary px-3.5 py-1.5 text-chip font-semibold text-primary-foreground shadow-xs"
             >
               <span>{isEn ? "Compare" : "So sánh"}</span>
               <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -551,7 +551,7 @@ function DiscoverContent() {
               type="button"
               aria-label={isEn ? "Clear compare selection" : "Bỏ chọn so sánh"}
               onClick={() => setCompareIds([])}
-              className="inline-flex size-7 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="inline-flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <X className="size-3.5" aria-hidden="true" />
             </button>
@@ -566,7 +566,7 @@ export default function DiscoverPage() {
   return (
     <Suspense
       fallback={
-        <div className="py-12 text-center text-sm text-muted-foreground">
+        <div className="py-12 text-center text-reading text-muted-foreground">
           ...
         </div>
       }
