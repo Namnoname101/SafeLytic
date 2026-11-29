@@ -112,12 +112,12 @@ export default function IngredientDetailPage({
           <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
             {ingredient.inciName}
           </h1>
-          <p className="text-base font-medium text-muted-foreground">
+          <p className="text-subtitle font-medium text-muted-foreground">
             {ingredient.viName}
           </p>
 
           {ingredient.aliases.length > 0 && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-subtitle text-muted-foreground">
               <strong>Tên gọi khác (Aliases):</strong>{" "}
               {ingredient.aliases.join(", ")}
             </p>
@@ -143,11 +143,11 @@ export default function IngredientDetailPage({
 
           {/* Personal Context Box */}
           <div className="rounded-2xl border border-border bg-muted/40 p-4 space-y-1.5">
-            <p className="font-display text-sm font-semibold text-foreground">
+            <p className="font-display text-label font-semibold text-foreground">
               {t("ingredients.personalContextTitle")}
             </p>
             {allergyMatch ? (
-              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-verdict-avoid-fg">
+              <p className="inline-flex items-center gap-1.5 text-reading font-semibold text-verdict-avoid-fg">
                 <ShieldAlert className="size-4" aria-hidden="true" />
                 <span>
                   Thành phần này trùng với danh sách dị ứng (
@@ -158,14 +158,14 @@ export default function IngredientDetailPage({
                 </span>
               </p>
             ) : inWatchlist ? (
-              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-verdict-caution-fg">
+              <p className="inline-flex items-center gap-1.5 text-reading font-semibold text-verdict-caution-fg">
                 <ShieldAlert className="size-4" aria-hidden="true" />
                 <span>
                   Bạn đang đánh dấu thành phần này trong Watchlist cần tránh.
                 </span>
               </p>
             ) : (
-              <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+              <p className="inline-flex items-center gap-1.5 text-reading text-muted-foreground">
                 <CheckCircle2 className="size-4 text-primary" aria-hidden="true" />
                 <span>
                   Không nằm trong danh sách dị ứng hay Watchlist hiện tại của bạn.
@@ -179,12 +179,12 @@ export default function IngredientDetailPage({
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Card radius="default" soft>
           <CardHeader>
-            <CardTitle className="text-lg">
+            <CardTitle className="text-title">
               {t("ingredients.benefitsTitle")}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <ul className="list-disc pl-5 space-y-2 text-sm text-foreground">
+            <ul className="list-disc pl-5 space-y-2 text-reading text-foreground">
               {ingredient.benefits.map((b, i) => (
                 <li key={i}>{b}</li>
               ))}
@@ -194,12 +194,12 @@ export default function IngredientDetailPage({
 
         <Card radius="default" soft>
           <CardHeader>
-            <CardTitle className="text-lg">
+            <CardTitle className="text-title">
               {t("ingredients.risksTitle")}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <ul className="list-disc pl-5 space-y-2 text-sm text-foreground">
+            <ul className="list-disc pl-5 space-y-2 text-reading text-foreground">
               {ingredient.potentialRisks.map((r, i) => (
                 <li key={i}>{r}</li>
               ))}
@@ -210,7 +210,7 @@ export default function IngredientDetailPage({
 
       <Card radius="default" soft>
         <CardHeader>
-          <CardTitle className="text-lg">
+          <CardTitle className="text-title">
             {t("ingredients.evidenceTitle")} & {t("ingredients.sourcesTitle")}
           </CardTitle>
           <CardDescription>{ingredient.evidenceSummary}</CardDescription>
@@ -222,10 +222,10 @@ export default function IngredientDetailPage({
               className="flex flex-col justify-between gap-1 rounded-2xl border border-border bg-card p-3.5 sm:flex-row sm:items-center"
             >
               <div>
-                <p className="font-display text-sm font-semibold text-foreground">
+                <p className="font-display text-label font-semibold text-foreground">
                   {src.source} — {src.reference}
                 </p>
-                <p className="text-xs text-muted-foreground">{src.summary}</p>
+                <p className="text-subtitle text-muted-foreground">{src.summary}</p>
               </div>
               <Badge variant="secondary">
                 <ShieldCheck className="size-3.5" aria-hidden="true" />
