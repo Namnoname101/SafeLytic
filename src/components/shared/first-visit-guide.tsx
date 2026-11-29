@@ -155,6 +155,43 @@ function findVisibleTarget(selectors: string[]): HTMLElement | null {
   return null;
 }
 
+/** Header height plus a little air: targets above this line sit under the sticky header. */
+const COMFORT_ZONE_TOP = 76;
+/** Targets below `vh - this` sit under, or too close to, the phone bottom bar. */
+const COMFORT_ZONE_BOTTOM_INSET = 92;
+
+/** Spotlight box of the target (padded, clamped to the viewport) plus the card's full height. */
+function measureTour(
+  target: HTMLElement,
+  card: HTMLElement | null,
+  cardBody: HTMLElement | null,
+): TourMeasurements {
+  const r = target.getBoundingClientRect();
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const pad = vw < 640 ? 6 : 8;
+
+  const top = Math.max(0, r.top - pad);
+  const left = Math.max(0, r.left - pad);
+  const right = Math.min(vw, r.right + pad);
+  const bottom = Math.min(vh, r.bottom + pad);
+
+  return {
+    top,
+    left,
+    width: Math.max(0, right - left),
+    height: Math.max(0, bottom - top),
+    vw,
+    vh,
+    cardHeight: measureCardHeight(card, cardBody),
+  };
+}
+
+function isOutsideComfortZone(target: HTMLElement): boolean {
+  const r = target.getBoundingClientRect();
+  return r.top < COMFORT_ZONE_TOP || r.bottom > window.innerHeight - COMFORT_ZONE_BOTTOM_INSET;
+}
+
 function renderStepIcon(icon: TourStepDef["icon"]) {
   const cls = "size-4 shrink-0 text-primary";
   switch (icon) {
@@ -419,6 +456,7 @@ export function FirstVisitGuide() {
   const [measuredBox, setMeasuredBox] = useState<TourMeasurements | null>(null);
   const lastScrolledStepKeyRef = useRef<string>("");
   const cardRef = useRef<HTMLElement>(null);
+  const cardBodyRef = useRef<HTMLDivElement>(null);
 
   const measureCurrentTarget = useCallback(() => {
     if (!isOpen || !currentStep || typeof window === "undefined") {
@@ -426,30 +464,7 @@ export function FirstVisitGuide() {
       return;
     }
     const target = findVisibleTarget(currentStep.targetSelectors);
-    if (!target) {
-      setMeasuredBox(null);
-      return;
-    }
-
-    const r = target.getBoundingClientRect();
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const pad = vw < 640 ? 6 : 8;
-
-    const top = Math.max(0, r.top - pad);
-    const left = Math.max(0, r.left - pad);
-    const right = Math.min(vw, r.right + pad);
-    const bottom = Math.min(vh, r.bottom + pad);
-
-    setMeasuredBox({
-      top,
-      left,
-      width: Math.max(0, right - left),
-      height: Math.max(0, bottom - top),
-      vw,
-      vh,
-      cardHeight: measureCardHeight(cardRef.current),
-    });
+    setMeasuredBox(target ? measureTour(target, cardRef.current, cardBodyRef.current) : null);
   }, [currentStep, isOpen]);
 
   useEffect(() => {
@@ -462,10 +477,9 @@ export function FirstVisitGuide() {
     const target = findVisibleTarget(currentStep.targetSelectors);
     if (target && lastScrolledStepKeyRef.current !== stepKey) {
       lastScrolledStepKeyRef.current = stepKey;
-      const r = target.getBoundingClientRect();
-      const vh = window.innerHeight;
-      if (r.top < 76 || r.bottom > vh - 92) {
-        target.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (isOutsideComfortZone(target)) {
+        // To the top (just under the header, via scroll-padding-top) so the card has room below.
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     }
 
@@ -656,7 +670,6 @@ export function FirstVisitGuide() {
                       left: popoverLayout.popoverLeft,
                       width: popoverLayout.popoverW,
                       maxHeight: popoverLayout.maxHeight,
-                      overflowY: popoverLayout.maxHeight ? "auto" : undefined,
                     }
                   : {
                       top: "50%",
@@ -665,7 +678,7 @@ export function FirstVisitGuide() {
                       transform: "translate(-50%, -50%)",
                     }
               }
-              className="fixed z-[72] rounded-[24px] border border-primary/30 bg-card p-4 shadow-[0_28px_72px_-16px_rgba(13,26,46,0.45)] sm:p-5"
+              className="fixed z-[72] flex flex-col rounded-[24px] border border-primary/30 bg-card shadow-[0_28px_72px_-16px_rgba(13,26,46,0.45)]"
             >
               {/* Directional Beak Arrow pointing toward Highlighted Element */}
               {popoverLayout && popoverLayout.placement === "bottom" && (
@@ -684,7 +697,7 @@ export function FirstVisitGuide() {
               )}
 
               {/* Header Bar: Step Counter + Route Badge + Minimize / Dismiss */}
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-4 sm:px-5 sm:pt-5">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="inline-flex items-center gap-1 rounded-full bg-primary/14 px-2.5 py-0.5 text-chip font-semibold text-primary">
                     {renderStepIcon(currentStep.icon)}
@@ -726,37 +739,40 @@ export function FirstVisitGuide() {
                 </div>
               </div>
 
-              {/* Plain-Language Copy */}
-              <div className="mt-2.5 space-y-1.5">
-                <h3 className="font-display text-title font-medium leading-snug text-foreground">
-                  {isEn ? currentStep.titleEn : currentStep.titleVi}
-                </h3>
-                <p className="text-reading text-muted-foreground">
-                  {isEn ? currentStep.bodyEn : currentStep.bodyVi}
-                </p>
-                {(isEn ? currentStep.tipEn : currentStep.tipVi) && (
-                  <p className="rounded-xl border border-border/60 bg-background/70 px-3 py-1.5 text-subtitle text-foreground/85">
-                    💡 {isEn ? currentStep.tipEn : currentStep.tipVi}
+              {/* Copy + CTA scroll when the card is height-bounded; header and footer stay put. */}
+              <div ref={cardBodyRef} className="min-h-0 overflow-y-auto px-4 pb-1 sm:px-5">
+                {/* Plain-Language Copy */}
+                <div className="mt-2.5 space-y-1.5">
+                  <h3 className="font-display text-title font-medium leading-snug text-foreground">
+                    {isEn ? currentStep.titleEn : currentStep.titleVi}
+                  </h3>
+                  <p className="text-reading text-muted-foreground">
+                    {isEn ? currentStep.bodyEn : currentStep.bodyVi}
                   </p>
+                  {(isEn ? currentStep.tipEn : currentStep.tipVi) && (
+                    <p className="rounded-xl border border-border/60 bg-background/70 px-3 py-1.5 text-subtitle text-foreground/85">
+                      💡 {isEn ? currentStep.tipEn : currentStep.tipVi}
+                    </p>
+                  )}
+                </div>
+
+                {/* Direct Shortcut CTA when applicable */}
+                {currentStep.ctaHref && (
+                  <div className="mt-3">
+                    <Link
+                      href={currentStep.ctaHref}
+                      onClick={handleMinimize}
+                      className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2 text-chip font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-92 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <span>{isEn ? currentStep.ctaLabelEn : currentStep.ctaLabelVi}</span>
+                      <ArrowUpRight className="size-3.5" weight="bold" aria-hidden="true" />
+                    </Link>
+                  </div>
                 )}
               </div>
 
-              {/* Direct Shortcut CTA when applicable */}
-              {currentStep.ctaHref && (
-                <div className="mt-3">
-                  <Link
-                    href={currentStep.ctaHref}
-                    onClick={handleMinimize}
-                    className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2 text-chip font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-92 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <span>{isEn ? currentStep.ctaLabelEn : currentStep.ctaLabelVi}</span>
-                    <ArrowUpRight className="size-3.5" weight="bold" aria-hidden="true" />
-                  </Link>
-                </div>
-              )}
-
               {/* Step Progress Dots + Prev / Next Footer */}
-              <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-border/55 pt-3">
+              <div className="mx-4 mb-4 mt-2.5 flex shrink-0 items-center justify-between gap-2 border-t border-border/55 pt-3 sm:mx-5 sm:mb-5">
                 <div className="flex items-center gap-1.5" aria-label="Progress">
                   {steps.map((step, idx) => (
                     <button
