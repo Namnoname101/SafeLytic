@@ -69,7 +69,7 @@ export function CoverageRadialGauge({
         <span
           aria-hidden="true"
           className={cn(
-            "absolute text-base font-bold tabular-nums",
+            "absolute text-label font-bold tabular-nums",
             isHud ? "text-hud-fg" : "text-foreground",
           )}
         >
@@ -80,7 +80,7 @@ export function CoverageRadialGauge({
       <div className="min-w-0 space-y-0.5">
         <p
           className={cn(
-            "font-display text-sm font-semibold leading-snug",
+            "font-display text-label font-semibold leading-snug",
             isHud ? "text-hud-fg" : "text-foreground",
           )}
         >
@@ -89,7 +89,7 @@ export function CoverageRadialGauge({
         {sublabel && (
           <p
             className={cn(
-              "text-xs leading-relaxed",
+              "text-subtitle",
               isHud ? "text-hud-muted" : "text-muted-foreground",
             )}
           >

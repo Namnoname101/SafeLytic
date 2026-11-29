@@ -274,7 +274,7 @@ export default function AnalysisDetailPage({
           className="border-verdict-caution-border bg-verdict-caution-bg/60"
         >
           <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-base text-verdict-caution-fg">
+            <CardTitle className="flex items-center gap-2 text-title text-verdict-caution-fg">
               <AlertTriangle className="size-5 shrink-0" aria-hidden="true" />
               <span>{t("analysis.staleWarningTitle")}</span>
             </CardTitle>
@@ -328,7 +328,7 @@ export default function AnalysisDetailPage({
               <h1 className="font-display text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
                 {snapshot.productName}
               </h1>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-subtitle text-muted-foreground">
                 {t(`analysis.verdictSummaries.${snapshot.verdict}`)}
               </p>
             </div>
@@ -345,13 +345,13 @@ export default function AnalysisDetailPage({
             />
 
             <div className="space-y-1.5 border-t border-border pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
-              <p className="text-xs font-semibold text-foreground">
+              <p className="text-subtitle font-semibold text-foreground">
                 {t("analysis.confidenceLabel")}:{" "}
                 <span className="text-primary">
                   {t(`analysis.confidenceLevels.${snapshot.confidence}`)}
                 </span>
               </p>
-              <p className="text-xs leading-relaxed text-muted-foreground">
+              <p className="text-reading text-muted-foreground">
                 {t("analysis.confidenceDisclaimer")}
               </p>
             </div>
@@ -432,7 +432,7 @@ export default function AnalysisDetailPage({
           {statusMessage && (
             <p
               role="status"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-verdict-compatible-fg"
+              className="inline-flex items-center gap-1.5 text-reading font-semibold text-verdict-compatible-fg"
             >
               <CheckCircle2 className="size-4" aria-hidden="true" />
               <span>{statusMessage}</span>
@@ -445,7 +445,7 @@ export default function AnalysisDetailPage({
               onSubmit={handleSubmitFeedback}
               className="space-y-3 rounded-2xl border border-border bg-muted/40 p-4"
             >
-              <p className="font-display text-sm font-semibold">
+              <p className="font-display text-label font-semibold">
                 {t("analysis.report.title")}
               </p>
               <div className="space-y-1.5">
@@ -458,7 +458,7 @@ export default function AnalysisDetailPage({
                   onChange={(e) =>
                     setReportIssueType(e.target.value as ReportIssueType)
                   }
-                  className="min-h-11 w-full rounded-2xl border border-input bg-card px-3 text-sm"
+                  className="min-h-11 w-full rounded-2xl border border-input bg-card px-3 text-reading"
                 >
                   {REPORT_ISSUE_TYPES.map((issueType) => (
                     <option key={issueType} value={issueType}>
@@ -501,7 +501,7 @@ export default function AnalysisDetailPage({
       <Card radius="default" soft className="bg-card-soft/90 backdrop-blur-sm">
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle className="flex items-center gap-2 text-lg">
+            <CardTitle className="flex items-center gap-2 text-title">
               <Sparkles className="size-5 text-primary" aria-hidden="true" />
               <span>{t("analysis.explanationTitle")}</span>
             </CardTitle>
@@ -513,7 +513,7 @@ export default function AnalysisDetailPage({
           </div>
         </CardHeader>
         <CardContent>
-          <div className="whitespace-pre-line text-sm leading-relaxed text-foreground">
+          <div className="whitespace-pre-line text-reading text-foreground">
             {snapshot.aiExplanation}
           </div>
         </CardContent>
@@ -522,7 +522,7 @@ export default function AnalysisDetailPage({
       {/* Phase 1: Deterministic Findings with Citations */}
       <Card radius="default" soft className="bg-card-soft/90 backdrop-blur-sm">
         <CardHeader>
-          <CardTitle className="text-lg">
+          <CardTitle className="text-title">
             {t("analysis.findingsTitle")} ({snapshot.findings.length})
           </CardTitle>
           <CardDescription>{t("analysis.findingsDescription")}</CardDescription>
@@ -541,7 +541,7 @@ export default function AnalysisDetailPage({
               />
             ))
           ) : (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-reading text-muted-foreground">
               {t("analysis.noFindingsNote")}
             </p>
           )}
@@ -551,7 +551,7 @@ export default function AnalysisDetailPage({
       {/* Full Resolved INCI List & Missing Data Transparency */}
       <Card radius="default" soft className="bg-card-soft/90 backdrop-blur-sm">
         <CardHeader>
-          <CardTitle className="text-lg">
+          <CardTitle className="text-title">
             {t("analysis.fullListTitle", {
               count: snapshot.resolvedIngredients.length,
             })}
@@ -569,7 +569,7 @@ export default function AnalysisDetailPage({
                   <Link
                     key={`${item.position}-${item.rawName}`}
                     href={`/ingredients/${ing.slug}`}
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-secondary/40 px-3 py-1 text-xs font-semibold text-foreground transition-colors hover:border-primary"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-secondary/40 px-3 py-1 text-chip font-semibold text-foreground transition-colors hover:border-primary"
                   >
                     <span className="text-primary">#{item.position}</span>
                     <span>{ing.inciName}</span>
@@ -587,7 +587,7 @@ export default function AnalysisDetailPage({
                   <Link
                     key={`${item.position}-${item.rawName}`}
                     href={`/ingredients?q=${encodeURIComponent(item.rawName)}`}
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-primary/35 bg-primary/10 px-3 py-1 text-xs font-semibold text-foreground transition-colors hover:border-primary"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-primary/35 bg-primary/10 px-3 py-1 text-chip font-semibold text-foreground transition-colors hover:border-primary"
                   >
                     <span className="text-primary">#{item.position}</span>
                     <span>{item.rawName}</span>
@@ -601,7 +601,7 @@ export default function AnalysisDetailPage({
               return (
                 <span
                   key={`${item.position}-${item.rawName}`}
-                  className="inline-flex min-h-9 items-center gap-1 rounded-full border border-dashed border-border bg-muted px-3 py-1 text-xs text-muted-foreground"
+                  className="inline-flex min-h-11 items-center gap-1 rounded-full border border-dashed border-border bg-muted px-3 py-1 text-chip text-muted-foreground"
                 >
                   <span>#{item.position}</span>
                   <span>
@@ -613,7 +613,7 @@ export default function AnalysisDetailPage({
           </div>
 
           {snapshot.missingData.length > 0 && (
-            <div className="rounded-2xl border border-verdict-unknown-border bg-verdict-unknown-bg/40 p-3.5 text-xs space-y-1">
+            <div className="rounded-2xl border border-verdict-unknown-border bg-verdict-unknown-bg/40 p-3.5 text-reading space-y-1">
               <p className="font-semibold text-verdict-unknown-fg">
                 {t("analysis.missingDataTitle")} ({snapshot.missingData.length}):
               </p>
@@ -624,7 +624,7 @@ export default function AnalysisDetailPage({
           )}
 
           {/* Mandatory Medical Disclaimer Footer */}
-          <div className="rounded-2xl border border-border bg-muted/40 p-3.5 text-xs text-muted-foreground flex items-start gap-2">
+          <div className="rounded-2xl border border-border bg-muted/40 p-3.5 text-reading text-muted-foreground flex items-start gap-2">
             <ShieldCheck className="size-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
             <span>{snapshot.disclaimer}</span>
           </div>

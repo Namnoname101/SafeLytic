@@ -111,7 +111,7 @@ export function SkinReactionLogger({
     <section className="rounded-[24px] border border-border/75 bg-card/85 p-5 sm:p-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="space-y-0.5">
-          <h3 className="flex items-center gap-2 font-display text-base font-semibold text-foreground">
+          <h3 className="flex items-center gap-2 font-display text-title font-semibold text-foreground">
             <NotePencil className="size-4 text-primary" weight="regular" aria-hidden="true" />
             <span>
               {isEn
@@ -119,7 +119,7 @@ export function SkinReactionLogger({
                 : "Nhật ký phản ứng da thực tế"}
             </span>
           </h3>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-subtitle text-muted-foreground">
             {isEn
               ? "Log how your skin responds after real usage so future scans warn you automatically."
               : "Ghi nhanh cảm nhận sau 1–14 ngày bôi thật để tự nhắc bản thân ở các lần mua tiếp."}
@@ -138,7 +138,7 @@ export function SkinReactionLogger({
               type="button"
               onClick={() => setStatus(key)}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "inline-flex items-center gap-1.5 rounded-full border min-h-11 px-3.5 py-1.5 text-chip font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 active
                   ? meta.badgeClass
                   : "border-border/80 bg-background/75 text-muted-foreground hover:text-foreground",
@@ -160,7 +160,7 @@ export function SkinReactionLogger({
               type="button"
               onClick={() => setDayCount(day)}
               className={cn(
-                "rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "rounded-full border min-h-11 px-3 py-1 text-chip font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 dayCount === day
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border/75 bg-background/75 text-muted-foreground hover:text-foreground",
@@ -181,7 +181,7 @@ export function SkinReactionLogger({
                 : "Ghi chú ngắn (vd: thấm nhanh, hơi căng vùng má)..."
             }
             aria-label={isEn ? "Reaction note" : "Ghi chú phản ứng da"}
-            className="rounded-full text-xs"
+            className="rounded-full text-reading"
           />
           <Button
             type="button"
@@ -209,20 +209,20 @@ export function SkinReactionLogger({
             return (
               <li
                 key={entry.id}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-border/65 bg-background/75 px-3.5 py-2.5 text-xs"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-border/65 bg-background/75 px-3.5 py-2.5 text-subtitle"
               >
                 <div className="min-w-0 space-y-0.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
                       className={cn(
-                        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium",
+                        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-chip font-medium",
                         meta.badgeClass,
                       )}
                     >
                       {renderStatusIcon(entry.status)}
                       <span>{isEn ? meta.labelEn : meta.labelVi}</span>
                     </span>
-                    <span className="text-[11px] text-muted-foreground">
+                    <span className="text-chip text-muted-foreground">
                       {isEn ? `Day ${entry.dayCount}` : `Ngày ${entry.dayCount}`} ·{" "}
                       {entry.createdAt.slice(0, 10)}
                     </span>
@@ -235,7 +235,7 @@ export function SkinReactionLogger({
                   type="button"
                   aria-label={isEn ? "Delete reaction log" : "Xóa nhật ký"}
                   onClick={() => void SafeLyticRepository.deleteReactionLog(entry.id)}
-                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-destructive"
+                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-destructive"
                 >
                   <Trash className="size-3.5" aria-hidden="true" />
                 </button>
