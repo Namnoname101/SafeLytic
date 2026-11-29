@@ -148,6 +148,7 @@ export const vi: Dictionary = {
     },
   },
   scanner: {
+    eyebrow: "Ảnh nhãn · Mã vạch · Thành phần",
     title: "Quét & Đọc bảng thành phần",
     subtitle: "Chụp ảnh mã vạch, bao bì mặt trước hoặc bảng thành phần mặt sau; tìm tên hoặc dán chữ INCI.",
     tabs: {
@@ -352,8 +353,25 @@ export const vi: Dictionary = {
       below_1_percent: "Nhóm nồng độ thấp (dưới 1%)",
     },
     attenuatedRinseOffTag: "Đã giảm nhẹ do sản phẩm rửa trôi",
+    reactionLog: {
+      title: "Nhật ký phản ứng da thực tế",
+      hint: "Ghi nhanh cảm nhận sau 1–14 ngày bôi thật để tự nhắc bản thân ở các lần mua tiếp.",
+      statuses: {
+        soothing: "Êm dịu / Hợp da",
+        tingling: "Hơi khô / Châm chích",
+        breakout: "Bí da / Nổi mụn",
+        irritated: "Đỏ rát / Dị ứng",
+      },
+      day: "Ngày {day}",
+      noteLabel: "Ghi chú phản ứng da",
+      notePlaceholder: "Ghi chú ngắn (vd: thấm nhanh, hơi căng vùng má)...",
+      save: "Lưu nhật ký",
+      saving: "Đang lưu...",
+      deleteLabel: "Xóa nhật ký",
+    },
   },
   ingredients: {
+    libraryEyebrow: "{kb} bài chuyên sâu · {cosing} EU CosIng",
     title: "Từ điển thành phần INCI",
     subtitle: "Tra cứu tên INCI, biệt danh tiếng Việt, nhóm hoạt chất và dẫn chứng khoa học.",
     searchPlaceholder: "Tìm Niacinamide, BHA, hương liệu, cồn khô...",

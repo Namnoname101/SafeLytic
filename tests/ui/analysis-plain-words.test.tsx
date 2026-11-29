@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { FindingCard } from "@/components/analysis/finding-card";
+import { SkinReactionLogger } from "@/components/shared/skin-reaction-logger";
 import { en } from "@/lib/i18n/en";
 import { I18nProvider } from "@/lib/i18n/use-t";
 import { vi } from "@/lib/i18n/vi";
@@ -15,6 +16,7 @@ import {
 const RESULT_PAGE_FILES = [
   "src/app/(app)/analysis/[id]/page.tsx",
   "src/components/analysis/finding-card.tsx",
+  "src/components/shared/skin-reaction-logger.tsx",
 ];
 
 const TECHNICAL_TAGS = /POS #|EVIDENCE|Knowledge Base|KB\)/;
@@ -116,6 +118,27 @@ const DICTIONARIES = [
 function spectrumBandLabels(dictionary: typeof vi): string[] {
   return SPECTRUM_BANDS.map((band) => dictionary.spectrum[band]);
 }
+
+describe("SkinReactionLogger", () => {
+  it("renders no Vietnamese in English", () => {
+    const html = renderToStaticMarkup(
+      <I18nProvider initialLocale="en">
+        <SkinReactionLogger productName="Sample serum" />
+      </I18nProvider>,
+    );
+
+    expect(html).not.toMatch(VIETNAMESE_CHARACTERS);
+  });
+
+  it("labels every reaction in Vietnamese", () => {
+    const html = renderToStaticMarkup(<SkinReactionLogger productName="Sample serum" />);
+    const missing = Object.values(vi.analysis.reactionLog.statuses).filter(
+      (label) => !html.includes(label),
+    );
+
+    expect(missing).toEqual([]);
+  });
+});
 
 describe("Result page dictionary", () => {
   it("titles the ingredient bar without the word spectrum", () => {

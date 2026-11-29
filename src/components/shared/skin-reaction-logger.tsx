@@ -17,39 +17,16 @@ import { SafeLyticRepository } from "@/lib/storage/repository";
 import { cn } from "@/lib/utils";
 import type { ReactionStatus } from "@/types/domain";
 
-export const REACTION_META: Record<
-  ReactionStatus,
-  {
-    labelVi: string;
-    labelEn: string;
-    badgeClass: string;
-  }
-> = {
-  soothing: {
-    labelVi: "Êm dịu / Hợp da",
-    labelEn: "Soothing / Fits well",
-    badgeClass:
-      "border-verdict-compatible-border bg-verdict-compatible-bg text-verdict-compatible-fg",
-  },
-  tingling: {
-    labelVi: "Hơi khô / Châm chích",
-    labelEn: "Slight dryness / tingling",
-    badgeClass:
-      "border-verdict-caution-border bg-verdict-caution-bg text-verdict-caution-fg",
-  },
-  breakout: {
-    labelVi: "Bí da / Nổi mụn",
-    labelEn: "Clogged pores / breakouts",
-    badgeClass:
-      "border-verdict-avoid-border bg-verdict-avoid-bg text-verdict-avoid-fg",
-  },
-  irritated: {
-    labelVi: "Đỏ rát / Dị ứng",
-    labelEn: "Redness / irritation",
-    badgeClass:
-      "border-verdict-avoid-border bg-verdict-avoid-bg text-verdict-avoid-fg",
-  },
+export const REACTION_BADGE_CLASS: Record<ReactionStatus, string> = {
+  soothing:
+    "border-verdict-compatible-border bg-verdict-compatible-bg text-verdict-compatible-fg",
+  tingling:
+    "border-verdict-caution-border bg-verdict-caution-bg text-verdict-caution-fg",
+  breakout: "border-verdict-avoid-border bg-verdict-avoid-bg text-verdict-avoid-fg",
+  irritated: "border-verdict-avoid-border bg-verdict-avoid-bg text-verdict-avoid-fg",
 };
+
+const REACTION_STATUSES = Object.keys(REACTION_BADGE_CLASS) as ReactionStatus[];
 
 const DAY_PRESETS = [1, 7, 14, 30] as const;
 
@@ -62,9 +39,8 @@ export function SkinReactionLogger({
   productName: string;
   brand?: string;
 }) {
-  const { locale } = useT();
+  const { t } = useT();
   const { reactionLogs } = useSafeLyticData();
-  const isEn = locale === "en";
 
   const [status, setStatus] = useState<ReactionStatus>("soothing");
   const [dayCount, setDayCount] = useState<number>(7);
@@ -113,24 +89,15 @@ export function SkinReactionLogger({
         <div className="space-y-0.5">
           <h3 className="flex items-center gap-2 font-display text-title font-semibold text-foreground">
             <NotePencil className="size-4 text-primary" weight="regular" aria-hidden="true" />
-            <span>
-              {isEn
-                ? "Real-world Skin Reaction Journal"
-                : "Nhật ký phản ứng da thực tế"}
-            </span>
+            <span>{t("analysis.reactionLog.title")}</span>
           </h3>
-          <p className="text-subtitle text-muted-foreground">
-            {isEn
-              ? "Log how your skin responds after real usage so future scans warn you automatically."
-              : "Ghi nhanh cảm nhận sau 1–14 ngày bôi thật để tự nhắc bản thân ở các lần mua tiếp."}
-          </p>
+          <p className="text-subtitle text-muted-foreground">{t("analysis.reactionLog.hint")}</p>
         </div>
       </div>
 
       {/* 1-Tap Reaction Pills */}
       <div className="flex flex-wrap gap-2">
-        {(Object.keys(REACTION_META) as ReactionStatus[]).map((key) => {
-          const meta = REACTION_META[key];
+        {REACTION_STATUSES.map((key) => {
           const active = status === key;
           return (
             <button
@@ -140,12 +107,12 @@ export function SkinReactionLogger({
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-full border min-h-11 px-3.5 py-1.5 text-chip font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 active
-                  ? meta.badgeClass
+                  ? REACTION_BADGE_CLASS[key]
                   : "border-border/80 bg-background/75 text-muted-foreground hover:text-foreground",
               )}
             >
               {renderStatusIcon(key)}
-              <span>{isEn ? meta.labelEn : meta.labelVi}</span>
+              <span>{t(`analysis.reactionLog.statuses.${key}`)}</span>
             </button>
           );
         })}
@@ -166,7 +133,7 @@ export function SkinReactionLogger({
                   : "border-border/75 bg-background/75 text-muted-foreground hover:text-foreground",
               )}
             >
-              {isEn ? `Day ${day}` : `Ngày ${day}`}
+              {t("analysis.reactionLog.day", { day })}
             </button>
           ))}
         </div>
@@ -175,12 +142,8 @@ export function SkinReactionLogger({
           <Input
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder={
-              isEn
-                ? "Short note (e.g. calm finish, slight tightness)..."
-                : "Ghi chú ngắn (vd: thấm nhanh, hơi căng vùng má)..."
-            }
-            aria-label={isEn ? "Reaction note" : "Ghi chú phản ứng da"}
+            placeholder={t("analysis.reactionLog.notePlaceholder")}
+            aria-label={t("analysis.reactionLog.noteLabel")}
             className="rounded-full text-reading"
           />
           <Button
@@ -190,13 +153,7 @@ export function SkinReactionLogger({
             onClick={() => void handleSave()}
             className="shrink-0 rounded-full px-4"
           >
-            {saving
-              ? isEn
-                ? "Saving..."
-                : "Đang lưu..."
-              : isEn
-                ? "Save Log"
-                : "Lưu nhật ký"}
+            {saving ? t("analysis.reactionLog.saving") : t("analysis.reactionLog.save")}
           </Button>
         </div>
       </div>
@@ -204,44 +161,41 @@ export function SkinReactionLogger({
       {/* Previous Logs for this Product */}
       {matchingLogs.length > 0 && (
         <ul className="space-y-2 border-t border-border/55 pt-3">
-          {matchingLogs.map((entry) => {
-            const meta = REACTION_META[entry.status];
-            return (
-              <li
-                key={entry.id}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-border/65 bg-background/75 px-3.5 py-2.5 text-subtitle"
-              >
-                <div className="min-w-0 space-y-0.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={cn(
-                        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-chip font-medium",
-                        meta.badgeClass,
-                      )}
-                    >
-                      {renderStatusIcon(entry.status)}
-                      <span>{isEn ? meta.labelEn : meta.labelVi}</span>
-                    </span>
-                    <span className="text-chip text-muted-foreground">
-                      {isEn ? `Day ${entry.dayCount}` : `Ngày ${entry.dayCount}`} ·{" "}
-                      {entry.createdAt.slice(0, 10)}
-                    </span>
-                  </div>
-                  {entry.note && (
-                    <p className="text-foreground/90">{entry.note}</p>
-                  )}
+          {matchingLogs.map((entry) => (
+            <li
+              key={entry.id}
+              className="flex items-center justify-between gap-3 rounded-2xl border border-border/65 bg-background/75 px-3.5 py-2.5 text-subtitle"
+            >
+              <div className="min-w-0 space-y-0.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-chip font-medium",
+                      REACTION_BADGE_CLASS[entry.status],
+                    )}
+                  >
+                    {renderStatusIcon(entry.status)}
+                    <span>{t(`analysis.reactionLog.statuses.${entry.status}`)}</span>
+                  </span>
+                  <span className="text-chip text-muted-foreground">
+                    {t("analysis.reactionLog.day", { day: entry.dayCount })} ·{" "}
+                    {entry.createdAt.slice(0, 10)}
+                  </span>
                 </div>
-                <button
-                  type="button"
-                  aria-label={isEn ? "Delete reaction log" : "Xóa nhật ký"}
-                  onClick={() => void SafeLyticRepository.deleteReactionLog(entry.id)}
-                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-destructive"
-                >
-                  <Trash className="size-3.5" aria-hidden="true" />
-                </button>
-              </li>
-            );
-          })}
+                {entry.note && (
+                  <p className="text-foreground/90">{entry.note}</p>
+                )}
+              </div>
+              <button
+                type="button"
+                aria-label={t("analysis.reactionLog.deleteLabel")}
+                onClick={() => void SafeLyticRepository.deleteReactionLog(entry.id)}
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-destructive"
+              >
+                <Trash className="size-3.5" aria-hidden="true" />
+              </button>
+            </li>
+          ))}
         </ul>
       )}
     </section>

@@ -227,8 +227,10 @@ function IngredientsListContent() {
           <CardHeader className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-eyebrow font-medium uppercase tracking-[0.08em] text-primary">
-                INCI Monograph Library · {INGREDIENTS_KB.length} chuyên sâu ·{" "}
-                {cosingTotalCount.toLocaleString("en-US")} EU CosIng
+                {t("ingredients.libraryEyebrow", {
+                  kb: INGREDIENTS_KB.length,
+                  cosing: cosingTotalCount.toLocaleString("en-US"),
+                })}
               </p>
               {!profile && (
                 <Link

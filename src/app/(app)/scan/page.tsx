@@ -630,7 +630,7 @@ export default function ScanPage() {
         <Card radius="hero" className="border-border/65 bg-card/80 backdrop-blur-sm">
           <CardHeader className="space-y-1.5 pb-4">
             <p className="text-eyebrow font-medium uppercase tracking-[0.08em] text-primary">
-              Optical Studio · Barcode &amp; INCI
+              {t("scanner.eyebrow")}
             </p>
             <h1 className="font-display text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
               {t("scanner.title")}

@@ -14,7 +14,6 @@ import {
 } from "@phosphor-icons/react";
 import { FadeInUp } from "@/components/shared/motion-primitives";
 import { ProductStudioThumbnail } from "@/components/shared/product-studio-thumbnail";
-import { REACTION_META } from "@/components/shared/skin-reaction-logger";
 import { VerdictBadge } from "@/components/shared/verdict-badge";
 import { useSafeLyticData } from "@/hooks/use-safelytic-data";
 import {
@@ -463,10 +462,8 @@ function DiscoverContent() {
                         {reaction && (
                           <p className="pt-0.5 text-subtitle font-medium text-primary">
                             {isEn ? "Skin log:" : "Nhật ký da:"}{" "}
-                            {isEn
-                              ? REACTION_META[reaction.status].labelEn
-                              : REACTION_META[reaction.status].labelVi}{" "}
-                            ({isEn ? `Day ${reaction.dayCount}` : `Ngày ${reaction.dayCount}`})
+                            {t(`analysis.reactionLog.statuses.${reaction.status}`)}{" "}
+                            ({t("analysis.reactionLog.day", { day: reaction.dayCount })})
                           </p>
                         )}
                       </div>

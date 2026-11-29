@@ -143,6 +143,7 @@ export interface Dictionary {
     };
   };
   scanner: {
+    eyebrow: string;
     title: string;
     subtitle: string;
     tabs: {
@@ -301,8 +302,25 @@ export interface Dictionary {
       below_1_percent: string;
     };
     attenuatedRinseOffTag: string;
+    reactionLog: {
+      title: string;
+      hint: string;
+      statuses: {
+        soothing: string;
+        tingling: string;
+        breakout: string;
+        irritated: string;
+      };
+      day: string;
+      noteLabel: string;
+      notePlaceholder: string;
+      save: string;
+      saving: string;
+      deleteLabel: string;
+    };
   };
   ingredients: {
+    libraryEyebrow: string;
     title: string;
     subtitle: string;
     searchPlaceholder: string;

@@ -20,7 +20,7 @@ import {
   FadeInUp,
 } from "@/components/shared/motion-primitives";
 import { ProductMiniThumb } from "@/components/shared/product-mini-thumb";
-import { REACTION_META } from "@/components/shared/skin-reaction-logger";
+import { REACTION_BADGE_CLASS } from "@/components/shared/skin-reaction-logger";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -56,7 +56,7 @@ const STEP_CATEGORIES: ProductCategory[] = [
 ];
 
 export default function RoutinePage() {
-  const { t, locale } = useT();
+  const { t } = useT();
   const { routine, profile, reactionLogs } = useSafeLyticData();
 
   const [activePeriod, setActivePeriod] = useState<RoutinePeriod>("morning");
@@ -374,11 +374,9 @@ export default function RoutinePage() {
                         </Badge>
                         {matchedReaction && (
                           <span
-                            className={`rounded-full border px-2 py-0.5 text-chip font-medium ${REACTION_META[matchedReaction.status].badgeClass}`}
+                            className={`rounded-full border px-2 py-0.5 text-chip font-medium ${REACTION_BADGE_CLASS[matchedReaction.status]}`}
                           >
-                            {locale === "en"
-                              ? REACTION_META[matchedReaction.status].labelEn
-                              : REACTION_META[matchedReaction.status].labelVi}
+                            {t(`analysis.reactionLog.statuses.${matchedReaction.status}`)}
                           </span>
                         )}
                       </div>

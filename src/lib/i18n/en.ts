@@ -148,6 +148,7 @@ export const en: Dictionary = {
     },
   },
   scanner: {
+    eyebrow: "Optical Studio · Barcode & INCI",
     title: "Scan & Parse INCI Ingredients",
     subtitle: "Upload an ingredient label photo, search by name/barcode, or paste INCI text.",
     tabs: {
@@ -352,8 +353,25 @@ export const en: Dictionary = {
       below_1_percent: "Low concentration (under 1%)",
     },
     attenuatedRinseOffTag: "Milder since it rinses off",
+    reactionLog: {
+      title: "Real-world Skin Reaction Journal",
+      hint: "Log how your skin responds after real usage so future scans warn you automatically.",
+      statuses: {
+        soothing: "Soothing / Fits well",
+        tingling: "Slight dryness / tingling",
+        breakout: "Clogged pores / breakouts",
+        irritated: "Redness / irritation",
+      },
+      day: "Day {day}",
+      noteLabel: "Reaction note",
+      notePlaceholder: "Short note (e.g. calm finish, slight tightness)...",
+      save: "Save Log",
+      saving: "Saving...",
+      deleteLabel: "Delete reaction log",
+    },
   },
   ingredients: {
+    libraryEyebrow: "{kb} in-depth guides · {cosing} EU CosIng",
     title: "INCI Ingredient Dictionary",
     subtitle: "Search INCI names, Vietnamese aliases, active groups, and scientific citations.",
     searchPlaceholder: "Search Niacinamide, BHA, fragrance, denatured alcohol...",
