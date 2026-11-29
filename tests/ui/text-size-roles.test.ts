@@ -20,11 +20,6 @@ const EXCLUDED = [
   "src/components/shared/lab-telemetry-hud.tsx", // not rendered anywhere
 ];
 
-// Files still waiting for their text-size pass. Each pass task removes its files.
-const PENDING: string[] = [
-  "src/components/shared/first-visit-guide.tsx",
-];
-
 function listTsx(dir: string): string[] {
   return readdirSync(dir).flatMap((entry) => {
     const path = join(dir, entry);
@@ -46,17 +41,9 @@ describe("named text sizes", () => {
   });
 
   it("passed files use only named text sizes", () => {
-    const offenders = files.filter(
-      (file) =>
-        !PENDING.includes(file) && FORBIDDEN.test(readFileSync(file, "utf8")),
+    const offenders = files.filter((file) =>
+      FORBIDDEN.test(readFileSync(file, "utf8")),
     );
     expect(offenders).toEqual([]);
-  });
-
-  it("every pending file still needs its pass", () => {
-    const clean = PENDING.filter(
-      (file) => !FORBIDDEN.test(readFileSync(file, "utf8")),
-    );
-    expect(clean).toEqual([]);
   });
 });

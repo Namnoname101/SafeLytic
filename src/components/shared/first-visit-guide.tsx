@@ -686,7 +686,7 @@ export function FirstVisitGuide() {
               {/* Header Bar: Step Counter + Route Badge + Minimize / Dismiss */}
               <div className="flex items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-primary/14 px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-primary/14 px-2.5 py-0.5 text-chip font-semibold text-primary">
                     {renderStepIcon(currentStep.icon)}
                     <span>
                       {isEn
@@ -694,11 +694,11 @@ export function FirstVisitGuide() {
                         : `Bước ${clampedStepIndex + 1}/${steps.length}`}
                     </span>
                   </span>
-                  <span className="text-[11px] font-medium text-muted-foreground">
+                  <span className="text-chip font-medium text-muted-foreground">
                     {isEn ? currentStep.badgeEn : currentStep.badgeVi}
                   </span>
                   {currentStep.isDone && (
-                    <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-verdict-compatible-fg">
+                    <span className="inline-flex items-center gap-0.5 text-chip font-semibold text-verdict-compatible-fg">
                       <CheckCircle className="size-3.5" weight="fill" aria-hidden="true" />
                     </span>
                   )}
@@ -710,7 +710,7 @@ export function FirstVisitGuide() {
                     onClick={handleMinimize}
                     aria-label={isEn ? "Minimize guide" : "Thu gọn hướng dẫn"}
                     title={isEn ? "Minimize" : "Thu gọn"}
-                    className="inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <Minus className="size-3.5" weight="bold" aria-hidden="true" />
                   </button>
@@ -719,7 +719,7 @@ export function FirstVisitGuide() {
                     onClick={handleDismiss}
                     aria-label={isEn ? "Close guide" : "Đóng hướng dẫn"}
                     title={isEn ? "Close guide" : "Đóng hẳn"}
-                    className="inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <X className="size-3.5" weight="bold" aria-hidden="true" />
                   </button>
@@ -728,14 +728,14 @@ export function FirstVisitGuide() {
 
               {/* Plain-Language Copy */}
               <div className="mt-2.5 space-y-1.5">
-                <h3 className="font-display text-lg font-medium leading-snug text-foreground">
+                <h3 className="font-display text-title font-medium leading-snug text-foreground">
                   {isEn ? currentStep.titleEn : currentStep.titleVi}
                 </h3>
-                <p className="text-[13px] leading-relaxed text-muted-foreground">
+                <p className="text-reading text-muted-foreground">
                   {isEn ? currentStep.bodyEn : currentStep.bodyVi}
                 </p>
                 {(isEn ? currentStep.tipEn : currentStep.tipVi) && (
-                  <p className="rounded-xl border border-border/60 bg-background/70 px-3 py-1.5 text-[11.5px] leading-relaxed text-foreground/85">
+                  <p className="rounded-xl border border-border/60 bg-background/70 px-3 py-1.5 text-subtitle text-foreground/85">
                     💡 {isEn ? currentStep.tipEn : currentStep.tipVi}
                   </p>
                 )}
@@ -747,7 +747,7 @@ export function FirstVisitGuide() {
                   <Link
                     href={currentStep.ctaHref}
                     onClick={handleMinimize}
-                    className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-92 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2 text-chip font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-92 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span>{isEn ? currentStep.ctaLabelEn : currentStep.ctaLabelVi}</span>
                     <ArrowUpRight className="size-3.5" weight="bold" aria-hidden="true" />
@@ -779,7 +779,7 @@ export function FirstVisitGuide() {
                     <button
                       type="button"
                       onClick={() => goToStep(clampedStepIndex - 1)}
-                      className="inline-flex min-h-8 items-center gap-1 rounded-full border border-border px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex min-h-11 items-center gap-1 rounded-full border border-border px-2.5 text-chip font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <CaretLeft className="size-3.5" weight="bold" aria-hidden="true" />
                       <span>{isEn ? "Back" : "Lùi"}</span>
@@ -788,7 +788,7 @@ export function FirstVisitGuide() {
                     <button
                       type="button"
                       onClick={handleDismiss}
-                      className="px-2 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground"
+                      className="min-h-11 px-3 text-chip font-medium text-muted-foreground hover:text-foreground"
                     >
                       {isEn ? "Skip tour" : "Bỏ qua"}
                     </button>
@@ -798,7 +798,7 @@ export function FirstVisitGuide() {
                     <button
                       type="button"
                       onClick={() => goToStep(clampedStepIndex + 1)}
-                      className="inline-flex min-h-8 items-center gap-1 rounded-full bg-secondary px-3 text-xs font-semibold text-secondary-foreground transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex min-h-11 items-center gap-1 rounded-full bg-secondary px-3 text-chip font-semibold text-secondary-foreground transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <span>{isEn ? "Next" : "Tiếp theo"}</span>
                       <CaretRight className="size-3.5" weight="bold" aria-hidden="true" />
@@ -807,7 +807,7 @@ export function FirstVisitGuide() {
                     <button
                       type="button"
                       onClick={handleDismiss}
-                      className="inline-flex min-h-8 items-center gap-1 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex min-h-11 items-center gap-1 rounded-full bg-primary px-3.5 text-chip font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <span>{isEn ? "Got it" : "Đã hiểu"}</span>
                     </button>
