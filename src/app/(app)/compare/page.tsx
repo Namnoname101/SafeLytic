@@ -96,7 +96,7 @@ function CompareContent() {
           <div className="space-y-2">
             <Link
               href="/discover"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-flex min-h-11 items-center gap-1.5 text-subtitle font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               <ArrowLeft className="size-3.5" aria-hidden="true" />
               <span>{isEn ? "Back to gallery" : "Quay lại Khám phá"}</span>
@@ -104,7 +104,7 @@ function CompareContent() {
             <h1 className="font-display text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
               {isEn ? "Compare Formulas Side-by-Side" : "So sánh công thức song song"}
             </h1>
-            <p className="max-w-2xl text-sm text-muted-foreground">
+            <p className="max-w-2xl text-reading text-muted-foreground">
               {isEn
                 ? "Put any two bottles next to each other to inspect shared ingredients, irritants, and match against your skin profile."
                 : "Đặt hai sản phẩm cạnh nhau để đối chiếu nhanh hoạt chất có lợi, thành phần dễ kích ứng và độ hợp hồ sơ da."}
@@ -115,7 +115,7 @@ function CompareContent() {
             type="button"
             variant="outline"
             size="sm"
-            className="w-fit rounded-full"
+            className="min-h-11 w-fit rounded-full"
             onClick={() => {
               const prevA = productA.id;
               const prevB = productB.id;
@@ -132,7 +132,7 @@ function CompareContent() {
       {/* Selector Strip */}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <label className="block space-y-1.5 rounded-2xl border border-border/75 bg-card/80 p-4">
-          <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-primary">
+          <span className="flex items-center gap-1.5 text-eyebrow font-semibold uppercase tracking-[0.08em] text-primary">
             <Scales className="size-3.5" weight="regular" aria-hidden="true" />
             <span>{isEn ? "Product A" : "Sản phẩm A"}</span>
           </span>
@@ -140,7 +140,7 @@ function CompareContent() {
             aria-label={isEn ? "Select product A" : "Chọn sản phẩm A"}
             value={productA.id}
             onChange={(e) => setSelectedA(e.target.value)}
-            className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            className="w-full rounded-xl border border-border bg-background min-h-11 px-3 py-2 text-reading text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           >
             {combinedProducts.map((p) => (
               <option key={p.id} value={p.id}>
@@ -151,7 +151,7 @@ function CompareContent() {
         </label>
 
         <label className="block space-y-1.5 rounded-2xl border border-border/75 bg-card/80 p-4">
-          <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-primary">
+          <span className="flex items-center gap-1.5 text-eyebrow font-semibold uppercase tracking-[0.08em] text-primary">
             <Scales className="size-3.5" weight="regular" aria-hidden="true" />
             <span>{isEn ? "Product B" : "Sản phẩm B"}</span>
           </span>
@@ -159,7 +159,7 @@ function CompareContent() {
             aria-label={isEn ? "Select product B" : "Chọn sản phẩm B"}
             value={productB.id}
             onChange={(e) => setSelectedB(e.target.value)}
-            className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            className="w-full rounded-xl border border-border bg-background min-h-11 px-3 py-2 text-reading text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           >
             {combinedProducts.map((p) => (
               <option key={p.id} value={p.id}>
@@ -173,10 +173,10 @@ function CompareContent() {
       {/* Key Contrasts & Shared Ingredients Summary */}
       <section className="rounded-[24px] border border-border/70 bg-card/75 p-5 sm:p-6 space-y-4">
         <div className="space-y-2">
-          <h2 className="font-display text-lg font-medium text-foreground">
+          <h2 className="font-display text-title font-medium text-foreground">
             {isEn ? "Key Formula Differences" : "Điểm khác biệt đáng chú ý"}
           </h2>
-          <ul className="space-y-1.5 text-sm text-foreground/90">
+          <ul className="space-y-1.5 text-reading text-foreground/90">
             {comparison.highlights.map((line) => (
               <li key={line} className="flex items-start gap-2">
                 <Leaf
@@ -192,7 +192,7 @@ function CompareContent() {
 
         {comparison.sharedIngredients.length > 0 && (
           <div className="space-y-2 border-t border-border/60 pt-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="text-eyebrow font-semibold uppercase tracking-[0.08em] text-muted-foreground">
               {isEn
                 ? `Shared INCI Ingredients (${comparison.sharedIngredients.length})`
                 : `Thành phần dùng chung (${comparison.sharedIngredients.length} chất)`}
@@ -201,7 +201,7 @@ function CompareContent() {
               {comparison.sharedIngredients.slice(0, 12).map((name) => (
                 <span
                   key={name}
-                  className="rounded-full border border-border/80 bg-background/80 px-3 py-1 text-xs text-foreground/85"
+                  className="rounded-full border border-border/80 bg-background/80 px-3 py-1 text-chip text-foreground/85"
                 >
                   {name}
                 </span>
@@ -259,19 +259,19 @@ function CompareContent() {
                     size="lg"
                   />
                   <div className="min-w-0 flex-1 space-y-1.5">
-                    <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                    <p className="text-eyebrow font-medium uppercase tracking-[0.08em] text-muted-foreground">
                       {product.brand} ·{" "}
                       {product.applicationType === "rinse_off"
                         ? t("common.rinseOff")
                         : t("common.leaveOn")}
                     </p>
-                    <h2 className="font-display text-lg font-semibold leading-snug text-foreground">
+                    <h2 className="font-display text-label font-semibold leading-snug text-foreground">
                       {product.name}
                     </h2>
                     <div className="flex flex-wrap items-center gap-2 pt-0.5">
                       <VerdictBadge verdict={snapshot.verdict} size="sm" />
                       {profile && goalMatch.score !== null && (
-                        <span className="rounded-full border border-border/80 bg-card-soft px-2.5 py-0.5 text-[11px] font-medium text-foreground">
+                        <span className="rounded-full border border-border/80 bg-card-soft px-2.5 py-0.5 text-chip font-medium text-foreground">
                           {goalMatch.label}
                         </span>
                       )}
@@ -281,7 +281,7 @@ function CompareContent() {
 
                 {/* Free-From Matrix */}
                 <div className="space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <p className="text-eyebrow font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                     {isEn ? "Clean Formula Check" : "Sàng lọc nhanh"}
                   </p>
                   <div className="grid grid-cols-2 gap-2">
@@ -289,7 +289,7 @@ function CompareContent() {
                       <div
                         key={item.key}
                         className={cn(
-                          "flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs",
+                          "flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-chip",
                           item.ok
                             ? "border-verdict-compatible-border/60 bg-verdict-compatible-bg/35 text-verdict-compatible-fg"
                             : "border-verdict-caution-border/60 bg-verdict-caution-bg/35 text-verdict-caution-fg",
@@ -313,7 +313,7 @@ function CompareContent() {
                 </div>
 
                 {/* Beneficial Actives vs Flagged Triggers */}
-                <div className="space-y-3 border-t border-border/55 pt-4 text-xs">
+                <div className="space-y-3 border-t border-border/55 pt-4 text-subtitle">
                   <div>
                     <p className="font-semibold text-foreground">
                       {isEn ? "Beneficial actives" : "Hoạt chất hỗ trợ"} (
@@ -324,7 +324,7 @@ function CompareContent() {
                         {benefitActives.slice(0, 6).map((name) => (
                           <span
                             key={name}
-                            className="rounded-full border border-verdict-compatible-border/60 bg-verdict-compatible-bg/45 px-2.5 py-0.5 text-[11px] font-medium text-verdict-compatible-fg"
+                            className="rounded-full border border-verdict-compatible-border/60 bg-verdict-compatible-bg/45 px-2.5 py-0.5 text-chip font-medium text-verdict-compatible-fg"
                           >
                             {name}
                           </span>
@@ -349,7 +349,7 @@ function CompareContent() {
                         {cautionOrAvoidNames.map((name) => (
                           <span
                             key={name}
-                            className="inline-flex items-center gap-1 rounded-full border border-verdict-avoid-border/60 bg-verdict-avoid-bg/50 px-2.5 py-0.5 text-[11px] font-medium text-verdict-avoid-fg"
+                            className="inline-flex items-center gap-1 rounded-full border border-verdict-avoid-border/60 bg-verdict-avoid-bg/50 px-2.5 py-0.5 text-chip font-medium text-verdict-avoid-fg"
                           >
                             <WarningCircle className="size-3" />
                             <span>{name}</span>
@@ -392,7 +392,7 @@ export default function ComparePage() {
   return (
     <Suspense
       fallback={
-        <div className="py-12 text-center text-sm text-muted-foreground">
+        <div className="py-12 text-center text-reading text-muted-foreground">
           ...
         </div>
       }
