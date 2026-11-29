@@ -1,167 +1,191 @@
-# SafeLytic Design System — Soft UI Evolution (MASTER)
+# SafeLytic Design System (MASTER)
 
-> **Status:** Authoritative Single Source of Truth (SSOT) for SafeLytic UI/UX & Accessibility  
-> **Target Audience:** Gen Z in Vietnam (ages 18–28), Vietnamese-first (`vi` default, `en` secondary)  
-> **Aesthetic Paradigm:** **Soft UI Evolution** — calm organic Cream/Forest warmth, botanical Mint, gentle Pink/Lavender accents, generous `20px–28px` rounded surfaces, breathable `4px/8px` whitespace, zero clinical coldness, zero generic Bootstrap/AI tropes.
+> **Status:** Single source of truth for SafeLytic UI and accessibility.
+> **Audience:** Gen Z in Vietnam (18-28), Vietnamese-first (`vi` default, `en` secondary).
+> **Look:** Sapphire Atelier. Porcelain canvas, Cobalt primary, Sky secondary, Champagne Gold accents, generous rounded surfaces. Dark mode is Midnight Sapphire.
 
----
-
-## 1. Brand Identity & Core Principles
-
-1. **Non-Medical Companion Tone**: SafeLytic empowers users with transparent, cited cosmetic INCI ingredient intelligence without making medical claims, fake safety scores, or diagnostic guarantees.
-2. **Semantic Tokens Only**: Components MUST consume semantic Tailwind utilities (`bg-background`, `text-foreground`, `bg-card`, `bg-card-soft`, `bg-card-elevated`, `bg-primary`, `border-input`, `border-border`, `bg-verdict-compatible-bg`, etc.). Hardcoded palette hex values inside `.tsx` files are strictly prohibited.
-3. **Multi-Layer Surface Depth**:
-   - Light Mode: Cream Canvas (`#FAF8F4`) -> Crisp White Card (`#FFFFFF`) / Soft Cream Card (`#F4F0E8`) with `1px solid var(--border)` + `--shadow-soft`.
-   - Dark Mode: Deep Forest Canvas (`#111A16`) -> Card (`#18241F`) -> Soft Surface (`#1E2C26`) -> Elevated Sheet/Dialog/Popover (`#203029`) with `ring-1 ring-inset ring-white/10` + `--shadow-soft-dark`.
-4. **Dark Input Contrast Guard**: Because `--input` dark (`#5A7368`) has `2.70:1` contrast against `--card-elevated` (`#203029`) if left transparent, `<Input>`, `<Textarea>`, and `<SelectTrigger>` MUST render with `bg-background` (`#111A16`, `3.45:1`) or `bg-card` (`#18241F`, `3.12:1`) — NEVER `bg-transparent` inside elevated dialogs/sheets/popovers.
-5. **Decorative vs. Interactive Borders**: `--border` (`#DDD7CA` light / `#2E4239` dark) is strictly for decorative card outlines and `<Separator>` hairlines. All interactive control boundaries (inputs, checkboxes, switches, outline buttons) MUST use `--input` (`border-input`, `>= 3.12:1`) or solid fill contrast (`>= 3.0:1`).
+The values below mirror `src/app/globals.css`. If they disagree, `globals.css` wins; update this file.
 
 ---
 
-## 2. Authoritative Color System (Light `:root` & Dark `.dark`)
+## 1. Principles
 
-### 2.1 Light Mode (`:root`) — WCAG 2.1 AA Verified
-
-| CSS Token | Hex | OKLCH | Usage | Verified Contrast |
-|---|---|---|---|---|
-| `--background` | `#FAF8F4` | `oklch(0.9796 0.0057 84.57)` | App canvas (Warm Cream) | Base |
-| `--foreground` | `#1B2D26` | `oklch(0.2789 0.0272 168.05)` | Primary text on canvas | `13.65:1` on bg |
-| `--card` | `#FFFFFF` | `oklch(1.0000 0.0000 0.00)` | Primary card surface | `14.48:1` fg/card |
-| `--card-foreground` | `#1B2D26` | `oklch(0.2789 0.0272 168.05)` | Text on cards | `14.48:1` on card |
-| `--card-soft` | `#F4F0E8` | `oklch(0.9560 0.0115 84.58)` | Soft secondary surface, disclaimer | `12.74:1` fg/soft |
-| `--card-elevated` | `#FFFFFF` | `oklch(1.0000 0.0000 0.00)` | Dialogs, sheets, popovers | `14.48:1` fg/elevated |
-| `--popover` | `#FFFFFF` | `oklch(1.0000 0.0000 0.00)` | Select/Popover surfaces | `14.48:1` fg/popover |
-| `--popover-foreground` | `#1B2D26` | `oklch(0.2789 0.0272 168.05)` | Popover text | `14.48:1` |
-| `--primary` | `#263D34` | `oklch(0.3378 0.0331 167.89)` | Forest primary CTA & active accents | `11.00:1` on bg |
-| `--primary-foreground` | `#FAF8F4` | `oklch(0.9796 0.0057 84.57)` | Text/icons on `--primary` | `11.00:1` |
-| `--secondary` | `#CDE8D5` | `oklch(0.9060 0.0383 154.89)` | Botanical Mint secondary pills/surfaces | `11.10:1` fg/sec |
-| `--secondary-foreground` | `#1B2D26` | `oklch(0.2789 0.0272 168.05)` | Text on `--secondary` | `11.10:1` |
-| `--muted` | `#EFECE4` | `oklch(0.9432 0.0111 89.72)` | Subtle wells, skeletons, disabled fill | `12.27:1` fg/muted |
-| `--muted-foreground` | `#4C5E56` | `oklch(0.4642 0.0256 166.49)` | Supporting copy, captions | `6.51:1` bg / `5.85:1` muted |
-| `--accent` | `#EFECE4` | `oklch(0.9432 0.0111 89.72)` | Hover/focus highlight surface | `12.27:1` |
-| `--accent-foreground` | `#1B2D26` | `oklch(0.2789 0.0272 168.05)` | Text on `--accent` | `12.27:1` |
-| `--accent-pink` | `#FFDCE5` | `oklch(0.9261 0.0404 0.61)` | Soft Pink highlights / skin wellness tags | `10.22:1` fg/pink |
-| `--accent-pink-foreground` | `#5C1929` | `oklch(0.3277 0.0978 10.12)` | Text on `--accent-pink` | `10.22:1` |
-| `--accent-lavender` | `#E7DFFF` | `oklch(0.9197 0.0439 296.97)` | Lavender PM routine / calm tags | `11.18:1` fg/lav |
-| `--accent-lavender-foreground` | `#2E2252` | `oklch(0.2936 0.0842 291.91)` | Text on `--accent-lavender` | `11.18:1` |
-| `--destructive` | `#BE123C` | `oklch(0.5143 0.1978 16.93)` | Destructive actions & error copy | `5.93:1` bg / `6.29:1` card |
-| `--destructive-foreground` | `#FFF8F9` | `oklch(0.9848 0.0076 7.28)` | Text on `--destructive` | `6.00:1` |
-| `--border` | `#DDD7CA` | `oklch(0.8804 0.0188 86.15)` | Decorative card/divider borders ONLY | `1.35:1`–`1.43:1` |
-| `--input` | `#8B8477` | `oklch(0.6157 0.0209 83.05)` | Interactive control borders | `3.50:1` bg / `3.71:1` card |
-| `--ring` | `#263D34` | `oklch(0.3378 0.0331 167.89)` | `:focus-visible` ring | `11.00:1` bg / `11.67:1` card |
-
-### 2.2 Dark Mode (`.dark`) — WCAG 2.1 AA Verified
-
-| CSS Token | Hex | OKLCH | Usage | Verified Contrast |
-|---|---|---|---|---|
-| `--background` | `#111A16` | `oklch(0.2073 0.0154 165.85)` | Deep Forest canvas | Base |
-| `--foreground` | `#F4F1EA` | `oklch(0.9585 0.0098 87.47)` | Primary text on dark canvas | `15.73:1` on bg |
-| `--card` | `#18241F` | `oklch(0.2472 0.0193 167.23)` | Primary dark card | `14.20:1` fg/card |
-| `--card-foreground` | `#F4F1EA` | `oklch(0.9585 0.0098 87.47)` | Text on dark cards | `14.20:1` |
-| `--card-soft` | `#1E2C26` | `oklch(0.2782 0.0220 166.54)` | Soft dark surface, disclaimer | `12.90:1` fg/soft |
-| `--card-elevated` | `#203029` | `oklch(0.2924 0.0249 165.85)` | Elevated dialogs, sheets, popovers | `12.28:1` fg/elevated |
-| `--popover` | `#203029` | `oklch(0.2924 0.0249 165.85)` | Dark popover/select surface | `12.28:1` |
-| `--popover-foreground` | `#F4F1EA` | `oklch(0.9585 0.0098 87.47)` | Dark popover text | `12.28:1` |
-| `--primary` | `#CDE8D5` | `oklch(0.9060 0.0383 154.89)` | Mint primary CTA on dark forest | `13.61:1` on bg |
-| `--primary-foreground` | `#111A16` | `oklch(0.2073 0.0154 165.85)` | Text/icons on `--primary` | `13.61:1` |
-| `--secondary` | `#23382F` | `oklch(0.3197 0.0314 165.84)` | Secondary surface / active nav pill | `10.78:1` fg/sec |
-| `--secondary-foreground` | `#E2F2E7` | `oklch(0.9462 0.0223 155.92)` | Text on `--secondary` | `10.78:1` |
-| `--muted` | `#1E2C26` | `oklch(0.2782 0.0220 166.54)` | Subtle wells & skeletons | `12.90:1` fg/muted |
-| `--muted-foreground` | `#A9BDB3` | `oklch(0.7802 0.0261 164.24)` | Supporting dark copy | `8.97:1` bg / `8.10:1` card / `7.00:1` elev |
-| `--accent` | `#23382F` | `oklch(0.3197 0.0314 165.84)` | Hover/focus highlight surface | `10.78:1` |
-| `--accent-foreground` | `#E2F2E7` | `oklch(0.9462 0.0223 155.92)` | Text on `--accent` | `10.78:1` |
-| `--accent-pink` | `#4A2530` | `oklch(0.3179 0.0575 1.87)` | Soft Pink dark surface | `10.40:1` fg/pink |
-| `--accent-pink-foreground` | `#FFDCE5` | `oklch(0.9261 0.0404 0.61)` | Text on dark `--accent-pink` | `10.40:1` |
-| `--accent-lavender` | `#2E2747` | `oklch(0.2966 0.0573 292.61)` | Lavender dark surface | `10.95:1` fg/lav |
-| `--accent-lavender-foreground` | `#E7DFFF` | `oklch(0.9197 0.0439 296.97)` | Text on dark `--accent-lavender` | `10.95:1` |
-| `--destructive` | `#FB7185` | `oklch(0.7192 0.1690 13.43)` | Dark destructive actions & errors | `6.59:1` bg / `5.95:1` card |
-| `--destructive-foreground` | `#111A16` | `oklch(0.2073 0.0154 165.85)` | Text on `--destructive` | `6.59:1` |
-| `--border` | `#2E4239` | `oklch(0.3590 0.0298 165.26)` | Decorative borders ONLY | `1.49:1`–`1.65:1` |
-| `--input` | `#5A7368` | `oklch(0.5321 0.0340 166.44)` | Interactive borders (pair w/ `bg-background` or `bg-card`) | `3.45:1` bg / `3.12:1` card |
-| `--ring` | `#CDE8D5` | `oklch(0.9060 0.0383 154.89)` | `:focus-visible` ring | `13.61:1` bg / `12.28:1` card |
+1. **Non-medical companion tone.** Transparent, cited cosmetic ingredient information. No medical claims, no fake safety scores.
+2. **Semantic tokens only.** Components use semantic Tailwind utilities (`bg-background`, `text-foreground`, `bg-card`, `bg-primary`, `border-input`, `bg-verdict-compatible-bg`, ...). No hardcoded palette values in `.tsx` files.
+3. **Surface depth.** Light: background, then white card or `card-soft`, with `1px` `--border` and `--shadow-soft`. Dark: background, card, soft surface, elevated sheet/dialog/popover, with `--shadow-soft-dark`.
+4. **Dark input contrast.** Inputs, textareas and select triggers use `bg-background` or `bg-card`, never `bg-transparent`, inside elevated dialogs, sheets and popovers.
+5. **Decorative vs interactive borders.** `--border` is for card outlines and separators only. Interactive control boundaries (inputs, checkboxes, switches, outline buttons) use `--input` (`border-input`) or a solid fill with at least 3:1 contrast.
 
 ---
 
-## 3. 4-State Verdict System (Non-Color-Only Contract)
+## 2. Color System
 
-Every verdict surface (`VerdictBadge`, `VerdictCard`, preview chips) MUST pair:
-1. A distinct **Lucide vector icon** (`aria-hidden="true"` when adjacent to text)
-2. Semantic `-bg` / `-fg` / `-border` token triplet
-3. Localized text label (`vi` default / `en` secondary)
+### 2.1 Light (`:root`)
 
-Never convey a verdict via color alone.
+| CSS Token | Hex | OKLCH |
+|---|---|---|
+| `--background` | `#F7F9FC` | `oklch(0.982 0.004 248)` |
+| `--foreground` | `#10213A` | `oklch(0.245 0.045 252)` |
+| `--card` | `#FFFFFF` | `oklch(1.0000 0.0000 0.00)` |
+| `--card-foreground` | `#10213A` | `oklch(0.245 0.045 252)` |
+| `--card-soft` | `#EEF3F9` | `oklch(0.958 0.010 246)` |
+| `--card-elevated` | `#FFFFFF` | `oklch(1.0000 0.0000 0.00)` |
+| `--popover` | `#FFFFFF` | `oklch(1.0000 0.0000 0.00)` |
+| `--popover-foreground` | `#10213A` | `oklch(0.245 0.045 252)` |
+| `--primary` | `#1B4D89` | `oklch(0.395 0.115 253)` |
+| `--primary-foreground` | `#F8FAFD` | `oklch(0.985 0.004 248)` |
+| `--secondary` | `#DCE9F8` | `oklch(0.918 0.036 244)` |
+| `--secondary-foreground` | `#132D52` | `oklch(0.265 0.055 253)` |
+| `--muted` | `#EAEEF5` | `oklch(0.946 0.012 246)` |
+| `--muted-foreground` | `#475871` | `oklch(0.455 0.036 250)` |
+| `--accent` | `#E8EEF7` | `oklch(0.942 0.016 246)` |
+| `--accent-foreground` | `#10213A` | `oklch(0.245 0.045 252)` |
+| `--accent-pink` | `#FFDCE5` | `oklch(0.9261 0.0404 0.61)` |
+| `--accent-pink-foreground` | `#5C1929` | `oklch(0.3277 0.0978 10.12)` |
+| `--accent-lavender` | `#E7DFFF` | `oklch(0.9197 0.0439 296.97)` |
+| `--accent-lavender-foreground` | `#2E2252` | `oklch(0.2936 0.0842 291.91)` |
+| `--destructive` | `#BE123C` | `oklch(0.5143 0.1978 16.93)` |
+| `--destructive-foreground` | `#FFF8F9` | `oklch(0.9848 0.0076 7.28)` |
+| `--border` | `#D2DCE8` | `oklch(0.885 0.016 246)` |
+| `--input` | `#76869C` | `oklch(0.610 0.030 248)` |
+| `--ring` | `#2563A8` | `oklch(0.460 0.125 252)` |
 
-| Verdict | Lucide Icon | Vietnamese Label | English Label | Light (`bg` / `fg` / `border`) | Dark (`bg` / `fg` / `border`) |
-|---|---|---|---|---|---|
-| `compatible` | `ShieldCheck` | `Phù hợp` | `Compatible` | `#E3F4E8` / `#14532D` (`7.97:1`) / `#3B7A57` (`4.47:1`) | `#163024` / `#A7F3C6` (`10.98:1`) / `#4ADE80` (`8.13:1`) |
-| `caution` | `AlertTriangle` | `Cần thận trọng` | `Use with Caution` | `#FEF3C7` / `#78350F` (`8.15:1`) / `#B45309` (`4.51:1`) | `#332612` / `#FDE68A` (`11.82:1`) / `#F59E0B` (`6.85:1`) |
-| `avoid` | `ShieldAlert` | `Nên tránh` | `Avoid` | `#FFE4EA` / `#881337` (`7.99:1`) / `#BE123C` (`5.25:1`) | `#3B1822` / `#FECDD3` (`11.11:1`) / `#FB7185` (`5.82:1`) |
-| `unknown` | `HelpCircle` | `Chưa đủ dữ liệu` | `Insufficient Data` | `#EAE6F7` / `#3B2F63` (`9.68:1`) / `#6D5CA8` (`4.58:1`) | `#26203B` / `#DDD6FE` (`11.19:1`) / `#A78BFA` (`5.71:1`) |
+### 2.2 Dark (`.dark`)
+
+| CSS Token | Hex | OKLCH |
+|---|---|---|
+| `--background` | `#0D1522` | `oklch(0.188 0.026 254)` |
+| `--foreground` | `#EEF2F8` | `oklch(0.960 0.008 245)` |
+| `--card` | `#131E2E` | `oklch(0.228 0.030 254)` |
+| `--card-foreground` | `#EEF2F8` | `oklch(0.960 0.008 245)` |
+| `--card-soft` | `#18263A` | `oklch(0.260 0.034 254)` |
+| `--card-elevated` | `#1D2E46` | `oklch(0.285 0.038 253)` |
+| `--popover` | `#1D2E46` | `oklch(0.285 0.038 253)` |
+| `--popover-foreground` | `#EEF2F8` | `oklch(0.960 0.008 245)` |
+| `--primary` | `#79B6EB` | `oklch(0.775 0.095 242)` |
+| `--primary-foreground` | `#0D1522` | `oklch(0.188 0.026 254)` |
+| `--secondary` | `#1F3553` | `oklch(0.310 0.052 253)` |
+| `--secondary-foreground` | `#D9EAFA` | `oklch(0.925 0.028 242)` |
+| `--muted` | `#18263A` | `oklch(0.260 0.034 254)` |
+| `--muted-foreground` | `#A4B6CC` | `oklch(0.775 0.028 246)` |
+| `--accent` | `#1F3553` | `oklch(0.310 0.052 253)` |
+| `--accent-foreground` | `#D9EAFA` | `oklch(0.925 0.028 242)` |
+| `--accent-pink` | `#4A2530` | `oklch(0.3179 0.0575 1.87)` |
+| `--accent-pink-foreground` | `#FFDCE5` | `oklch(0.9261 0.0404 0.61)` |
+| `--accent-lavender` | `#2E2747` | `oklch(0.2966 0.0573 292.61)` |
+| `--accent-lavender-foreground` | `#E7DFFF` | `oklch(0.9197 0.0439 296.97)` |
+| `--destructive` | `#FB7185` | `oklch(0.7192 0.1690 13.43)` |
+| `--destructive-foreground` | `#0D1522` | `oklch(0.188 0.026 254)` |
+| `--border` | `#2B3E59` | `oklch(0.350 0.038 253)` |
+| `--input` | `#607693` | `oklch(0.540 0.042 250)` |
+| `--ring` | `#79B6EB` | `oklch(0.775 0.095 242)` |
+
+Verdict triplets (light):
+
+| Verdict | `bg` | `fg` | `border` |
+|---|---|---|---|
+| `compatible` | `#E3F4E8` | `#14532D` | `#3B7A57` |
+| `caution` | `#FEF3C7` | `#78350F` | `#B45309` |
+| `avoid` | `#FFE4EA` | `#881337` | `#BE123C` |
+| `unknown` | `#EAE6F7` | `#3B2F63` | `#6D5CA8` |
+
+Verdict triplets (dark):
+
+| Verdict | `bg` | `fg` | `border` |
+|---|---|---|---|
+| `compatible` | `#163024` | `#A7F3C6` | `#4ADE80` |
+| `caution` | `#332612` | `#FDE68A` | `#F59E0B` |
+| `avoid` | `#3B1822` | `#FECDD3` | `#FB7185` |
+| `unknown` | `#26203B` | `#DDD6FE` | `#A78BFA` |
+
+Every verdict surface pairs an icon, the semantic `-bg` / `-fg` / `-border` triplet and a localized text label. Never convey a verdict by color alone.
+
+| Verdict | Vietnamese | English |
+|---|---|---|
+| `compatible` | Phù hợp | Compatible |
+| `caution` | Cần thận trọng | Use with Caution |
+| `avoid` | Nên tránh | Avoid |
+| `unknown` | Chưa đủ dữ liệu | Insufficient Data |
 
 ---
 
-## 4. Typography & Vietnamese Diacritic Rules
+## 3. Typography
 
-- **`--font-display` (`Be Vietnam Pro`)**: Loaded via `next/font/google` with `subsets: ["vietnamese", "latin"]`, `weight: ["400", "500", "600", "700"]`, `variable: "--font-be-vietnam-pro"`, `display: "swap"`. Used for `h1`–`h4`, verdict headlines, primary nav labels, and hero metrics.
-- **`--font-sans` (`Plus Jakarta Sans`)**: Loaded via `next/font/google` with `subsets: ["vietnamese", "latin"]`, `weight: ["400", "500", "600", "700"]`, `variable: "--font-plus-jakarta-sans"`, `display: "swap"`. Used for body copy, INCI ingredient lists, citations, forms, and metadata.
-- **Anti-Cycle Mapping**: `@theme inline` aliases `--font-display` to `var(--font-be-vietnam-pro)` and `--font-sans` to `var(--font-plus-jakarta-sans)`.
-- **Strict 12px Minimum Floor**: `text-xs` (`12px` / `0.75rem`) is the absolute minimum font size. `text-[10px]`, `text-[11px]`, or any `< 12px` sizing is forbidden.
-- **Readability**: Body text defaults to `text-sm` (`14px`) or `text-base` (`16px`) with unitless `line-height: 1.5` (`leading-relaxed` for multi-line Vietnamese) and `max-w-prose` (`65ch`) measure on long-form guidance.
+Fonts are self-hosted with `next/font/local` in `src/app/layout.tsx` and aliased in the `@theme inline` block of `globals.css`.
 
----
+| Role | Font | Utility | Variable |
+|---|---|---|---|
+| Body, forms, INCI lists, metadata | Be Vietnam Pro (400/500/600/700) | `font-sans` | `--font-be-vietnam` |
+| Display: headings, buttons, hero metrics | Plus Jakarta Sans (variable) | `font-display` | `--font-jakarta` |
+| Editorial accents | Cormorant Garamond Medium Italic | `font-editorial` | `--font-cormorant` |
 
-## 5. Shape, Radii & Elevation
+Vietnamese diacritics must render without clipping: keep Vietnamese line-heights at 1.3 or more.
 
-- **Cards & Containers (`20px–28px`)**:
-  - `--radius-lg`: `20px` (`calc(var(--radius) + 4px)`) — inner cards, disclaimers, alerts
-  - `--radius-xl`: `24px` (`calc(var(--radius) + 8px)`) — primary cards
-  - `--radius-2xl`: `28px` (`calc(var(--radius) + 12px)`) — hero / verdict / dialog cards
-- **Inputs & Buttons**: `--radius-md` = `16px` (`1rem`, `rounded-2xl`).
-- **Pills, Badges & Chips**: `--radius-pill` = `9999px` (`rounded-full`).
-- **Light Elevation**: `1px solid var(--border)` + `box-shadow: var(--shadow-soft)`.
-- **Dark Elevation**: `ring-1 ring-inset ring-white/10` + `box-shadow: var(--shadow-soft-dark)` + clear stepped surfaces (`#111A16` -> `#18241F` -> `#203029`).
+### 3.1 Named text sizes
 
----
+Screens use only these six sizes. They are defined in `@theme inline` in `globals.css`.
 
-## 6. Spacing, Responsive Layout & Safe Areas
+| Utility | Size | Line height | Use |
+|---|---|---|---|
+| `text-reading` | 16px (`1rem`) | 1.6 | Paragraphs, descriptions, instructions, form help, buttons |
+| `text-label` | 17px (`1.0625rem`) | 1.4 | Ingredient and product names, list-item titles, form labels |
+| `text-title` | 19px (`1.1875rem`) | 1.3 | Card and section titles |
+| `text-subtitle` | 15px (`0.9375rem`) | 1.5 | Subtitles, secondary lines, metadata |
+| `text-chip` | 13px (`0.8125rem`) | 1.3 | Badges, chips, pills, tags, small buttons |
+| `text-eyebrow` | 12px (`0.75rem`) | 1.4 | Small uppercase lines above headings, bottom-bar labels; pair with `tracking-[0.08em]` |
 
-- **4px / 8px Rhythm**: `gap-2` (`8px`), `p-4` (`16px`), `p-6` (`24px`), `space-y-4`, `space-y-6`.
-- **Mobile (`< 768px`)**:
-  - Single-column layout, `px-4`, bottom clearance `pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))]` (`pb-24` minimum).
-  - Fixed 5-tab `MobileBottomNav` (`Trang chủ`, `Khám phá`, `Quét` raised center CTA `>= 56x56px`, `Routine`, `Hồ sơ`) with `pb-[env(safe-area-inset-bottom,0px)]`.
-- **Desktop (`>= 768px`, `md+`)**:
-  - Fixed left `DesktopSidebar` (`w-64`), centered main content (`max-w-5xl mx-auto px-6 md:px-8`).
-- **Overflow Safety**: Root shell uses `overflow-x-hidden`; flex/grid children use `min-w-0` + `break-words` so long INCI names never create horizontal scroll at `320px`/`375px`.
-
----
-
-## 7. Touch Targets, Focus, Scroll Padding & Motion
-
-- **Touch Targets**: Minimum `44x44px` (`min-h-11 min-w-11`) for ALL interactive controls; `>= 48x48px` (`min-h-12 min-w-12`) for mobile bottom nav items and primary CTAs; `>= 8px` (`gap-2`) gap between adjacent interactive controls.
-- **Focus Ring**: `:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible` draws a `2px` solid `--ring` outline with `2px` offset.
-- **Focus Not Obscured (WCAG 2.2 AA 2.4.11)**: `html` sets `scroll-padding-top: 4.5rem;` and `scroll-padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));`.
-- **Reduced Motion**: `<MotionConfig reducedMotion="user">` wraps the React tree AND `@media (prefers-reduced-motion: reduce)` collapses CSS animation/transition durations to `0.01ms`.
-- **Accessible Form Validation**: Multi-field forms retain inline `aria-invalid` + `aria-describedby` field errors AND render a top focusable `ErrorSummary` (`role="alert"`, `tabIndex={-1}`) with field jump links.
+Rules:
+- **Minimum 13px.** The only exception is `text-eyebrow` (12px). `text-xs`, `text-sm`, `text-base` and `text-[Npx]` below 20px are not used on passed screens.
+- Page headings at `text-xl` and above keep their sizes.
+- No responsive size variants such as `sm:text-sm`. If one is needed, use a named size (`sm:text-title`).
+- A chip that does not fit beside a name wraps onto its own line (`flex-wrap`); it must not squeeze the name.
+- Long-form guidance keeps a `max-w-prose` measure.
+- `tests/ui/text-size-roles.test.ts` guards this: files not in its `PENDING` list must be free of the forbidden classes.
 
 ---
 
-## 8. Iconography (`lucide-react` Only)
+## 4. Shape and Elevation
 
-- Exclusive icon library: `lucide-react` (`strokeWidth={1.75}` or `2`).
-- Zero emojis as structural UI/nav/status icons; zero mixing with Phosphor/Heroicons.
-- Decorative icons next to visible text MUST include `aria-hidden="true"`. Standalone icon-only buttons MUST include an explicit `aria-label`.
+- `--radius-lg` 20px: inner cards, alerts. `--radius-xl` 24px: primary cards. `--radius-2xl` 28px: hero, verdict and dialog cards.
+- Inputs and buttons: `--radius-md` 16px. Pills, badges and chips: `rounded-full`.
+- Light elevation: `1px` `--border` plus `--shadow-soft`. Dark elevation: stepped surfaces plus `--shadow-soft-dark`.
 
 ---
 
-## 9. Pre-Delivery M1 Acceptance Checklist
+## 5. Spacing, Layout and Safe Areas
 
-- [ ] `design-system/safelytic/MASTER.md` and `src/app/globals.css` token values match 1:1.
-- [ ] `globals.css` starts with `@import "tailwindcss";`, `@import "tw-animate-css";`, `@custom-variant dark (&:is(.dark *));`, and `@theme inline { ... }`.
-- [ ] `Be_Vietnam_Pro` (`--font-be-vietnam-pro`) & `Plus_Jakarta_Sans` (`--font-plus-jakarta-sans`) loaded with `vietnamese`, `latin`, `display: "swap"`.
-- [ ] Zero `text-[10px]` / `text-[11px]` classes anywhere in `src/`.
-- [ ] Light & Dark contrast `>= 4.5:1` for text, `>= 3.0:1` for UI borders (including dark inputs on elevated dialogs using `bg-background`/`bg-card`).
-- [ ] All 4 verdict states pair Lucide icon + semantic color + localized text.
-- [ ] Interactive touch targets `>= 44x44px` (`>= 48px` mobile nav/primary CTA; `>= 56px` scan CTA), `gap-2` (`>= 8px`) spacing.
-- [ ] Visible `:focus-visible` ring + `scroll-padding-top/bottom` + skip-to-content link + single `<h1>` + root `aria-live="polite"`.
-- [ ] `<MotionConfig reducedMotion="user">` + `@media (prefers-reduced-motion: reduce)`.
-- [ ] `375x812` mobile (`MobileBottomNav`, zero horizontal overflow) and `1280x800` desktop (`DesktopSidebar`, zero horizontal overflow).
+- 4px / 8px rhythm (`gap-2`, `p-4`, `p-6`, `space-y-4`, `space-y-6`).
+- Mobile (`< 768px`): single column, `px-4`, bottom clearance `pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))]`. Fixed 5-tab bottom nav with a raised center Scan button of at least 56x56px.
+- Desktop (`>= 768px`): centered main content (`max-w-5xl mx-auto px-6 md:px-8`).
+- Overflow safety: the root shell uses `overflow-x-hidden`; flex and grid children use `min-w-0` plus `break-words` so long INCI names never cause horizontal scroll.
+
+---
+
+## 6. Touch Targets, Focus and Motion
+
+- **Touch targets:** at least 44x44px (`min-h-11 min-w-11`) for all interactive controls; at least 48px for bottom-nav items and primary CTAs; at least 8px (`gap-2`) between adjacent controls.
+- **Focus ring:** `:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible` draws a `2px` solid `--ring` outline with `2px` offset.
+- **Focus not obscured (WCAG 2.2 2.4.11):** `html` sets `scroll-padding-top: 4.5rem` and `scroll-padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px))`.
+- **Reduced motion:** `<MotionConfig reducedMotion="user">` wraps the React tree and `@media (prefers-reduced-motion: reduce)` collapses CSS animation and transition durations.
+- **Accessible validation:** multi-field forms keep inline `aria-invalid` plus `aria-describedby` errors and a top focusable `ErrorSummary` (`role="alert"`, `tabIndex={-1}`) with jump links.
+
+---
+
+## 7. Iconography
+
+- Redesigned surfaces use Phosphor (`@phosphor-icons/react`); older components still use `lucide-react`. Do not mix the two inside one component.
+- No emojis as structural UI, nav or status icons.
+- Decorative icons next to visible text carry `aria-hidden="true"`. Icon-only buttons carry an explicit `aria-label`.
+
+---
+
+## 8. Acceptance Checklist
+
+- [ ] `MASTER.md` and `src/app/globals.css` token values match.
+- [ ] Only the six named text sizes on passed screens; nothing under 13px except `text-eyebrow`.
+- [ ] Light and dark contrast at least 4.5:1 for text and 3:1 for UI borders.
+- [ ] All 4 verdict states pair an icon, semantic color and localized text.
+- [ ] Touch targets at least 44px (Scan button 56px), `gap-2` spacing.
+- [ ] Visible focus ring, scroll padding, skip-to-content link, single `<h1>`, root `aria-live="polite"`.
+- [ ] Reduced motion honored.
+- [ ] 390x844 phone and 1440x900 desktop, light and dark, with no horizontal overflow.

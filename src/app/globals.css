@@ -51,6 +51,20 @@
   --color-verdict-unknown-fg: var(--verdict-unknown-fg);
   --color-verdict-unknown-border: var(--verdict-unknown-border);
 
+  /* Named text sizes: the only sizes screens use. Nothing under 13px except eyebrow (12px). */
+  --text-reading: 1rem;
+  --text-reading--line-height: 1.6;
+  --text-label: 1.0625rem;
+  --text-label--line-height: 1.4;
+  --text-title: 1.1875rem;
+  --text-title--line-height: 1.3;
+  --text-subtitle: 0.9375rem;
+  --text-subtitle--line-height: 1.5;
+  --text-chip: 0.8125rem;
+  --text-chip--line-height: 1.3;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1.4;
+
   /* Soft UI Evolution Radii */
   --radius-sm: calc(var(--radius) - 4px);   /* 12px */
   --radius-md: var(--radius);                /* 16px - inputs & buttons */
