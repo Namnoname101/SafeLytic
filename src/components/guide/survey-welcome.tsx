@@ -13,7 +13,7 @@ export function SurveyWelcome({ onStartSurvey, onExploreAsGuest }: SurveyWelcome
 
   return (
     <div className="space-y-4 pt-2">
-      <WelcomeSlides onStartSurvey={onStartSurvey} />
+      <WelcomeSlides onStartSurvey={onStartSurvey} headingLevel="h1" />
       <button
         type="button"
         onClick={onExploreAsGuest}

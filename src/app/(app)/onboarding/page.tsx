@@ -92,6 +92,8 @@ export default function OnboardingPage() {
   const { profile, loading } = useSafeLyticData();
   const [welcomeSeen, markWelcomeSeen] = useGuideFlag(WELCOME_SEEN_KEY);
   const topRef = useRef<HTMLDivElement>(null);
+  const questionOneHeadingRef = useRef<HTMLHeadingElement>(null);
+  const welcomeWasShownRef = useRef(false);
   const autoAdvanceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isEn = locale === "en";
 
@@ -321,6 +323,16 @@ export default function OnboardingPage() {
       welcomeSeen,
     });
   const hideStepOne = step === 1 && (loading || showWelcome);
+
+  // Leaving the welcome cards unmounts the focused button; hand focus to question 1 instead
+  // of letting it fall to <body>.
+  useEffect(() => {
+    if (welcomeWasShownRef.current && !showWelcome) {
+      questionOneHeadingRef.current?.focus();
+    }
+    welcomeWasShownRef.current = showWelcome;
+  }, [showWelcome]);
+
   const progressPct = step >= 5 ? 100 : step * 25;
 
   return (
@@ -375,7 +387,11 @@ export default function OnboardingPage() {
           {step === 1 && !hideStepOne && (
             <div className="space-y-6 pt-2">
               <div className="space-y-2">
-                <h1 className="font-display text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
+                <h1
+                  ref={questionOneHeadingRef}
+                  tabIndex={-1}
+                  className="font-display text-3xl font-medium tracking-tight text-foreground focus:outline-none sm:text-4xl"
+                >
                   {isEn
                     ? "How does your skin feel 2 hours after cleansing?"
                     : "Sau khi rửa mặt 2 tiếng (chưa bôi kem), da bạn thấy thế nào?"}

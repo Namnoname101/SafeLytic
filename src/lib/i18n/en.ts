@@ -138,7 +138,6 @@ export const en: Dictionary = {
     reanalyzeCta: "Re-analyze",
     scanner: {
       cta: "Tap to scan a product",
-      imageAlt: "Botanical serum dropper bottle on warm travertine stone",
       samplePrompt: "No product in hand? Try a sample →",
       methods: {
         photo: "Photo",

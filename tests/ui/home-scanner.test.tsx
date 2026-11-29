@@ -39,6 +39,14 @@ describe("HomeScanner", () => {
     expect(archLinkMarkup(renderScanner())).toMatch(/<span[^>]*data-tour="home-scanner"/);
   });
 
+  it("keeps the decorative photo out of the arch link's accessible name", () => {
+    expect(archLinkMarkup(renderScanner())).toMatch(/<img[^>]*alt=""/);
+  });
+
+  it("drops the photo description key", () => {
+    expect("imageAlt" in vi.dashboard.scanner).toBe(false);
+  });
+
   it("keeps the chips outside the arch link", () => {
     expect(archLinkMarkup(renderScanner())).not.toContain("<a");
   });

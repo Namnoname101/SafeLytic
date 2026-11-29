@@ -19,9 +19,15 @@ const LAST_SLIDE_INDEX = SLIDES.length - 1;
 export interface WelcomeSlidesProps {
   onStartSurvey: () => void;
   initialSlide?: number;
+  /** "h1" when the cards are the page's first screen. */
+  headingLevel?: "h1" | "h2";
 }
 
-export function WelcomeSlides({ onStartSurvey, initialSlide = 0 }: WelcomeSlidesProps) {
+export function WelcomeSlides({
+  onStartSurvey,
+  initialSlide = 0,
+  headingLevel: Heading = "h2",
+}: WelcomeSlidesProps) {
   const { t } = useT();
   const [slideIndex, setSlideIndex] = useState(initialSlide);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -46,9 +52,9 @@ export function WelcomeSlides({ onStartSurvey, initialSlide = 0 }: WelcomeSlides
         <span className="flex size-12 items-center justify-center rounded-2xl bg-secondary text-primary">
           <Icon className="size-6" aria-hidden="true" />
         </span>
-        <h2 ref={titleRef} tabIndex={-1} className="text-title font-bold focus:outline-none">
+        <Heading ref={titleRef} tabIndex={-1} className="text-title font-bold focus:outline-none">
           {t(`guide.welcome.slides.${id}.title`)}
-        </h2>
+        </Heading>
         <p className="text-reading text-muted-foreground">
           {t(`guide.welcome.slides.${id}.body`)}
         </p>

@@ -33,10 +33,7 @@ export function HomeScanner({ showSampleLink, statusBadge }: HomeScannerProps) {
           aria-hidden="true"
           className="absolute -inset-4 rounded-full bg-primary/10 blur-3xl"
         />
-        <ScannerArch
-          label={t("dashboard.scanner.cta")}
-          imageAlt={t("dashboard.scanner.imageAlt")}
-        />
+        <ScannerArch label={t("dashboard.scanner.cta")} />
         {statusBadge && (
           <div className="pointer-events-none absolute -right-2 top-6 z-20 flex items-center gap-2 rounded-2xl border border-border/80 bg-card/92 px-4 py-2.5 text-chip font-medium text-foreground shadow-lg backdrop-blur-md">
             {statusBadge}
@@ -69,13 +66,12 @@ export function HomeScanner({ showSampleLink, statusBadge }: HomeScannerProps) {
   );
 }
 
-function ScannerArch({ label, imageAlt }: { label: string; imageAlt: string }) {
+function ScannerArch({ label }: { label: string }) {
   return (
     <Link
       href={scanEntryHref({})}
       className="group relative block aspect-[4/5] w-full overflow-hidden rounded-[150px_150px_28px_28px] border border-border/70 bg-card shadow-[0_24px_60px_-20px_rgba(24,44,35,0.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:aspect-[3/4]"
     >
-      {/* Before the image so the link's accessible name starts with the visible label. */}
       <span
         data-tour="home-scanner"
         className={cn(
@@ -88,7 +84,7 @@ function ScannerArch({ label, imageAlt }: { label: string; imageAlt: string }) {
       </span>
       <Image
         src="/images/atelier/hero-botanical-studio.jpg"
-        alt={imageAlt}
+        alt=""
         fill
         sizes="(max-width: 1024px) 320px, 360px"
         preload

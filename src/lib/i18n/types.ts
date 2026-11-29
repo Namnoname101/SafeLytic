@@ -133,7 +133,6 @@ export interface Dictionary {
     reanalyzeCta: string;
     scanner: {
       cta: string;
-      imageAlt: string;
       samplePrompt: string;
       methods: {
         photo: string;
