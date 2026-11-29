@@ -42,7 +42,7 @@ export function GettingStartedChecklist({ progress, onHide }: GettingStartedChec
         <button
           type="button"
           onClick={onHide}
-          className="min-h-11 cursor-pointer rounded-xl px-3 text-chip font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="min-h-11 min-w-11 cursor-pointer rounded-xl px-3 text-chip font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {t("guide.checklist.hide")}
         </button>

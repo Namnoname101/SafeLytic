@@ -109,6 +109,7 @@ export interface Dictionary {
     allergyCertaintyConfirmed: string;
     allergyCertaintySelf: string;
     addAllergy: string;
+    removeAllergy: string;
     consentCheckboxLabel: string;
     consentRequiredError: string;
     submitComplete: string;

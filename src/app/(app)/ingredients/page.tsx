@@ -371,7 +371,7 @@ function IngredientsListContent() {
                   <div>
                     <Link
                       href={`/ingredients/${ing.slug}`}
-                      className="font-display text-label font-bold text-foreground hover:text-primary hover:underline"
+                      className="inline-flex min-h-11 min-w-11 items-center font-display text-label font-bold text-foreground hover:text-primary hover:underline"
                     >
                       {ing.inciName}
                     </Link>

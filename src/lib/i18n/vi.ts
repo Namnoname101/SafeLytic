@@ -111,6 +111,7 @@ export const vi: Dictionary = {
     allergyCertaintyConfirmed: "Tránh tuyệt đối (Dị ứng)",
     allergyCertaintySelf: "Cần thận trọng (Kích ứng nhẹ)",
     addAllergy: "Thêm chất này",
+    removeAllergy: "Xóa {name}",
     consentCheckboxLabel:
       "Tôi đồng ý để SafeLytic lưu hồ sơ da và thành phần kiêng ngay trên trình duyệt thiết bị của tôi (tuân thủ Nghị định 13/2023/NĐ-CP). Tôi có thể tải về hoặc xóa sạch bất cứ lúc nào.",
     consentRequiredError:

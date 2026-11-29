@@ -52,7 +52,7 @@ const VERDICT_CONFIG: Record<
 const SIZE_CLASSES = {
   sm: "px-2.5 py-0.5 text-chip gap-1",
   md: "px-3 py-1 text-chip gap-1.5",
-  lg: "px-4 py-1.5 text-chip gap-2",
+  lg: "px-4 py-1.5 text-label gap-2",
 };
 
 const ICON_SIZE_CLASSES = {

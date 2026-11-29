@@ -718,7 +718,7 @@ export default function OnboardingPage() {
                         key={ing.id}
                         type="button"
                         onClick={() => handleAddAllergy(ing.inciName, ing.id)}
-                        className="rounded-full border border-border bg-card px-2.5 py-1 text-chip text-foreground/85 hover:border-primary/50"
+                        className="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-3 text-chip text-foreground/85 hover:border-primary/50"
                       >
                         + {ing.inciName}
                       </button>
@@ -731,14 +731,14 @@ export default function OnboardingPage() {
                     {allergies.map((al) => (
                       <span
                         key={al.id}
-                        className="inline-flex items-center gap-1 rounded-full border border-verdict-avoid-border bg-verdict-avoid-bg px-3 py-1 text-chip font-medium text-verdict-avoid-fg"
+                        className="inline-flex items-center rounded-full border border-verdict-avoid-border bg-verdict-avoid-bg pl-3.5 text-chip font-medium text-verdict-avoid-fg"
                       >
                         <span>{al.ingredientName}</span>
                         <button
                           type="button"
                           onClick={() => handleRemoveAllergy(al.id)}
-                          aria-label={`Remove ${al.ingredientName}`}
-                          className="rounded-full p-0.5 hover:bg-black/10"
+                          aria-label={t("onboarding.removeAllergy", { name: al.ingredientName })}
+                          className="inline-flex size-11 items-center justify-center rounded-full hover:bg-black/10"
                         >
                           <X className="size-3" />
                         </button>
@@ -750,7 +750,7 @@ export default function OnboardingPage() {
 
               {/* Optional Manual Fine-Tune Accordion */}
               <details className="rounded-2xl border border-border/70 bg-card/65 px-4 py-3 text-reading">
-                <summary className="cursor-pointer font-medium text-foreground/85 select-none">
+                <summary className="-mx-4 -my-3 cursor-pointer px-4 py-3 font-medium text-foreground/85 select-none">
                   {isEn
                     ? "Customize nickname or skin type manually"
                     : "Tùy chỉnh tên gọi & loại da thủ công (nếu muốn)"}

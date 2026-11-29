@@ -124,11 +124,11 @@ export function SkinIngredientGuidePanel({
                     key={item.id}
                     className="min-w-0 overflow-hidden rounded-xl bg-background/75 px-3 py-2.5"
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-1.5 min-w-0">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 min-w-0">
                       {item.slug ? (
                         <Link
                           href={`/ingredients/${item.slug}`}
-                          className="min-w-0 max-w-full break-words text-label font-semibold text-foreground underline-offset-2 hover:underline"
+                          className="inline-flex min-h-11 min-w-11 max-w-full items-center break-words text-label font-semibold text-foreground underline-offset-2 hover:underline"
                         >
                           {item.inciName}
                         </Link>

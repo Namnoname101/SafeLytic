@@ -111,6 +111,7 @@ export const en: Dictionary = {
     allergyCertaintyConfirmed: "Confirmed allergy",
     allergyCertaintySelf: "Self-suspected / mild sensitivity",
     addAllergy: "Add ingredient",
+    removeAllergy: "Remove {name}",
     consentCheckboxLabel:
       "I consent to SafeLytic storing my skin profile and avoided ingredients locally on this device under Vietnam Decree 13/2023/NĐ-CP. I can export or delete all data anytime.",
     consentRequiredError:
