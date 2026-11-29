@@ -5,7 +5,8 @@ import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { I18nProvider } from "@/lib/i18n/use-t";
 import { vi as viCopy } from "@/lib/i18n/vi";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+const currentPath = vi.hoisted(() => ({ value: "/" }));
+vi.mock("next/navigation", () => ({ usePathname: () => currentPath.value }));
 vi.mock("@/hooks/use-safelytic-data", () => ({
   useSafeLyticData: () => ({ profile: null }),
 }));
@@ -28,7 +29,19 @@ describe("MobileBottomNav", () => {
 
   it("uses the eyebrow size for every label and no 10px text", () => {
     expect(html).not.toContain("text-[10px]");
-    expect(html.match(/text-eyebrow/g)?.length).toBeGreaterThanOrEqual(5);
+    for (const label of ["home", "discover", "scan", "routine", "profile"] as const) {
+      const span = html.match(new RegExp(`<span[^>]*>${viCopy.nav[label]}</span>`))?.[0];
+      expect(span, label).toContain("text-eyebrow");
+      expect(span, label).toContain("tracking-[0.08em]");
+    }
+  });
+
+  it("marks the scan link as the current page with a visible cue on /scan", () => {
+    currentPath.value = "/scan";
+    const scan = linkMarkup(render(<MobileBottomNav />), "/scan");
+    currentPath.value = "/";
+    expect(scan).toContain('aria-current="page"');
+    expect(scan).toContain("outline-primary/50");
   });
 });
 
@@ -57,5 +70,17 @@ describe("AtelierHeader", () => {
     ["ingredients shortcut", new RegExp(`<a[^>]*aria-label="${viCopy.nav.ingredients}"[^>]*>`)],
   ])("grows the %s button to 44px", (_name, pattern) => {
     expect(html.match(pattern)?.[0]).toContain("size-11");
+  });
+
+  it("marks the header scan link as current on /scan", () => {
+    currentPath.value = "/scan";
+    const scanOnScanPage = linkMarkup(render(<AtelierHeader />), "/scan");
+    currentPath.value = "/";
+    expect(scanOnScanPage).toContain('aria-current="page"');
+    expect(scanOnScanPage).toContain("ring-primary/30");
+  });
+
+  it("keeps desktop nav links at 44px", () => {
+    expect(linkMarkup(html, "/discover")).toContain("min-h-11");
   });
 });

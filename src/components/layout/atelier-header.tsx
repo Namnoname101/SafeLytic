@@ -79,7 +79,7 @@ export function AtelierHeader() {
                 data-tour={`nav-${item.href.slice(1)}`}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative inline-flex min-h-10 items-center whitespace-nowrap px-2.5 py-2 text-chip lg:px-3.5 font-medium transition-colors rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "relative inline-flex min-h-11 items-center whitespace-nowrap px-2.5 py-2 text-chip lg:px-3.5 font-medium transition-colors rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   active
                     ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground",
@@ -127,6 +127,7 @@ export function AtelierHeader() {
           <Link
             href="/scan"
             data-tour="nav-scan"
+            aria-current={pathname === "/scan" ? "page" : undefined}
             className={cn(
               "hidden min-h-11 items-center gap-2 rounded-full bg-primary px-4 py-2 text-chip font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:inline-flex",
               pathname === "/scan" && "ring-2 ring-primary/30 ring-offset-2 ring-offset-background",

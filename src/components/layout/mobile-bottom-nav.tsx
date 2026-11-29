@@ -46,16 +46,22 @@ export function MobileBottomNav() {
                 href={href}
                 data-tour="mobile-nav-scan"
                 aria-current={active ? "page" : undefined}
-                className="flex flex-col items-center justify-center rounded-full text-eyebrow font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex flex-col items-center justify-center rounded-full text-eyebrow font-medium tracking-[0.08em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span
                   className={cn(
                     "-mt-6 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md ring-4 ring-background transition-transform active:scale-95",
+                    active && "outline outline-2 outline-offset-2 outline-primary/50",
                   )}
                 >
                   <Icon className="size-6" weight="regular" />
                 </span>
-                <span className="mt-0.5 text-eyebrow font-semibold text-primary">
+                <span
+                  className={cn(
+                    "mt-0.5 text-eyebrow font-semibold tracking-[0.08em] text-primary",
+                    active && "underline underline-offset-4",
+                  )}
+                >
                   {label}
                 </span>
               </Link>
@@ -71,7 +77,7 @@ export function MobileBottomNav() {
               }
               aria-current={active ? "page" : undefined}
               className={cn(
-                "relative flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-eyebrow font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "relative flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-full px-0 text-eyebrow font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 active
                   ? "text-primary"
                   : "text-muted-foreground hover:text-foreground",
@@ -88,7 +94,7 @@ export function MobileBottomNav() {
                 className="size-4.5"
                 weight={active ? "fill" : "light"}
               />
-              <span className="max-w-full truncate">{label}</span>
+              <span className="max-w-full whitespace-nowrap text-eyebrow tracking-[0.08em]">{label}</span>
             </Link>
           );
         })}
