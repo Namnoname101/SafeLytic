@@ -828,13 +828,12 @@ export function FirstVisitGuide() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 12 }}
             onClick={() => openBeginnerGuide(clampedStepIndex, "/")}
-            className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] left-4 z-40 inline-flex min-h-11 items-center gap-2 rounded-full border border-primary/35 bg-card/95 px-3.5 py-2 text-chip font-medium text-foreground shadow-[0_12px_32px_-8px_rgba(16,33,58,0.22)] backdrop-blur-xl transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:bottom-5"
+            className="fixed right-4 top-[calc(50%-1.375rem)] z-40 inline-flex min-h-11 min-w-11 items-center gap-2 rounded-full border border-primary/35 bg-card/95 px-3.5 py-2 text-chip font-medium text-foreground shadow-[0_12px_32px_-8px_rgba(16,33,58,0.22)] backdrop-blur-xl transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:bottom-5 md:left-4 md:right-auto md:top-auto"
           >
             <Question className="size-4 text-primary" weight="regular" aria-hidden="true" />
             <span>
-              {isEn
-                ? `Guide ${clampedStepIndex + 1}/${steps.length}`
-                : `Hướng dẫn ${clampedStepIndex + 1}/${steps.length}`}
+              <span className="max-md:sr-only">{isEn ? "Guide " : "Hướng dẫn "}</span>
+              {clampedStepIndex + 1}/{steps.length}
             </span>
           </motion.button>
         )}
