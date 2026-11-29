@@ -268,8 +268,8 @@ export const en: Dictionary = {
     ariaLabel:
       "{total} ingredients in label order: {top} in the first 5, {mid} in the middle, {tail} near the end",
     top: "First 5 (largest amounts)",
-    middle: "Middle 6–10 ({count})",
-    tail: "Tail <1% ({count})",
+    middle: "Next 5 (smaller amounts)",
+    tail: "The rest (smallest amounts)",
     legend: {
       avoid: "Avoid",
       caution: "Caution",

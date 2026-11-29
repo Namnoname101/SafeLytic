@@ -268,8 +268,8 @@ export const vi: Dictionary = {
     ariaLabel:
       "{total} thành phần theo thứ tự trên bao bì: {top} chất trong 5 vị trí đầu, {mid} chất ở giữa, {tail} chất ở cuối",
     top: "5 thành phần đầu (nhiều nhất)",
-    middle: "Giữa 6–10 ({count})",
-    tail: "Đuôi <1% ({count})",
+    middle: "5 thành phần tiếp theo (ít hơn)",
+    tail: "Phần còn lại (rất ít)",
     legend: {
       avoid: "Cần tránh",
       caution: "Thận trọng",

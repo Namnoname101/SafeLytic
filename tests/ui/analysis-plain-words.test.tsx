@@ -107,9 +107,31 @@ describe("Result page source", () => {
   });
 });
 
+const SPECTRUM_BANDS = ["top", "middle", "tail"] as const;
+const DICTIONARIES = [
+  ["vi", vi],
+  ["en", en],
+] as const;
+
+function spectrumBandLabels(dictionary: typeof vi): string[] {
+  return SPECTRUM_BANDS.map((band) => dictionary.spectrum[band]);
+}
+
 describe("Result page dictionary", () => {
   it("titles the ingredient bar without the word spectrum", () => {
     expect(vi.spectrum.title).not.toMatch(/Phổ phân bố/);
+  });
+
+  it.each(DICTIONARIES)("%s ingredient bar bands avoid tail and percent shorthand", (_, dictionary) => {
+    const shorthand = spectrumBandLabels(dictionary).filter((label) => /Đuôi|<\s*1%/.test(label));
+
+    expect(shorthand).toEqual([]);
+  });
+
+  it.each(DICTIONARIES)("%s ingredient bar bands agree on showing no count", (_, dictionary) => {
+    const counted = spectrumBandLabels(dictionary).filter((label) => label.includes("{count}"));
+
+    expect(counted).toEqual([]);
   });
 
   it("has no Vietnamese in the English analysis copy", () => {

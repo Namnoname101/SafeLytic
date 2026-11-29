@@ -84,8 +84,8 @@ export function InciSpectrumBar({ items, findings }: InciSpectrumBarProps) {
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span>{t("spectrum.top")}</span>
-        <span>{t("spectrum.middle", { count: midCount })}</span>
-        <span>{t("spectrum.tail", { count: tailCount })}</span>
+        <span>{t("spectrum.middle")}</span>
+        <span>{t("spectrum.tail")}</span>
       </div>
 
       <div className="flex flex-wrap gap-3 text-xs text-muted-foreground pt-1">
