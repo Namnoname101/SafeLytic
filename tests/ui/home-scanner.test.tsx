@@ -10,12 +10,12 @@ function renderScanner(showSampleLink = true): string {
 }
 
 function archLinkMarkup(html: string): string {
-  const archStart = html.indexOf('data-tour="home-scanner"');
+  const archStart = html.indexOf('href="/scan"');
   return html.slice(archStart, html.indexOf("</a>", archStart));
 }
 
 describe("HomeScanner", () => {
-  it("makes the arch a tour-targeted link to the scanner with a tap label", () => {
+  it("makes the arch a link to the scanner with a tour-targeted tap label", () => {
     const html = renderScanner();
 
     expect(html).toContain('data-tour="home-scanner"');
@@ -33,6 +33,10 @@ describe("HomeScanner", () => {
 
   it("hides the sample product link when not asked", () => {
     expect(renderScanner(false)).not.toContain("sample=1");
+  });
+
+  it("puts the tour target on the tap label inside the arch link", () => {
+    expect(archLinkMarkup(renderScanner())).toMatch(/<span[^>]*data-tour="home-scanner"/);
   });
 
   it("keeps the chips outside the arch link", () => {

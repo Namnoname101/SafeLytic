@@ -20,6 +20,11 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 
 import { EASE_ATELIER } from "@/components/shared/motion-primitives";
+import {
+  computePopoverLayout,
+  measureCardHeight,
+  type TourMeasurements,
+} from "@/components/shared/tour-popover-layout";
 import { buildHomeTourSteps, type TourStepDef } from "@/components/shared/tour-steps";
 import { useSafeLyticData } from "@/hooks/use-safelytic-data";
 import { useT } from "@/lib/i18n/use-t";
@@ -126,15 +131,6 @@ function minimizeBeginnerGuide(step: number, targetRoute: string) {
     activeStep: step,
     targetRoute,
   });
-}
-
-interface MeasuredBox {
-  top: number;
-  left: number;
-  width: number;
-  height: number;
-  vw: number;
-  vh: number;
 }
 
 function matchesTourRoute(pathname: string, targetRoute: string): boolean {
@@ -420,8 +416,9 @@ export function FirstVisitGuide() {
     !store.minimized &&
     Boolean(currentStep);
 
-  const [measuredBox, setMeasuredBox] = useState<MeasuredBox | null>(null);
+  const [measuredBox, setMeasuredBox] = useState<TourMeasurements | null>(null);
   const lastScrolledStepKeyRef = useRef<string>("");
+  const cardRef = useRef<HTMLElement>(null);
 
   const measureCurrentTarget = useCallback(() => {
     if (!isOpen || !currentStep || typeof window === "undefined") {
@@ -451,6 +448,7 @@ export function FirstVisitGuide() {
       height: Math.max(0, bottom - top),
       vw,
       vh,
+      cardHeight: measureCardHeight(cardRef.current),
     });
   }, [currentStep, isOpen]);
 
@@ -540,44 +538,10 @@ export function FirstVisitGuide() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [clampedStepIndex, goToStep, handleMinimize, isOpen]);
 
-  // Compute smart clamped popover placement & directional beak arrow
-  const popoverLayout = useMemo(() => {
-    if (!measuredBox) return null;
-    const { top, left, width, height, vw, vh } = measuredBox;
-    const bottom = top + height;
-    const popoverW = Math.min(380, vw - 24);
-    const targetCenterX = left + width / 2;
-    const popoverLeft = Math.max(12, Math.min(vw - popoverW - 12, targetCenterX - popoverW / 2));
-
-    const spaceBelow = vh - bottom;
-    const spaceAbove = top;
-    const fitsBelow = spaceBelow >= 245;
-    const fitsAbove = spaceAbove >= 245;
-
-    let placement: "bottom" | "top" | "dock" = "bottom";
-    if (fitsBelow) {
-      placement = "bottom";
-    } else if (fitsAbove) {
-      placement = "top";
-    } else if (spaceBelow >= spaceAbove && spaceBelow >= 175) {
-      placement = "bottom";
-    } else if (spaceAbove >= 175) {
-      placement = "top";
-    } else {
-      placement = "dock";
-    }
-
-    const arrowX = Math.max(24, Math.min(popoverW - 24, targetCenterX - popoverLeft));
-
-    return {
-      popoverW,
-      popoverLeft,
-      placement,
-      topPx: bottom + 14,
-      bottomPx: Math.max(12, vh - top + 14),
-      arrowX,
-    };
-  }, [measuredBox]);
+  const popoverLayout = useMemo(
+    () => (measuredBox ? computePopoverLayout(measuredBox) : null),
+    [measuredBox],
+  );
 
   const isLast = clampedStepIndex >= steps.length - 1;
 
@@ -679,6 +643,7 @@ export function FirstVisitGuide() {
 
             {/* Animated Floating Coachmark Popover anchored right to Spotlight Cutout */}
             <motion.section
+              ref={cardRef}
               key={currentStep.id}
               initial={{ opacity: 0, y: popoverLayout?.placement === "top" ? -10 : 10, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -686,23 +651,13 @@ export function FirstVisitGuide() {
               transition={{ duration: 0.28, ease: EASE_ATELIER }}
               style={
                 popoverLayout
-                  ? popoverLayout.placement === "bottom"
-                    ? {
-                        top: popoverLayout.topPx,
-                        left: popoverLayout.popoverLeft,
-                        width: popoverLayout.popoverW,
-                      }
-                    : popoverLayout.placement === "top"
-                      ? {
-                          bottom: popoverLayout.bottomPx,
-                          left: popoverLayout.popoverLeft,
-                          width: popoverLayout.popoverW,
-                        }
-                      : {
-                          bottom: 16,
-                          left: popoverLayout.popoverLeft,
-                          width: popoverLayout.popoverW,
-                        }
+                  ? {
+                      top: popoverLayout.topPx,
+                      left: popoverLayout.popoverLeft,
+                      width: popoverLayout.popoverW,
+                      maxHeight: popoverLayout.maxHeight,
+                      overflowY: popoverLayout.maxHeight ? "auto" : undefined,
+                    }
                   : {
                       top: "50%",
                       left: "50%",

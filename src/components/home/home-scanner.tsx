@@ -73,11 +73,11 @@ function ScannerArch({ label, imageAlt }: { label: string; imageAlt: string }) {
   return (
     <Link
       href={scanEntryHref({})}
-      data-tour="home-scanner"
       className="group relative block aspect-[4/5] w-full overflow-hidden rounded-[150px_150px_28px_28px] border border-border/70 bg-card shadow-[0_24px_60px_-20px_rgba(24,44,35,0.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:aspect-[3/4]"
     >
       {/* Before the image so the link's accessible name starts with the visible label. */}
       <span
+        data-tour="home-scanner"
         className={cn(
           buttonVariants({ size: "lg" }),
           "absolute inset-x-4 bottom-5 z-10 mx-auto w-fit rounded-full px-6 shadow-lg group-hover:bg-primary/90",
