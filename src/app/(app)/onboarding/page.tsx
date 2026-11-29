@@ -24,7 +24,11 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SurveyWelcome } from "@/components/guide/survey-welcome";
+import { useGuideFlag } from "@/components/guide/use-guide-flag";
 import { useSafeLyticData } from "@/hooks/use-safelytic-data";
+import { WELCOME_SEEN_KEY } from "@/lib/guide/guide-storage";
+import { shouldShowSurveyWelcome } from "@/lib/guide/welcome-visibility";
 import { SAMPLE_PERSONAS } from "@/lib/data/personas";
 import { useT } from "@/lib/i18n/use-t";
 import { resolveSingleIngredient } from "@/lib/rules/inci-normalizer";
@@ -85,7 +89,8 @@ const QUICK_AVOID_PRESETS = [
 export default function OnboardingPage() {
   const { t, locale } = useT();
   const router = useRouter();
-  const { profile } = useSafeLyticData();
+  const { profile, loading } = useSafeLyticData();
+  const [welcomeSeen, markWelcomeSeen] = useGuideFlag(WELCOME_SEEN_KEY);
   const topRef = useRef<HTMLDivElement>(null);
   const autoAdvanceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isEn = locale === "en";
@@ -308,28 +313,20 @@ export default function OnboardingPage() {
     : [];
 
   const activeProfile = completedProfile ?? profile;
+  const showWelcome =
+    step === 1 &&
+    !loading &&
+    shouldShowSurveyWelcome({
+      hasProfile: Boolean(profile ?? completedProfile),
+      welcomeSeen,
+    });
+  const hideStepOne = step === 1 && (loading || showWelcome);
   const progressPct = step >= 5 ? 100 : step * 25;
 
   return (
     <div ref={topRef} className="mx-auto max-w-2xl space-y-6 pb-8">
-      {/* First-Time Visitor Greeting Banner (before profile exists) */}
-      {!profile && !completedProfile && step <= 4 && (
-        <div className="rounded-[24px] border border-primary/25 bg-primary/8 px-5 py-4 space-y-1.5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
-            {isEn
-              ? "Welcome to SafeLytic · Step 1 First"
-              : "Chào bạn mới đến với SafeLytic · Bước đầu tiên"}
-          </p>
-          <p className="text-sm leading-relaxed text-foreground/90">
-            {isEn
-              ? "Before browsing or scanning products, complete these 4 quick taps (~20s) so SafeLytic knows exactly which ingredients suit or irritate your skin."
-              : "Trước khi khám phá sản phẩm hay quét bảng thành phần, hãy dành ~20 giây (4 chạm) khai báo tình trạng da để web tự tính đúng chất nào hợp và kỵ với bạn."}
-          </p>
-        </div>
-      )}
-
       {/* Slim Editorial Progress Bar */}
-      {step <= 4 && (
+      {step <= 4 && !hideStepOne && (
         <div className="space-y-3">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             {step > 1 ? (
@@ -365,7 +362,17 @@ export default function OnboardingPage() {
       <form onSubmit={handleFinalSubmit} noValidate>
         <AnimatedStepPanel stepKey={step}>
           {/* SLIDE 1: Oil & Hydration Response */}
-          {step === 1 && (
+          {showWelcome && (
+            <SurveyWelcome
+              onStartSurvey={markWelcomeSeen}
+              onExploreAsGuest={() => {
+                markWelcomeSeen();
+                handleSkipAsGuest();
+              }}
+            />
+          )}
+
+          {step === 1 && !hideStepOne && (
             <div className="space-y-6 pt-2">
               <div className="space-y-2">
                 <h1 className="font-display text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
@@ -464,9 +471,7 @@ export default function OnboardingPage() {
                       onClick={handleSkipAsGuest}
                       className="text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                     >
-                      {isEn
-                        ? "Skip for now, explore in guest mode →"
-                        : "Để sau, xem thử giao diện ở chế độ khách →"}
+                      {t("guide.welcome.exploreAsGuest")}
                     </button>
                   </div>
                 )}
