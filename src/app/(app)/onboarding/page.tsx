@@ -328,22 +328,22 @@ export default function OnboardingPage() {
       {/* Slim Editorial Progress Bar */}
       {step <= 4 && !hideStepOne && (
         <div className="space-y-3">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <div className="flex items-center justify-between text-chip text-muted-foreground">
             {step > 1 ? (
               <button
                 type="button"
                 onClick={() => goToStep(step - 1)}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-2.5 text-foreground/80 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2.5 text-foreground/80 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <ArrowLeft className="size-3.5" aria-hidden="true" />
                 <span>{isEn ? "Back" : "Quay lại"}</span>
               </button>
             ) : (
-              <span className="font-medium uppercase tracking-[0.18em] text-primary">
+              <span className="text-eyebrow font-medium uppercase tracking-[0.08em] text-primary">
                 {isEn ? "Skin Studio · 4 Taps" : "Khảo sát da · 4 chạm"}
               </span>
             )}
-            <span className="font-mono text-xs tabular-nums">
+            <span className="font-mono text-chip tabular-nums">
               0{step} / 04
             </span>
           </div>
@@ -380,7 +380,7 @@ export default function OnboardingPage() {
                     ? "How does your skin feel 2 hours after cleansing?"
                     : "Sau khi rửa mặt 2 tiếng (chưa bôi kem), da bạn thấy thế nào?"}
                 </h1>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-reading text-muted-foreground">
                   {isEn
                     ? "Tap one card to continue automatically."
                     : "Chạm chọn 1 đáp án — hệ thống tự chuyển tiếp."}
@@ -435,10 +435,10 @@ export default function OnboardingPage() {
                         )}
                       </div>
                       <div className="mt-3 space-y-1">
-                        <p className="text-sm font-semibold text-foreground">
+                        <p className="text-label font-semibold text-foreground">
                           {isEn ? opt.titleEn : opt.titleVi}
                         </p>
-                        <p className="text-xs leading-relaxed text-muted-foreground">
+                        <p className="text-reading leading-relaxed text-muted-foreground">
                           {isEn ? opt.descEn : opt.descVi}
                         </p>
                       </div>
@@ -448,7 +448,7 @@ export default function OnboardingPage() {
               </div>
 
               {/* Quiet shortcut for testing with persona + guest escape hatch */}
-              <div className="space-y-2.5 pt-2 text-xs text-muted-foreground">
+              <div className="space-y-2.5 pt-2 text-subtitle text-muted-foreground">
                 <div className="flex flex-wrap items-center gap-2">
                   <span>
                     {isEn ? "Or load a sample profile:" : "Hoặc dùng nhanh mẫu có sẵn:"}
@@ -458,7 +458,7 @@ export default function OnboardingPage() {
                       key={p.id}
                       type="button"
                       onClick={() => handleLoadPersona(p.id)}
-                      className="rounded-full border border-border/75 bg-card/65 px-3 py-1 text-xs font-medium text-foreground/85 hover:border-primary/45"
+                      className="inline-flex min-h-11 items-center rounded-full border border-border/75 bg-card/65 px-3 py-1 text-chip font-medium text-foreground/85 hover:border-primary/45"
                     >
                       {p.profile.displayName}
                     </button>
@@ -469,7 +469,7 @@ export default function OnboardingPage() {
                     <button
                       type="button"
                       onClick={handleSkipAsGuest}
-                      className="text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                      className="inline-flex min-h-11 items-center text-chip font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                     >
                       {t("guide.welcome.exploreAsGuest")}
                     </button>
@@ -488,7 +488,7 @@ export default function OnboardingPage() {
                     ? "How easily does your skin flush or sting with new products?"
                     : "Khi đổi mỹ phẩm mới hoặc đi nắng, da phản ứng ra sao?"}
                 </h1>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-reading text-muted-foreground">
                   {isEn
                     ? "Helps calibrate concentration and fragrance caution."
                     : "Giúp SafeLytic điều chỉnh ngưỡng cảnh báo hương liệu & acid."}
@@ -524,10 +524,10 @@ export default function OnboardingPage() {
                           className="mt-0.5 size-8 shrink-0 text-primary"
                         />
                         <div className="space-y-1">
-                          <p className="text-sm font-semibold text-foreground">
+                          <p className="text-label font-semibold text-foreground">
                             {isEn ? opt.titleEn : opt.titleVi}
                           </p>
-                          <p className="text-xs leading-relaxed text-muted-foreground">
+                          <p className="text-reading leading-relaxed text-muted-foreground">
                             {isEn ? opt.descEn : opt.descVi}
                           </p>
                         </div>
@@ -553,7 +553,7 @@ export default function OnboardingPage() {
                     ? "How familiar are you with active treatments?"
                     : "Bạn đã quen dùng hoạt chất mạnh (BHA, Retinol, Vitamin C) chưa?"}
                 </h1>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-reading text-muted-foreground">
                   {isEn
                     ? "Prevents recommending overly harsh formulas too soon."
                     : "Tránh gợi ý các sản phẩm treatment nồng độ cao vượt ngưỡng da."}
@@ -584,10 +584,10 @@ export default function OnboardingPage() {
                       )}
                     >
                       <div className="space-y-1">
-                        <p className="text-sm font-semibold text-foreground">
+                        <p className="text-label font-semibold text-foreground">
                           {isEn ? opt.titleEn : opt.titleVi}
                         </p>
-                        <p className="text-xs leading-relaxed text-muted-foreground">
+                        <p className="text-reading leading-relaxed text-muted-foreground">
                           {isEn ? opt.descEn : opt.descVi}
                         </p>
                       </div>
@@ -607,7 +607,7 @@ export default function OnboardingPage() {
           {step === 4 && (
             <div className="space-y-7 pt-2">
               <div className="space-y-2">
-                <p className="text-xs font-medium text-primary">
+                <p className="text-subtitle font-medium text-primary">
                   {formatSkinTypeLabel(skinType, locale)} ·{" "}
                   {formatSensitivityLabel(sensitivityLevel, locale)} ·{" "}
                   {formatExperienceLabel(experienceLevel, locale)}
@@ -621,7 +621,7 @@ export default function OnboardingPage() {
 
               {/* Skin Concerns Pills */}
               <div className="space-y-2.5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <p className="text-eyebrow font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                   {isEn ? "Current skin priorities" : "Mục tiêu chăm da"}
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -633,7 +633,7 @@ export default function OnboardingPage() {
                         type="button"
                         onClick={() => toggleConcern(c.key)}
                         className={cn(
-                          "min-h-10 rounded-full border px-4 py-1.5 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          "min-h-11 rounded-full border px-4 py-1.5 text-chip font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                           active
                             ? "border-primary bg-primary text-primary-foreground"
                             : "border-border/80 bg-card/80 text-foreground/85 hover:border-primary/45",
@@ -648,7 +648,7 @@ export default function OnboardingPage() {
 
               {/* Quick Avoid & Custom Allergy Search */}
               <div className="space-y-3">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <p className="text-eyebrow font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                   {isEn
                     ? "Quick skip list (optional)"
                     : "Muốn né nhanh (tuỳ chọn)"}
@@ -662,7 +662,7 @@ export default function OnboardingPage() {
                         type="button"
                         onClick={() => toggleWatchlist(item.id)}
                         className={cn(
-                          "min-h-9 rounded-full border px-3.5 py-1 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          "min-h-11 rounded-full border px-3.5 py-1 text-chip font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                           active
                             ? "border-verdict-avoid-border bg-verdict-avoid-bg text-verdict-avoid-fg"
                             : "border-border/80 bg-card/75 text-muted-foreground hover:text-foreground",
@@ -696,7 +696,7 @@ export default function OnboardingPage() {
                           ? "Add specific ingredient allergy..."
                           : "Thêm hoạt chất bạn từng bị dị ứng..."
                       }
-                      className="rounded-full pl-9 text-xs"
+                      className="rounded-full pl-9 text-reading"
                     />
                   </div>
                   <Button
@@ -718,7 +718,7 @@ export default function OnboardingPage() {
                         key={ing.id}
                         type="button"
                         onClick={() => handleAddAllergy(ing.inciName, ing.id)}
-                        className="rounded-full border border-border bg-card px-2.5 py-1 text-xs text-foreground/85 hover:border-primary/50"
+                        className="rounded-full border border-border bg-card px-2.5 py-1 text-chip text-foreground/85 hover:border-primary/50"
                       >
                         + {ing.inciName}
                       </button>
@@ -731,7 +731,7 @@ export default function OnboardingPage() {
                     {allergies.map((al) => (
                       <span
                         key={al.id}
-                        className="inline-flex items-center gap-1 rounded-full border border-verdict-avoid-border bg-verdict-avoid-bg px-3 py-1 text-xs font-medium text-verdict-avoid-fg"
+                        className="inline-flex items-center gap-1 rounded-full border border-verdict-avoid-border bg-verdict-avoid-bg px-3 py-1 text-chip font-medium text-verdict-avoid-fg"
                       >
                         <span>{al.ingredientName}</span>
                         <button
@@ -749,7 +749,7 @@ export default function OnboardingPage() {
               </div>
 
               {/* Optional Manual Fine-Tune Accordion */}
-              <details className="rounded-2xl border border-border/70 bg-card/65 px-4 py-3 text-xs">
+              <details className="rounded-2xl border border-border/70 bg-card/65 px-4 py-3 text-reading">
                 <summary className="cursor-pointer font-medium text-foreground/85 select-none">
                   {isEn
                     ? "Customize nickname or skin type manually"
@@ -757,7 +757,7 @@ export default function OnboardingPage() {
                 </summary>
                 <div className="mt-4 space-y-4">
                   <div className="space-y-1.5">
-                    <Label htmlFor="field-display-name" className="text-xs">
+                    <Label htmlFor="field-display-name" className="text-label">
                       {isEn ? "Profile name" : "Tên hồ sơ"}
                     </Label>
                     <Input
@@ -767,11 +767,11 @@ export default function OnboardingPage() {
                       placeholder={
                         isEn ? "e.g. An's skin" : "VD: Da của An"
                       }
-                      className="rounded-xl text-xs"
+                      className="rounded-xl text-reading"
                     />
                   </div>
                   <div id="field-skin-type" className="space-y-1.5">
-                    <p className="text-xs font-medium">
+                    <p className="text-label font-medium">
                       {isEn ? "Skin type" : "Loại da"}
                     </p>
                     <div className="flex flex-wrap gap-1.5">
@@ -781,7 +781,7 @@ export default function OnboardingPage() {
                           type="button"
                           onClick={() => setSkinType(st)}
                           className={cn(
-                            "rounded-full border px-3 py-1 text-xs",
+                            "min-h-11 rounded-full border px-3 py-1 text-chip",
                             skinType === st
                               ? "border-primary bg-primary text-primary-foreground"
                               : "border-border bg-background",
@@ -794,7 +794,7 @@ export default function OnboardingPage() {
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5">
-                      <p className="text-xs font-medium">
+                      <p className="text-label font-medium">
                         {isEn ? "Sensitivity" : "Độ nhạy cảm"}
                       </p>
                       <div className="flex flex-wrap gap-1">
@@ -804,7 +804,7 @@ export default function OnboardingPage() {
                             type="button"
                             onClick={() => setSensitivityLevel(sv)}
                             className={cn(
-                              "rounded-full border px-2.5 py-0.5 text-[11px]",
+                              "min-h-11 rounded-full border px-2.5 py-0.5 text-chip",
                               sensitivityLevel === sv
                                 ? "border-primary bg-primary text-primary-foreground"
                                 : "border-border bg-background",
@@ -816,7 +816,7 @@ export default function OnboardingPage() {
                       </div>
                     </div>
                     <div className="space-y-1.5">
-                      <p className="text-xs font-medium">
+                      <p className="text-label font-medium">
                         {isEn ? "Actives experience" : "Mức dùng hoạt chất"}
                       </p>
                       <div className="flex flex-wrap gap-1">
@@ -826,7 +826,7 @@ export default function OnboardingPage() {
                             type="button"
                             onClick={() => setExperienceLevel(ex)}
                             className={cn(
-                              "rounded-full border px-2.5 py-0.5 text-[11px]",
+                              "min-h-11 rounded-full border px-2.5 py-0.5 text-chip",
                               experienceLevel === ex
                                 ? "border-primary bg-primary text-primary-foreground"
                                 : "border-border bg-background",
@@ -851,7 +851,7 @@ export default function OnboardingPage() {
                       setConsentChecked(Boolean(checked))
                     }
                   />
-                  <span className="text-xs leading-relaxed text-muted-foreground">
+                  <span className="text-reading leading-relaxed text-muted-foreground">
                     {t("onboarding.consentCheckboxLabel")}
                   </span>
                 </label>
@@ -876,7 +876,7 @@ export default function OnboardingPage() {
           {step >= 5 && activeProfile && (
             <div className="space-y-6 pt-2">
               <div className="space-y-2">
-                <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+                <p className="text-eyebrow font-medium uppercase tracking-[0.08em] text-primary">
                   {isEn ? "Profile Ready" : "Hồ sơ làn da đã thiết lập"}
                 </p>
                 <h1 className="font-display text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
@@ -884,7 +884,7 @@ export default function OnboardingPage() {
                     ? `Personal formula map for ${activeProfile.displayName}`
                     : `Bản đồ chăm da dành riêng cho ${activeProfile.displayName}`}
                 </h1>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-reading text-muted-foreground">
                   {formatSkinTypeLabel(activeProfile.skinType, locale)} ·{" "}
                   {formatSensitivityLabel(
                     activeProfile.sensitivityLevel,
@@ -941,7 +941,7 @@ export default function OnboardingPage() {
                 <button
                   type="button"
                   onClick={() => goToStep(1)}
-                  className="ml-auto text-xs font-medium text-muted-foreground hover:text-foreground"
+                  className="ml-auto inline-flex min-h-11 items-center text-chip font-medium text-muted-foreground hover:text-foreground"
                 >
                   {isEn ? "Retake quiz" : "Làm lại khảo sát"}
                 </button>

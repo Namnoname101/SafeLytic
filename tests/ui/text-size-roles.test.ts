@@ -27,7 +27,6 @@ const PENDING: string[] = [
   "src/app/(app)/discover/page.tsx",
   "src/app/(app)/ingredients/[slug]/page.tsx",
   "src/app/(app)/ingredients/page.tsx",
-  "src/app/(app)/onboarding/page.tsx",
   "src/app/(app)/profile/page.tsx",
   "src/app/(app)/routine/page.tsx",
   "src/components/shared/coverage-radial-gauge.tsx",
