@@ -40,7 +40,7 @@ describe("named text sizes", () => {
     expect(css).toContain(`--text-${name}--line-height: ${leading};`);
   });
 
-  it("passed files use only named text sizes", () => {
+  it("every rendered file uses only named text sizes", () => {
     const offenders = files.filter((file) =>
       FORBIDDEN.test(readFileSync(file, "utf8")),
     );

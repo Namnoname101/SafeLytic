@@ -132,15 +132,16 @@ Screens use only these six sizes. They are defined in `@theme inline` in `global
 | `text-title` | 19px (`1.1875rem`) | 1.3 | Card and section titles |
 | `text-subtitle` | 15px (`0.9375rem`) | 1.5 | Subtitles, secondary lines, metadata |
 | `text-chip` | 13px (`0.8125rem`) | 1.3 | Badges, chips, pills, tags, small buttons |
-| `text-eyebrow` | 12px (`0.75rem`) | 1.4 | Small uppercase lines above headings, bottom-bar labels; pair with `tracking-[0.08em]` |
+| `text-eyebrow` | 12px (`0.75rem`) | 1.4 | Small uppercase lines above headings, bottom-bar labels |
 
 Rules:
-- **Minimum 13px.** The only exception is `text-eyebrow` (12px). `text-xs`, `text-sm`, `text-base` and `text-[Npx]` below 20px are not used on passed screens.
+- **Minimum 13px.** The only exception is `text-eyebrow` (12px). `text-xs`, `text-sm`, `text-base`, `text-lg` and `text-[Npx]` below 20px are not used.
+- `tracking-[0.08em]` is only for uppercase eyebrow lines (`text-eyebrow uppercase tracking-[0.08em]`). Bottom-bar labels use `text-eyebrow` with normal tracking.
 - Page headings at `text-xl` and above keep their sizes.
 - No responsive size variants such as `sm:text-sm`. If one is needed, use a named size (`sm:text-title`).
 - A chip that does not fit beside a name wraps onto its own line (`flex-wrap`); it must not squeeze the name.
 - Long-form guidance keeps a `max-w-prose` measure.
-- `tests/ui/text-size-roles.test.ts` guards this: files not in its `PENDING` list must be free of the forbidden classes.
+- `tests/ui/text-size-roles.test.ts` guards this: every `.tsx` file under `src/` must be free of the forbidden classes, except the files in its `EXCLUDED` list (admin and components that are not rendered).
 
 ---
 
@@ -182,7 +183,7 @@ Rules:
 ## 8. Acceptance Checklist
 
 - [ ] `MASTER.md` and `src/app/globals.css` token values match.
-- [ ] Only the six named text sizes on passed screens; nothing under 13px except `text-eyebrow`.
+- [ ] Only the six named text sizes; nothing under 13px except `text-eyebrow`.
 - [ ] Light and dark contrast at least 4.5:1 for text and 3:1 for UI borders.
 - [ ] All 4 verdict states pair an icon, semantic color and localized text.
 - [ ] Touch targets at least 44px (Scan button 56px), `gap-2` spacing.
