@@ -82,7 +82,7 @@ function SegmentMeter({
 
   return (
     <div className="space-y-1">
-      <div className="flex items-center justify-between gap-2 text-xs">
+      <div className="flex items-center justify-between gap-2 text-chip">
         <span className="text-muted-foreground">{label}</span>
         <span className="font-mono font-semibold text-foreground">
           {value}/{max}
@@ -226,7 +226,7 @@ function IngredientsListContent() {
         <Card radius="hero" className="border-border/65 bg-card/80 backdrop-blur-sm">
           <CardHeader className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+              <p className="text-eyebrow font-medium uppercase tracking-[0.08em] text-primary">
                 INCI Monograph Library · {INGREDIENTS_KB.length} chuyên sâu ·{" "}
                 {cosingTotalCount.toLocaleString("en-US")} EU CosIng
               </p>
@@ -267,7 +267,7 @@ function IngredientsListContent() {
 
             {profile && (
               <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-primary/20 bg-secondary/35 p-2.5">
-                <span className="text-xs font-semibold text-foreground mr-1">
+                <span className="text-subtitle font-semibold text-foreground mr-1">
                   Lọc theo hồ sơ da của bạn:
                 </span>
                 {(
@@ -285,7 +285,7 @@ function IngredientsListContent() {
                       setVisibleLimit(INGREDIENTS_PAGE_SIZE);
                     }}
                     aria-pressed={profileFitFilter === item.key}
-                    className={`min-h-8 rounded-full border px-3 py-1 text-xs font-semibold transition-all cursor-pointer ${
+                    className={`min-h-11 rounded-full border px-3 py-1 text-chip font-semibold transition-all cursor-pointer ${
                       profileFitFilter === item.key
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-border bg-card text-foreground hover:bg-muted"
@@ -307,7 +307,7 @@ function IngredientsListContent() {
                     setVisibleLimit(INGREDIENTS_PAGE_SIZE);
                   }}
                   aria-pressed={groupFilter === g.key}
-                  className={`min-h-9 shrink-0 rounded-full border px-3 py-1 text-xs font-semibold transition-all cursor-pointer ${
+                  className={`min-h-11 shrink-0 rounded-full border px-3 py-1 text-chip font-semibold transition-all cursor-pointer ${
                     groupFilter === g.key
                       ? "border-primary bg-primary text-primary-foreground shadow-sm"
                       : "border-border bg-card text-foreground hover:bg-muted"
@@ -321,7 +321,7 @@ function IngredientsListContent() {
         </Card>
       </FadeInUp>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-subtitle text-muted-foreground">
         <span>
           Đang hiển thị{" "}
           <strong className="text-foreground">{visibleIngredients.length}</strong>{" "}
@@ -371,11 +371,11 @@ function IngredientsListContent() {
                   <div>
                     <Link
                       href={`/ingredients/${ing.slug}`}
-                      className="font-display text-base font-bold text-foreground hover:text-primary hover:underline"
+                      className="font-display text-label font-bold text-foreground hover:text-primary hover:underline"
                     >
                       {ing.inciName}
                     </Link>
-                    <p className="text-xs font-medium text-muted-foreground">
+                    <p className="text-subtitle font-medium text-muted-foreground">
                       {ing.viName}
                     </p>
                   </div>
@@ -385,13 +385,13 @@ function IngredientsListContent() {
                 </div>
 
                 {inAllergy ? (
-                  <span className="inline-flex w-fit items-center gap-1 rounded-full border border-verdict-avoid-border bg-verdict-avoid-bg px-2.5 py-0.5 text-xs font-semibold text-verdict-avoid-fg">
+                  <span className="inline-flex w-fit items-center gap-1 rounded-full border border-verdict-avoid-border bg-verdict-avoid-bg px-2.5 py-0.5 text-chip font-semibold text-verdict-avoid-fg">
                     <ShieldAlert className="size-3" aria-hidden="true" />
                     <span>Khớp dị ứng hồ sơ</span>
                   </span>
                 ) : fit.tier !== "neutral" && fit.label ? (
                   <span
-                    className={`inline-flex w-fit items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                    className={`inline-flex w-fit items-center gap-1 rounded-full border px-2.5 py-0.5 text-chip font-semibold ${
                       fit.tier === "seek"
                         ? "border-verdict-compatible-border bg-verdict-compatible-bg text-verdict-compatible-fg"
                         : fit.tier === "caution"
@@ -420,14 +420,14 @@ function IngredientsListContent() {
                   />
                 </div>
 
-                <p className="text-xs leading-relaxed text-muted-foreground line-clamp-2">
+                <p className="text-reading leading-relaxed text-muted-foreground line-clamp-2">
                   {ing.evidenceSummary}
                 </p>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <Link
                     href={`/ingredients/${ing.slug}`}
-                    className="inline-flex min-h-9 items-center gap-1 font-mono text-xs font-semibold text-primary hover:underline"
+                    className="inline-flex min-h-11 items-center gap-1 font-mono text-chip font-semibold text-primary hover:underline"
                   >
                     <ShieldCheck className="size-3.5" aria-hidden="true" />
                     <span>
@@ -479,10 +479,10 @@ function IngredientsListContent() {
         <div className="space-y-3 pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="font-display text-lg font-bold text-foreground">
+              <h2 className="font-display text-title font-bold text-foreground">
                 Mở rộng từ Cơ sở dữ liệu EU Commission CosIng (30.080 chất)
               </h2>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-subtitle text-muted-foreground">
                 Dữ liệu tra cứu gốc theo số tham chiếu Ref, CAS, EC và Phụ lục
                 (Annex) của Ủy ban Châu Âu.
               </p>
@@ -502,26 +502,26 @@ function IngredientsListContent() {
               >
                 <CardHeader className="pb-2 space-y-1.5">
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-display text-sm font-bold text-foreground">
+                    <h3 className="font-display text-label font-bold text-foreground">
                       {entry.inciName}
                     </h3>
-                    <Badge variant="outline" className="font-mono text-xs">
+                    <Badge variant="outline" className="font-mono">
                       Ref #{entry.ref}
                     </Badge>
                   </div>
-                  <div className="flex flex-wrap gap-1.5 text-xs font-mono text-muted-foreground">
+                  <div className="flex flex-wrap gap-1.5 text-chip font-mono text-muted-foreground">
                     {entry.casNo && <span>CAS: {entry.casNo}</span>}
                     {entry.ecNo && <span>• EC: {entry.ecNo}</span>}
                     {entry.restriction && (
-                      <Badge variant="secondary" className="text-xs">
+                      <Badge variant="secondary">
                         Annex {entry.restriction}
                       </Badge>
                     )}
                   </div>
                 </CardHeader>
-                <CardContent className="space-y-2.5 pt-0 text-xs text-muted-foreground">
+                <CardContent className="space-y-2.5 pt-0 text-reading text-muted-foreground">
                   {entry.functions && (
-                    <p className="font-medium text-foreground/90">
+                    <p className="text-subtitle font-medium text-foreground/90">
                       Công dụng: {entry.functions}
                     </p>
                   )}
@@ -532,7 +532,7 @@ function IngredientsListContent() {
                     href={entry.cosingUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-mono font-semibold text-primary hover:underline"
+                    className="inline-flex min-h-11 items-center gap-1 font-mono text-chip font-semibold text-primary hover:underline"
                   >
                     <span>Xem hồ sơ EU CosIng</span>
                     <ExternalLink className="size-3" aria-hidden="true" />
