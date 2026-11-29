@@ -53,7 +53,7 @@ export function CardTitle({
     <h3
       data-slot="card-title"
       className={cn(
-        "font-display text-lg font-semibold leading-snug tracking-tight text-card-foreground break-words",
+        "font-display text-title font-semibold leading-snug tracking-tight text-card-foreground break-words",
         className,
       )}
       {...props}
@@ -68,7 +68,7 @@ export function CardDescription({
   return (
     <p
       data-slot="card-description"
-      className={cn("text-sm leading-relaxed text-muted-foreground break-words", className)}
+      className={cn("text-reading leading-relaxed text-muted-foreground break-words", className)}
       {...props}
     />
   );

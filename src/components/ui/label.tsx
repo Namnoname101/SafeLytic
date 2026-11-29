@@ -9,7 +9,7 @@ export function Label({
     <label
       data-slot="label"
       className={cn(
-        "inline-flex items-center gap-1.5 text-sm font-medium leading-snug text-foreground select-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
+        "inline-flex items-center gap-1.5 text-label font-medium leading-snug text-foreground select-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
         className,
       )}
       {...props}

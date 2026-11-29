@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 export const alertVariants = cva(
-  "relative flex w-full min-w-0 items-start gap-3 rounded-[20px] border p-4 text-sm",
+  "relative flex w-full min-w-0 items-start gap-3 rounded-[20px] border p-4 text-reading",
   {
     variants: {
       variant: {
@@ -46,7 +46,7 @@ export function AlertTitle({
   return (
     <div
       data-slot="alert-title"
-      className={cn("font-display text-sm font-semibold leading-snug", className)}
+      className={cn("font-display text-label font-semibold leading-snug", className)}
       {...props}
     />
   );
@@ -59,7 +59,7 @@ export function AlertDescription({
   return (
     <div
       data-slot="alert-description"
-      className={cn("text-sm leading-relaxed opacity-95 break-words", className)}
+      className={cn("text-reading leading-relaxed opacity-95 break-words", className)}
       {...props}
     />
   );

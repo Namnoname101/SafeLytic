@@ -26,7 +26,7 @@ export default function OfflinePage() {
           </h1>
         </CardHeader>
         <CardContent>
-          <p className="text-sm leading-relaxed text-muted-foreground">
+          <p className="text-reading leading-relaxed text-muted-foreground">
             {t("errors.offlineDesc")}
           </p>
         </CardContent>

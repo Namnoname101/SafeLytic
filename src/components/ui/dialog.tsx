@@ -337,7 +337,7 @@ export function DialogTitle({
     <h2
       id={titleId}
       data-slot="dialog-title"
-      className={cn("font-display text-lg font-semibold leading-snug text-foreground", className)}
+      className={cn("font-display text-title font-semibold leading-snug text-foreground", className)}
       {...props}
     />
   );
@@ -352,7 +352,7 @@ export function DialogDescription({
     <p
       id={descriptionId}
       data-slot="dialog-description"
-      className={cn("text-sm leading-relaxed text-muted-foreground", className)}
+      className={cn("text-reading leading-relaxed text-muted-foreground", className)}
       {...props}
     />
   );

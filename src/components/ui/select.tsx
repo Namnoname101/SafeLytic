@@ -195,7 +195,7 @@ export function SelectTrigger({
         }
       }}
       className={cn(
-        "flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-2xl border border-input bg-background px-4 py-2.5 text-left text-sm text-foreground transition-colors cursor-pointer",
+        "flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-2xl border border-input bg-background px-4 py-2.5 text-left text-reading text-foreground transition-colors cursor-pointer",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         "aria-invalid:border-destructive aria-invalid:ring-destructive/30",
         "disabled:cursor-not-allowed disabled:opacity-50",
@@ -329,7 +329,7 @@ export function SelectItem({
         }
       }}
       className={cn(
-        "flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm transition-colors cursor-pointer",
+        "flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-reading transition-colors cursor-pointer",
         "hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:bg-accent focus-visible:text-accent-foreground",
         selected && "bg-secondary/60 font-semibold text-foreground",
         className,

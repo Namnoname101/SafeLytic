@@ -53,10 +53,10 @@ export function ErrorSummary({
       <div className="flex items-start gap-2.5">
         <WarningCircle className="mt-0.5 size-5 shrink-0" weight="regular" aria-hidden="true" />
         <div className="min-w-0 flex-1 space-y-2">
-          <h2 id={headingId} className="font-display text-sm font-semibold">
+          <h2 id={headingId} className="font-display text-label font-semibold">
             {resolvedTitle}
           </h2>
-          <ul className="list-disc space-y-1 pl-5 text-sm">
+          <ul className="list-disc space-y-1 pl-5 text-reading">
             {errors.map((err) => (
               <li key={`${err.fieldId}-${err.message}`}>
                 <a
