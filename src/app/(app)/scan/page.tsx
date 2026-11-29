@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
@@ -17,6 +17,7 @@ import {
 } from "@phosphor-icons/react";
 import { InciSpectrumBar } from "@/components/shared/inci-spectrum-bar";
 import { SampleScanCard } from "@/components/guide/sample-scan-card";
+import { ScanEntryReader } from "@/components/scan/scan-entry-reader";
 import { ScanHowItWorks } from "@/components/guide/scan-how-it-works";
 import { FadeInUp } from "@/components/shared/motion-primitives";
 import { ProductSpecimenIcon } from "@/components/shared/product-specimen-icon";
@@ -48,6 +49,7 @@ import {
   PRODUCT_BY_BARCODE,
   resolveProductImageUrl,
 } from "@/lib/data/products";
+import type { ScanEntry, ScanMethod } from "@/lib/scan/scan-entry";
 import { useT, type TranslationKey } from "@/lib/i18n/use-t";
 import { evaluateCompatibility } from "@/lib/rules/compatibility-engine";
 import { parseAndResolveInciList } from "@/lib/rules/inci-normalizer";
@@ -59,7 +61,6 @@ import type {
   ProductSubmission,
 } from "@/types/domain";
 
-type ScanTab = "photo" | "search" | "paste";
 
 async function fetchWithTimeout(
   url: string,
@@ -111,7 +112,7 @@ export default function ScanPage() {
   const router = useRouter();
   const { profile, analyses, communityProducts, loading } = useSafeLyticData();
 
-  const [activeTab, setActiveTab] = useState<ScanTab>("photo");
+  const [activeTab, setActiveTab] = useState<ScanMethod>("photo");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [barcodeInput, setBarcodeInput] = useState<string>("");
   const [barcodeLookupLoading, setBarcodeLookupLoading] =
@@ -199,6 +200,11 @@ export default function ScanPage() {
       applicationType: preset.applicationType,
       rawInciText: preset.inci,
     });
+  };
+
+  const applyScanEntry = (entry: ScanEntry) => {
+    setActiveTab(entry.method);
+    if (entry.openSample) openPresetGate(SAMPLE_OCR_PRESETS[0]);
   };
 
   const handleSelectCatalogProduct = (product: Product) => {
@@ -617,6 +623,9 @@ export default function ScanPage() {
 
   return (
     <div className="space-y-6">
+      <Suspense fallback={null}>
+        <ScanEntryReader onEntry={applyScanEntry} />
+      </Suspense>
       <FadeInUp>
         <Card radius="hero" className="border-border/65 bg-card/80 backdrop-blur-sm">
           <CardHeader className="space-y-1.5 pb-4">
