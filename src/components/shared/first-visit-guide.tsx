@@ -20,6 +20,7 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 
 import { EASE_ATELIER } from "@/components/shared/motion-primitives";
+import { buildHomeTourSteps, type TourStepDef } from "@/components/shared/tour-steps";
 import { useSafeLyticData } from "@/hooks/use-safelytic-data";
 import { useT } from "@/lib/i18n/use-t";
 import { useGuestModeFlag } from "@/lib/storage/onboarding-flags";
@@ -125,24 +126,6 @@ function minimizeBeginnerGuide(step: number, targetRoute: string) {
     activeStep: step,
     targetRoute,
   });
-}
-
-interface TourStepDef {
-  id: string;
-  targetSelectors: string[];
-  badgeVi: string;
-  badgeEn: string;
-  titleVi: string;
-  titleEn: string;
-  bodyVi: string;
-  bodyEn: string;
-  tipVi?: string;
-  tipEn?: string;
-  ctaLabelVi?: string;
-  ctaLabelEn?: string;
-  ctaHref?: string;
-  isDone?: boolean;
-  icon: "compass" | "scan" | "routine" | "book" | "scales" | "question";
 }
 
 interface MeasuredBox {
@@ -423,119 +406,7 @@ export function FirstVisitGuide() {
       ];
     }
 
-    // Default Home (`/`) step-by-step tour for brand-new users
-    return [
-      {
-        id: "home-step-1-profile",
-        targetSelectors: ['[data-tour="home-primary-cta"]'],
-        badgeVi: "Bước 1 · Khởi đầu",
-        badgeEn: "Step 1 · Start Here",
-        titleVi: hasProfile
-          ? "Hồ sơ da của bạn đã sẵn sàng — xem gợi ý hợp da"
-          : "Trước tiên, lập hồ sơ da chỉ với 4 chạm",
-        titleEn: hasProfile
-          ? "Your skin profile is active — browse tailored matches"
-          : "Start with the 4-tap Skin Profile",
-        bodyVi: hasProfile
-          ? "SafeLytic đã nhớ độ dầu, mức nhạy cảm và mục tiêu da của bạn. Bấm nút đang sáng lên để xem ngay danh sách sản phẩm khớp nhất."
-          : "Chọn nhanh 4 câu hỏi trực quan (~20 giây): độ dầu, độ nhạy cảm, mục tiêu da và chất từng dị ứng — để web biết chất nào hợp hay dễ kích ứng với riêng bạn.",
-        bodyEn: hasProfile
-          ? "SafeLytic remembers your oil response, sensitivity, and goals. Click the highlighted button to jump straight to compatible picks."
-          : "Tap 4 visual cards (~20s) about oiliness, sensitivity, and trigger ingredients so SafeLytic scores every bottle specifically for you.",
-        tipVi: hasProfile
-          ? "Bạn đã hoàn tất bước này ✓"
-          : "Không cần đăng ký tài khoản — lưu ngay tại trình duyệt của bạn.",
-        tipEn: hasProfile
-          ? "Completed ✓"
-          : "No sign-up required — saved privately in your browser.",
-        ctaLabelVi: hasProfile ? "Xem gợi ý hợp da" : "Làm khảo sát 4 chạm",
-        ctaLabelEn: hasProfile ? "View Matches" : "Start 4-Tap Quiz",
-        ctaHref: hasProfile ? "/discover?fit=compatible" : "/onboarding",
-        isDone: hasProfile,
-        icon: "compass",
-      },
-      {
-        id: "home-step-2-scan",
-        targetSelectors: [
-          '[data-tour="home-scan-cta"]',
-          '[data-tour="nav-scan"]',
-          '[data-tour="mobile-nav-scan"]',
-        ],
-        badgeVi: "Bước 2 · Quét sản phẩm",
-        badgeEn: "Step 2 · Scan Any Label",
-        titleVi: "Chụp nhãn chai, quét mã vạch hoặc dán INCI",
-        titleEn: "Photo a bottle, scan barcode, or paste INCI",
-        bodyVi:
-          "Đang cầm lọ kem trên tay hoặc xem shop online? Bấm nút Quét nhãn để chụp mặt sau bảng thành phần và nhận nhãn Phù hợp / Cân nhắc / Nên tránh sau 2 giây.",
-        bodyEn:
-          "Holding a bottle or browsing a shop? Click Scan Label to inspect its full ingredient list with EXIF location privacy protection.",
-        tipVi: hasAnalysis
-          ? "Bạn đã có kết quả phân tích trong lịch sử ✓"
-          : "Có thể thử ngay với ảnh nhãn có sẵn trên trang Quét.",
-        tipEn: hasAnalysis
-          ? "Analysis history detected ✓"
-          : "Sample formulas are also available on the Scan page.",
-        ctaLabelVi: "Mở trình quét",
-        ctaLabelEn: "Open Scanner",
-        ctaHref: "/scan",
-        isDone: hasAnalysis,
-        icon: "scan",
-      },
-      {
-        id: "home-step-3-search",
-        targetSelectors: ['[data-tour="home-search"]'],
-        badgeVi: "Bước 3 · Tra cứu nhanh",
-        badgeEn: "Step 3 · Quick Search",
-        titleVi: "Tìm ngay theo tên sản phẩm hoặc hoạt chất",
-        titleEn: "Search any product or ingredient instantly",
-        bodyVi:
-          "Gõ tên quen thuộc như La Roche-Posay, Klairs, B5, Niacinamide hay Retinol vào thanh gạch chân đang được soi sáng rồi nhấn Enter.",
-        bodyEn:
-          "Type a brand, product name, or active ingredient right into this underlined bar and hit Enter.",
-        icon: "book",
-      },
-      {
-        id: "home-step-4-nav",
-        targetSelectors: [
-          '[data-tour="nav-discover"]',
-          '[data-tour="mobile-nav-discover"]',
-        ],
-        badgeVi: "Bước 4 · Khám phá & So sánh",
-        badgeEn: "Step 4 · Discover & Routine",
-        titleVi: "Lọc không cồn, so sánh 2–3 lọ và soi xung đột Routine",
-        titleEn: "Free-From filters, side-by-side Compare & Routine",
-        bodyVi:
-          "Vào Khám phá để lọc Không cồn/Hương liệu, bấm biểu tượng Cái cân để đối chiếu 2–3 sản phẩm, hoặc sang Routine để kiểm tra Sáng/Tối xem hoạt chất có kỵ nhau không.",
-        bodyEn:
-          "Browse Free-From filters in Discover, compare up to 3 bottles side by side, and check AM/PM active clashes in Routine.",
-        tipVi: hasRoutine
-          ? "Bạn đã có bước trong Routine ✓"
-          : "Routine tự bắt cặp kỵ nhau như BHA + Retinol.",
-        tipEn: hasRoutine
-          ? "Routine steps active ✓"
-          : "Routine flags harsh pairs like BHA + Retinoids automatically.",
-        ctaLabelVi: "Đi tới Khám phá",
-        ctaLabelEn: "Open Discover",
-        ctaHref: "/discover",
-        isDone: hasRoutine,
-        icon: "scales",
-      },
-      {
-        id: "home-step-5-help",
-        targetSelectors: ['[data-tour="header-guide-trigger"]'],
-        badgeVi: "Bước 5 · Luôn ở đây",
-        badgeEn: "Step 5 · Contextual Help",
-        titleVi: "Bấm nút (?) ở đây bất cứ khi nào cần chỉ lại",
-        titleEn: "Tap (?) anytime on any page",
-        bodyVi:
-          "Khi bạn sang Khám phá, Máy quét, Routine hay Hồ sơ, chỉ cần chạm vào biểu tượng (?) đang phát sáng này — đèn spotlight sẽ hướng dẫn đúng từng nút trên trang đó.",
-        bodyEn:
-          "Whenever you visit Discover, Scan, Routine, or Profile, tap this (?) button to spotlight the exact controls on that screen.",
-        tipVi: "Hoàn tất 5/5 bước — chúc bạn chọn được sản phẩm êm ái cho làn da!",
-        tipEn: "All 5 steps covered — enjoy safer, clearer skincare!",
-        icon: "question",
-      },
-    ];
+    return buildHomeTourSteps({ hasProfile, hasAnalysis, hasRoutine });
   }, [hasAnalysis, hasProfile, hasRoutine, pathname]);
 
   const homeTourReady = pathname !== "/" || (!loading && (hasProfile || isGuestMode));
@@ -1002,13 +873,13 @@ export function FirstVisitGuide() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 12 }}
             onClick={() => openBeginnerGuide(clampedStepIndex, "/")}
-            className="fixed bottom-24 left-4 z-40 inline-flex min-h-10 items-center gap-2 rounded-full border border-primary/35 bg-card/95 px-3.5 py-2 text-xs font-medium text-foreground shadow-[0_12px_32px_-8px_rgba(16,33,58,0.22)] backdrop-blur-xl transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:bottom-5"
+            className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] left-4 z-40 inline-flex min-h-11 items-center gap-2 rounded-full border border-primary/35 bg-card/95 px-3.5 py-2 text-chip font-medium text-foreground shadow-[0_12px_32px_-8px_rgba(16,33,58,0.22)] backdrop-blur-xl transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:bottom-5"
           >
             <Question className="size-4 text-primary" weight="regular" aria-hidden="true" />
             <span>
               {isEn
-                ? `Resume guide (${clampedStepIndex + 1}/${steps.length})`
-                : `Xem tiếp hướng dẫn (${clampedStepIndex + 1}/${steps.length})`}
+                ? `Guide ${clampedStepIndex + 1}/${steps.length}`
+                : `Hướng dẫn ${clampedStepIndex + 1}/${steps.length}`}
             </span>
           </motion.button>
         )}
