@@ -11,7 +11,7 @@ const ROLES: Record<string, [size: string, leading: string]> = {
   eyebrow: ["0.75rem", "1.4"],
 };
 
-const FORBIDDEN = /\btext-(xs|sm|base)\b|text-\[(?:[0-9]|1[0-9])px\]/;
+const FORBIDDEN = /\btext-(xs|sm|base|lg)\b|text-\[(?:[0-9]|1[0-9])px\]/;
 
 const EXCLUDED = [
   "src/app/(app)/admin/", // out of scope (spec non-goal)

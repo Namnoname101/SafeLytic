@@ -248,7 +248,7 @@ export default function RoutinePage() {
       <Card data-tour="routine-conflicts" radius="default" soft>
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle className="flex items-center gap-2 text-lg">
+            <CardTitle className="flex items-center gap-2">
               {realConflicts.length > 0 ? (
                 <AlertTriangle
                   className="size-5 text-verdict-caution-fg"
@@ -323,7 +323,7 @@ export default function RoutinePage() {
       <AnimatedStepPanel stepKey={activePeriod}>
       <Card radius="default" soft>
         <CardHeader>
-          <CardTitle className="text-lg">
+          <CardTitle>
             Danh sách các bước{" "}
             {activePeriod === "morning"
               ? t("routine.periodMorning")
@@ -428,7 +428,7 @@ export default function RoutinePage() {
       {/* Add Step Form (Searchable Catalog or Custom Product with INCI) */}
       <Card radius="default" soft>
         <CardHeader>
-          <CardTitle className="text-lg">{t("routine.addStepCta")}</CardTitle>
+          <CardTitle>{t("routine.addStepCta")}</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleAddStep} className="space-y-4">
