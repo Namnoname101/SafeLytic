@@ -1,19 +1,15 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { InciSpectrumBar } from "@/components/shared/inci-spectrum-bar";
 import { I18nProvider } from "@/lib/i18n/use-t";
 import { parseAndResolveInciList } from "@/lib/rules/inci-normalizer";
-import { VIETNAMESE_CHARACTERS } from "./helpers/copy-assertions";
+import { hardCodedVietnameseLines, VIETNAMESE_CHARACTERS } from "./helpers/copy-assertions";
 
 const SCAN_FLOW_FILES = [
   "src/app/(app)/scan/page.tsx",
   "src/components/shared/scanner-viewfinder.tsx",
   "src/components/shared/inci-spectrum-bar.tsx",
 ];
-
-// "VD:" is the Vietnamese "e.g." and carries no diacritics.
-const VIETNAMESE_EXAMPLE_PREFIX = /\bVD:/;
 
 // Saved record values (admin provenance and fallback names), not interface text.
 const STORED_DATA_VALUES = [
@@ -30,18 +26,9 @@ const STORED_DATA_VALUES = [
   "Đóng góp cộng đồng",
 ];
 
-function hardCodedVietnameseLines(path: string): string[] {
-  return readFileSync(path, "utf8")
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((line) => VIETNAMESE_CHARACTERS.test(line) || VIETNAMESE_EXAMPLE_PREFIX.test(line))
-    .filter((line) => !line.startsWith("//") && !line.startsWith("{/*"))
-    .filter((line) => !STORED_DATA_VALUES.some((value) => line.includes(value)));
-}
-
 describe("Scan flow in English", () => {
   it.each(SCAN_FLOW_FILES)("%s has no hard-coded Vietnamese interface text", (path) => {
-    expect(hardCodedVietnameseLines(path)).toEqual([]);
+    expect(hardCodedVietnameseLines(path, STORED_DATA_VALUES)).toEqual([]);
   });
 
   it("renders the ingredient bar without Vietnamese in English", () => {

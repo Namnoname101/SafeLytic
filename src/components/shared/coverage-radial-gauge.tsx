@@ -69,7 +69,7 @@ export function CoverageRadialGauge({
         <span
           aria-hidden="true"
           className={cn(
-            "absolute font-mono text-base font-bold tabular-nums",
+            "absolute text-base font-bold tabular-nums",
             isHud ? "text-hud-fg" : "text-foreground",
           )}
         >

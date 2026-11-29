@@ -243,23 +243,56 @@ export interface Dictionary {
       unknown: string;
     };
     confidenceLabel: string;
+    confidenceLevels: { high: string; medium: string; low: string };
     confidenceDisclaimer: string;
     coverageLabel: string;
+    coverageSublabel: string;
     explanationTitle: string;
     modeGemini: string;
     modeFallback: string;
     findingsTitle: string;
+    findingsDescription: string;
     noFindingsNote: string;
+    positionLabel: string;
+    sourcesSummary: string;
+    sourcesSummaryOne: string;
+    lookupDetails: string;
+    fullListTitle: string;
+    notInLibrary: string;
     missingDataTitle: string;
     missingDataDesc: string;
     staleWarningTitle: string;
     staleWarningDesc: string;
+    addToMorning: string;
+    addToEvening: string;
     actions: {
       saveProduct: string;
       savedProduct: string;
       addToRoutine: string;
       reportIssue: string;
       reanalyze: string;
+      compare: string;
+    };
+    statusMessages: {
+      reanalyzed: string;
+      productSaved: string;
+      productUnsaved: string;
+      addedToMorning: string;
+      addedToEvening: string;
+    };
+    report: {
+      title: string;
+      issueTypeLabel: string;
+      issueTypes: {
+        wrong_inci: string;
+        reformulated: string;
+        wrong_verdict: string;
+        other: string;
+      };
+      noteLabel: string;
+      notePlaceholder: string;
+      submit: string;
+      sent: string;
     };
     positionBands: {
       top_5: string;

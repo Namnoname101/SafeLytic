@@ -222,7 +222,7 @@ export function SkinReactionLogger({
                       {renderStatusIcon(entry.status)}
                       <span>{isEn ? meta.labelEn : meta.labelVi}</span>
                     </span>
-                    <span className="font-mono text-[11px] text-muted-foreground">
+                    <span className="text-[11px] text-muted-foreground">
                       {isEn ? `Day ${entry.dayCount}` : `Ngày ${entry.dayCount}`} ·{" "}
                       {entry.createdAt.slice(0, 10)}
                     </span>

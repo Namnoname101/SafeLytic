@@ -8,7 +8,6 @@ import {
   BookmarkSimple as Bookmark,
   BookmarkSimple as BookmarkCheck,
   CheckCircle as CheckCircle2,
-  ArrowUpRight as ExternalLink,
   Flag,
   Stack as Layers,
   ArrowsClockwise as RefreshCw,
@@ -16,6 +15,7 @@ import {
   CheckCircle as ShieldCheck,
   Leaf as Sparkles,
 } from "@phosphor-icons/react";
+import { FindingCard } from "@/components/analysis/finding-card";
 import { CoverageRadialGauge } from "@/components/shared/coverage-radial-gauge";
 import { InciSpectrumBar } from "@/components/shared/inci-spectrum-bar";
 import { FadeInUp } from "@/components/shared/motion-primitives";
@@ -46,6 +46,15 @@ import { SafeLyticRepository } from "@/lib/storage/repository";
 import { cn } from "@/lib/utils";
 import type { AnalysisSnapshot, RoutinePeriod } from "@/types/domain";
 
+const REPORT_ISSUE_TYPES = [
+  "wrong_inci",
+  "reformulated",
+  "wrong_verdict",
+  "other",
+] as const;
+
+type ReportIssueType = (typeof REPORT_ISSUE_TYPES)[number];
+
 export default function AnalysisDetailPage({
   params,
 }: {
@@ -60,9 +69,8 @@ export default function AnalysisDetailPage({
   const [notFoundState, setNotFoundState] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string>("");
   const [reportOpen, setReportOpen] = useState<boolean>(false);
-  const [reportIssueType, setReportIssueType] = useState<
-    "wrong_inci" | "wrong_verdict" | "reformulated" | "other"
-  >("wrong_inci");
+  const [reportIssueType, setReportIssueType] =
+    useState<ReportIssueType>("wrong_inci");
   const [reportNote, setReportNote] = useState<string>("");
 
   useEffect(() => {
@@ -145,7 +153,7 @@ export default function AnalysisDetailPage({
     (i) => i.matchedIngredientId !== null,
   ).length;
   const coveragePct = Math.round(snapshot.coverageRatio * 100);
-  const coverageLabelText = t("analysis.coverageLabel", {
+  const coverageSublabelText = t("analysis.coverageSublabel", {
     resolved: resolvedCount,
     total: snapshot.resolvedIngredients.length,
   });
@@ -205,7 +213,7 @@ export default function AnalysisDetailPage({
 
     await SafeLyticRepository.saveAnalysis(fresh);
     setSnapshot(fresh);
-    setStatusMessage("Đã phân tích lại với hồ sơ da và quy tắc mới nhất.");
+    setStatusMessage(t("analysis.statusMessages.reanalyzed"));
     router.replace(`/analysis/${fresh.id}`);
   };
 
@@ -214,8 +222,8 @@ export default function AnalysisDetailPage({
     const saved = await SafeLyticRepository.toggleSavedProduct(targetProductId);
     setStatusMessage(
       saved
-        ? "Đã lưu sản phẩm vào bộ sưu tập cá nhân."
-        : "Đã bỏ lưu sản phẩm.",
+        ? t("analysis.statusMessages.productSaved")
+        : t("analysis.statusMessages.productUnsaved"),
     );
   };
 
@@ -233,7 +241,12 @@ export default function AnalysisDetailPage({
       daysOfWeek: [0, 1, 2, 3, 4, 5, 6],
     });
     setStatusMessage(
-      `Đã thêm "${snapshot.productName}" vào Routine buổi ${period === "morning" ? "sáng" : "tối"}.`,
+      t(
+        period === "morning"
+          ? "analysis.statusMessages.addedToMorning"
+          : "analysis.statusMessages.addedToEvening",
+        { name: snapshot.productName },
+      ),
     );
   };
 
@@ -249,9 +262,7 @@ export default function AnalysisDetailPage({
     });
     setReportNote("");
     setReportOpen(false);
-    setStatusMessage(
-      "Đã gửi báo cáo phản hồi vào hàng đợi Admin Curation.",
-    );
+    setStatusMessage(t("analysis.report.sent"));
   };
 
   return (
@@ -329,15 +340,15 @@ export default function AnalysisDetailPage({
           <div className="grid grid-cols-1 gap-4 rounded-[22px] border border-border bg-card-soft p-4 sm:grid-cols-2 sm:items-center">
             <CoverageRadialGauge
               percentage={coveragePct}
-              label={coverageLabelText}
-              sublabel={`Đối chiếu ${resolvedCount}/${snapshot.resolvedIngredients.length} chất trong Knowledge Base`}
+              label={t("analysis.coverageLabel")}
+              sublabel={coverageSublabelText}
             />
 
             <div className="space-y-1.5 border-t border-border pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
-              <p className="font-mono text-xs font-semibold text-foreground">
-                {t("analysis.confidenceLabel").toUpperCase()}:{" "}
+              <p className="text-xs font-semibold text-foreground">
+                {t("analysis.confidenceLabel")}:{" "}
                 <span className="text-primary">
-                  {snapshot.confidence.toUpperCase()}
+                  {t(`analysis.confidenceLevels.${snapshot.confidence}`)}
                 </span>
               </p>
               <p className="text-xs leading-relaxed text-muted-foreground">
@@ -377,7 +388,7 @@ export default function AnalysisDetailPage({
               onClick={() => handleAddToRoutine("morning")}
             >
               <Layers className="size-4" aria-hidden="true" />
-              <span>+ Routine Sáng</span>
+              <span>{t("analysis.addToMorning")}</span>
             </Button>
 
             <Button
@@ -386,7 +397,7 @@ export default function AnalysisDetailPage({
               onClick={() => handleAddToRoutine("evening")}
             >
               <Layers className="size-4" aria-hidden="true" />
-              <span>+ Routine Tối</span>
+              <span>{t("analysis.addToEvening")}</span>
             </Button>
 
             <Button
@@ -404,7 +415,7 @@ export default function AnalysisDetailPage({
                 className={cn(buttonVariants({ variant: "outline" }))}
               >
                 <Scales className="size-4" weight="regular" aria-hidden="true" />
-                <span>{locale === "en" ? "Compare" : "So sánh lọ khác"}</span>
+                <span>{t("analysis.actions.compare")}</span>
               </Link>
             )}
 
@@ -435,40 +446,37 @@ export default function AnalysisDetailPage({
               className="space-y-3 rounded-2xl border border-border bg-muted/40 p-4"
             >
               <p className="font-display text-sm font-semibold">
-                Báo lỗi dữ liệu hoặc đề xuất cập nhật công thức
+                {t("analysis.report.title")}
               </p>
               <div className="space-y-1.5">
-                <Label htmlFor="issue-type-select">Loại vấn đề</Label>
+                <Label htmlFor="issue-type-select">
+                  {t("analysis.report.issueTypeLabel")}
+                </Label>
                 <select
                   id="issue-type-select"
                   value={reportIssueType}
                   onChange={(e) =>
-                    setReportIssueType(
-                      e.target.value as typeof reportIssueType,
-                    )
+                    setReportIssueType(e.target.value as ReportIssueType)
                   }
                   className="min-h-11 w-full rounded-2xl border border-input bg-card px-3 text-sm"
                 >
-                  <option value="wrong_inci">
-                    Trích xuất sai tên thành phần INCI
-                  </option>
-                  <option value="reformulated">
-                    Sản phẩm đã đổi công thức mới trên bao bì
-                  </option>
-                  <option value="wrong_verdict">
-                    Kết quả đối chiếu chưa sát hồ sơ da
-                  </option>
-                  <option value="other">Góp ý khác</option>
+                  {REPORT_ISSUE_TYPES.map((issueType) => (
+                    <option key={issueType} value={issueType}>
+                      {t(`analysis.report.issueTypes.${issueType}`)}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="issue-note-input">Mô tả chi tiết *</Label>
+                <Label htmlFor="issue-note-input">
+                  {t("analysis.report.noteLabel")}
+                </Label>
                 <Textarea
                   id="issue-note-input"
                   rows={2}
                   value={reportNote}
                   onChange={(e) => setReportNote(e.target.value)}
-                  placeholder="Nhập nội dung cần chỉnh sửa để gửi vào Admin Curation Queue..."
+                  placeholder={t("analysis.report.notePlaceholder")}
                 />
               </div>
               <div className="flex justify-end gap-2">
@@ -481,7 +489,7 @@ export default function AnalysisDetailPage({
                   {t("common.cancel")}
                 </Button>
                 <Button type="submit" size="sm">
-                  Gửi báo cáo
+                  {t("analysis.report.submit")}
                 </Button>
               </div>
             </form>
@@ -497,7 +505,7 @@ export default function AnalysisDetailPage({
               <Sparkles className="size-5 text-primary" aria-hidden="true" />
               <span>{t("analysis.explanationTitle")}</span>
             </CardTitle>
-            <Badge variant="outline" className="font-mono">
+            <Badge variant="outline">
               {snapshot.explanationMode === "gemini_ai"
                 ? t("analysis.modeGemini")
                 : t("analysis.modeFallback")}
@@ -517,84 +525,21 @@ export default function AnalysisDetailPage({
           <CardTitle className="text-lg">
             {t("analysis.findingsTitle")} ({snapshot.findings.length})
           </CardTitle>
-          <CardDescription>
-            Mỗi lưu ý đều gắn với vị trí thực tế trong bảng thành phần và nguồn tài liệu khoa học.
-          </CardDescription>
+          <CardDescription>{t("analysis.findingsDescription")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           {snapshot.findings.length > 0 ? (
-            snapshot.findings.map((finding) => {
-              const ing = finding.ingredientId
-                ? INGREDIENT_BY_ID.get(finding.ingredientId)
-                : undefined;
-
-              const badgeStyle =
-                finding.severity === "avoid"
-                  ? "border-verdict-avoid-border bg-verdict-avoid-bg text-verdict-avoid-fg"
-                  : finding.severity === "caution"
-                    ? "border-verdict-caution-border bg-verdict-caution-bg text-verdict-caution-fg"
-                    : finding.severity === "benefit"
-                      ? "border-verdict-compatible-border bg-verdict-compatible-bg text-verdict-compatible-fg"
-                      : "border-verdict-unknown-border bg-verdict-unknown-bg text-verdict-unknown-fg";
-
-              return (
-                <div
-                  key={finding.id}
-                  className="rounded-2xl border border-border bg-card p-4 space-y-2"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`rounded-full border px-2.5 py-0.5 font-mono text-xs font-semibold ${badgeStyle}`}
-                      >
-                        POS #{String(finding.position).padStart(2, "0")} • {finding.rawName}
-                      </span>
-                      <Badge variant="outline" className="font-mono">
-                        {t(`analysis.positionBands.${finding.positionBand}`)}
-                      </Badge>
-                      {finding.attenuatedByRinseOff && (
-                        <Badge variant="secondary">
-                          {t("analysis.attenuatedRinseOffTag")}
-                        </Badge>
-                      )}
-                    </div>
-
-                    {ing && (
-                      <Link
-                        href={`/ingredients/${ing.slug}`}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
-                      >
-                        <span>Tra cứu chi tiết</span>
-                        <ExternalLink className="size-3.5" aria-hidden="true" />
-                      </Link>
-                    )}
-                  </div>
-
-                  <p className="font-display text-sm font-semibold text-foreground">
-                    {finding.title}
-                  </p>
-                  <p className="text-xs leading-relaxed text-muted-foreground">
-                    {finding.explanation}
-                  </p>
-
-                  {finding.citations.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                      <span className="font-mono text-xs font-semibold text-muted-foreground">
-                        EVIDENCE:
-                      </span>
-                      {finding.citations.map((cit, idx) => (
-                        <span
-                          key={`${finding.id}-cit-${idx}`}
-                          className="rounded-lg bg-muted px-2 py-0.5 font-mono text-xs font-medium text-foreground"
-                        >
-                          {cit.source}: {cit.reference}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              );
-            })
+            snapshot.findings.map((finding) => (
+              <FindingCard
+                key={finding.id}
+                finding={finding}
+                ingredientSlug={
+                  finding.ingredientId
+                    ? INGREDIENT_BY_ID.get(finding.ingredientId)?.slug
+                    : undefined
+                }
+              />
+            ))
           ) : (
             <p className="text-sm text-muted-foreground">
               {t("analysis.noFindingsNote")}
@@ -607,7 +552,9 @@ export default function AnalysisDetailPage({
       <Card radius="default" soft className="bg-card-soft/90 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-lg">
-            Toàn bộ bảng thành phần đã phân tích ({snapshot.resolvedIngredients.length})
+            {t("analysis.fullListTitle", {
+              count: snapshot.resolvedIngredients.length,
+            })}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -624,9 +571,7 @@ export default function AnalysisDetailPage({
                     href={`/ingredients/${ing.slug}`}
                     className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-secondary/40 px-3 py-1 text-xs font-semibold text-foreground transition-colors hover:border-primary"
                   >
-                    <span className="font-mono text-primary">
-                      #{item.position}
-                    </span>
+                    <span className="text-primary">#{item.position}</span>
                     <span>{ing.inciName}</span>
                     <span className="text-muted-foreground">({ing.viName})</span>
                   </Link>
@@ -644,11 +589,9 @@ export default function AnalysisDetailPage({
                     href={`/ingredients?q=${encodeURIComponent(item.rawName)}`}
                     className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-primary/35 bg-primary/10 px-3 py-1 text-xs font-semibold text-foreground transition-colors hover:border-primary"
                   >
-                    <span className="font-mono text-primary">
-                      #{item.position}
-                    </span>
+                    <span className="text-primary">#{item.position}</span>
                     <span>{item.rawName}</span>
-                    <span className="font-mono text-muted-foreground">
+                    <span className="text-muted-foreground">
                       (EU CosIng #{cosingRef})
                     </span>
                   </Link>
@@ -660,8 +603,10 @@ export default function AnalysisDetailPage({
                   key={`${item.position}-${item.rawName}`}
                   className="inline-flex min-h-9 items-center gap-1 rounded-full border border-dashed border-border bg-muted px-3 py-1 text-xs text-muted-foreground"
                 >
-                  <span className="font-mono">#{item.position}</span>
-                  <span>{item.rawName} (Chưa có trong KB)</span>
+                  <span>#{item.position}</span>
+                  <span>
+                    {item.rawName} {t("analysis.notInLibrary")}
+                  </span>
                 </span>
               );
             })}
